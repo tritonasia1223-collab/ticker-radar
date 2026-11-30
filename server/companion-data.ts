@@ -24,6 +24,7 @@ const catalog: AppHit[] = [
 ];
 
 type IndexEntry = AppHit & { searchText: string; rawText: string };
+export type GlobalSearchResult = { status: "short" | "common" | "broad" | "empty" | "results"; query: string; total: number; otherCount: number; currentCount: number; sources: AppHit[]; truncated: boolean; partial: boolean };
 const strip = (value: string) => value.replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, "$1").replace(/<[^>]+>/g, " ");
 const excerpt = (value: string, query: string) => {
   const text = strip(value).replace(/\s+/g, " ").trim();
@@ -119,15 +120,70 @@ export function rankAppIndex(index: IndexEntry[], query: string, limit = 8): App
     });
 }
 
+const staticIndex = buildAppIndex([], [], []);
+let cachedIndex: { value: IndexEntry[]; expiresAt: number } | null = null;
+let pendingIndex: Promise<IndexEntry[]> | null = null;
+
+async function loadAppIndex(): Promise<{ index: IndexEntry[]; partial: boolean }> {
+  if (cachedIndex && cachedIndex.expiresAt > Date.now()) return { index: cachedIndex.value, partial: false };
+  if (!pendingIndex) pendingIndex = (async () => {
+    const [flows, nodes, settings] = await Promise.all([
+      db.select().from(capFlows),
+      db.select().from(capNodes),
+      db.select({ key: capSettings.key, value: capSettings.value }).from(capSettings).where(sql`
+        starts_with(${capSettings.key}, ${INTERNATIONAL_PREFIX}) or starts_with(${capSettings.key}, ${NOTE_PREFIX}) or
+        starts_with(${capSettings.key}, ${PLOT_PREFIX}) or ${capSettings.key} = 'insight_overview_v2'`),
+    ]);
+    const index = [...staticIndex, ...buildAppIndex(flows, nodes, settings).slice(staticIndex.length)];
+    cachedIndex = { value: index, expiresAt: Date.now() + 60_000 };
+    return index;
+  })().finally(() => { pendingIndex = null; });
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const index = await Promise.race([pendingIndex, new Promise<IndexEntry[]>((_, reject) => { timer = setTimeout(() => reject(new Error("검색 자료 연결 시간이 초과됐습니다.")), 7000); })]);
+    return { index, partial: false };
+  }
+  catch (error) { console.error("[companion-search-index]", error); return { index: staticIndex, partial: true }; }
+  finally { if (timer) clearTimeout(timer); }
+}
+
+const commonQueries = new Set(["근데", "그런데", "하지만", "결국", "그리고", "그래서", "또한", "때문에", "이것", "저것", "내용", "자료", "정리", "관련"]);
+export function searchExactIndex(index: IndexEntry[], rawQuery: string, currentPage = ""): GlobalSearchResult {
+  const query = rawQuery.trim().replace(/\s+/g, " ");
+  const base = { query, total: 0, otherCount: 0, currentCount: 0, sources: [] as AppHit[], truncated: false, partial: false };
+  if ([...query].length < 2) return { ...base, status: "short" };
+  if (commonQueries.has(query.toLocaleLowerCase())) return { ...base, status: "common" };
+  const needle = query.toLocaleLowerCase();
+  const seen = new Set<string>();
+  const matches = index.filter(item => {
+    if (!strip(item.rawText).toLocaleLowerCase().includes(needle) && !(item.section === "페이지" && item.title.toLocaleLowerCase().includes(needle))) return false;
+    const key = `${item.href}\0${item.resource}\0${item.path?.join(".")}\0${item.rawText}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+  const isCurrent = (item: IndexEntry) => item.href.replace(/^\/#/, "") === currentPage;
+  const currentCount = matches.filter(isCurrent).length;
+  const otherCount = matches.length - currentCount;
+  if (matches.length > 200) return { ...base, status: "broad", total: matches.length, otherCount, currentCount };
+  if (!matches.length) return { ...base, status: "empty" };
+  matches.sort((a, b) => Number(isCurrent(a)) - Number(isCurrent(b)) || Number(Boolean(b.resource)) - Number(Boolean(a.resource)));
+  return { ...base, status: "results", total: matches.length, otherCount, currentCount,
+    sources: matches.slice(0, 100).map(item => {
+      const { searchText: _, rawText: __, ...hit } = item;
+      return { ...hit, excerpt: excerpt(item.rawText, query) };
+    }), truncated: matches.length > 100 };
+}
+
+export async function searchAppExact(query: string, currentPage = ""): Promise<GlobalSearchResult> {
+  const early = searchExactIndex([], query, currentPage);
+  if (early.status === "short" || early.status === "common") return early;
+  const { index, partial } = await loadAppIndex();
+  return { ...searchExactIndex(index, query, currentPage), partial };
+}
+
 export async function searchApp(query: string, fallbackText = ""): Promise<AppHit[]> {
-  const [flows, nodes, settings] = await Promise.all([
-    db.select().from(capFlows),
-    db.select().from(capNodes),
-    db.select({ key: capSettings.key, value: capSettings.value }).from(capSettings).where(sql`
-      starts_with(${capSettings.key}, ${INTERNATIONAL_PREFIX}) or starts_with(${capSettings.key}, ${NOTE_PREFIX}) or
-      starts_with(${capSettings.key}, ${PLOT_PREFIX}) or ${capSettings.key} = 'insight_overview_v2'`),
-  ]);
-  const index = buildAppIndex(flows, nodes, settings);
+  const { index } = await loadAppIndex();
   const hits = rankAppIndex(index, query);
   if (hits.length || !fallbackText) return hits;
   // A model may search with an English synonym while the saved title is Korean.

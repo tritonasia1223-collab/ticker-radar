@@ -1,6 +1,6 @@
 import type { Express, Request } from "express";
 import { z } from "zod";
-import { applyAppEdit, CollaborationConflict, getCompanionBackup, proposalSchema, proposeAppEdit, readAppField, searchApp, type AppHit, type EditProposal } from "./companion-data.js";
+import { applyAppEdit, CollaborationConflict, getCompanionBackup, proposalSchema, proposeAppEdit, readAppField, searchApp, searchAppExact, type AppHit, type EditProposal } from "./companion-data.js";
 import { applyWholeEdit, prepareWholeEdit, wholeProposalSchema } from "./companion-editor.js";
 import { claimCompanionJob, createCompanionJob, finishCompanionJob, getCompanionJob, jobInputSchema, listQueuedCompanionJobs, validWorkerToken, type CompanionJob } from "./companion-jobs.js";
 
@@ -58,6 +58,10 @@ async function upstreamResponse(apiKey: string, input: any[], deadline: number):
 }
 
 export function registerCompanionChatRoutes(app: Express, services: Services = defaults) {
+  app.get("/api/companion/status", (_req, res) => {
+    res.set("Cache-Control", "no-store");
+    res.json({ chatConfigured: Boolean(process.env.OPENAI_API_KEY) });
+  });
   app.post("/api/companion/jobs", async (req, res) => {
     res.set("Cache-Control", "no-store");
     if (!sameOrigin(req, true)) { res.status(403).json({ error: "이 사이트에서만 작업을 요청할 수 있습니다." }); return; }
@@ -100,7 +104,8 @@ export function registerCompanionChatRoutes(app: Express, services: Services = d
     res.set("Cache-Control", "no-store");
     const query = searchArgs.shape.query.safeParse(req.query.q);
     if (!query.success) { res.status(400).json({ error: "검색어를 확인해 주세요." }); return; }
-    try { res.json({ sources: await services.search(query.data) }); }
+    const page = z.string().regex(/^\/[a-z0-9/-]{0,100}$/i).safeParse(req.query.page);
+    try { res.json(await searchAppExact(query.data, page.success ? page.data : "")); }
     catch { res.status(503).json({ error: "전체 자료를 검색하지 못했습니다." }); }
   });
   app.post("/api/companion/draft-whole", async (req, res) => {

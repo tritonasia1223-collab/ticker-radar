@@ -26,48 +26,31 @@
 .fiscus-chat-identity { flex: 1; }.fiscus-chat-identity strong { display: block; font-size: 16px; font-weight: 650; }.fiscus-chat-identity strong span { font-size: 10px; letter-spacing: 1.5px; color: var(--fc-muted); margin-left: 7px; font-weight: 500; }.fiscus-chat-identity small { display: block; font-size: 12px; color: var(--fc-muted); margin-top: 3px; }
 .fiscus-icon-button { width: 30px; height: 32px; display: grid; place-items: center; border: none; border-radius: 9px; color: var(--fc-muted); background: transparent; cursor: pointer; }.fiscus-icon-button:hover { background: var(--fc-soft); color: var(--fc-text); }
 .fiscus-chat-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #c8bfd8 transparent; }
-.fiscus-welcome { padding: 27px 25px 22px; }.fiscus-welcome-orbit { position: relative; width: 78px; height: 70px; margin: 0 0 19px 4px; }.fiscus-welcome-orbit .fiscus-face { transform: rotate(-9deg); }.fiscus-twinkle { position: absolute; right: -3px; top: 4px; color: #a68dc9; }
-.fiscus-eyebrow { font-size: 9px; font-weight: 600; letter-spacing: 1.7px; color: var(--fc-purple); margin: 0 0 10px; }
-.fiscus-welcome h2 { font-size: 25px; line-height: 1.45; letter-spacing: -1.1px; font-weight: 600; margin: 0; }.fiscus-welcome-copy { color: var(--fc-muted); font-size: 14px; line-height: 1.75; margin: 12px 0 21px; }
-.fiscus-prompts { display: flex; flex-direction: column; gap: 7px; }.fiscus-prompts button { display: flex; align-items: center; gap: 10px; width: fit-content; max-width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--fc-line); background: var(--fc-surface); color: var(--fc-text); text-align: left; cursor: pointer; font-size: 13px; transition: background .15s, border-color .15s; }.fiscus-prompts button svg { color: #a092b7; flex-shrink: 0; }.fiscus-prompts button:hover { background: var(--fc-soft); border-color: #d8cce9; }.fiscus-prompts button:disabled { opacity: .5; cursor: wait; }
 .fiscus-messages { display: flex; flex-direction: column; gap: 23px; padding: 24px 21px 10px; }.fiscus-message { max-width: 100%; }.fiscus-message-user { align-self: flex-end; max-width: 88%; }.fiscus-message-bubble { font-size: 14px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }.fiscus-message-user .fiscus-message-bubble { padding: 11px 15px; background: var(--fc-soft); border-radius: 16px 16px 4px 16px; }.fiscus-message-name { display: flex; gap: 8px; align-items: center; font-size: 12px; font-weight: 600; color: var(--fc-purple); margin-bottom: 8px; }.fiscus-message-name small { color: var(--fc-muted); border: 1px solid var(--fc-line); padding: 1px 5px; border-radius: 5px; font-size: 10px; font-weight: 400; }
 .fiscus-thinking { display: flex; align-items: center; gap: 4px; padding: 18px 23px; color: var(--fc-muted); }.fiscus-thinking > span { width: 5px; height: 5px; border-radius: 50%; background: #a58dc5; animation: fiscus-pulse .7s ease infinite alternate; }.fiscus-thinking > span:nth-child(2) { animation-delay: .2s; }.fiscus-thinking > span:nth-child(3) { animation-delay: .4s; }.fiscus-thinking small { font-size: 12px; margin-left: 7px; }
 .fiscus-chat-error { color: #b04453; font-size: 13px; line-height: 1.6; padding: 12px 22px; }
-.fiscus-chat-footer { flex-shrink: 0; padding: 12px 17px 14px; background: var(--fc-surface); }.fiscus-mode-note { font-size: 12px; color: var(--fc-muted); margin: 0 2px 9px; }.fiscus-mode-note button { color: var(--fc-purple); text-decoration: underline; }
+.fiscus-chat-footer { flex-shrink: 0; padding: 12px 17px 14px; background: var(--fc-surface); }
 .fiscus-composer { position: relative; display: flex; align-items: flex-end; gap: 8px; background: var(--fc-soft); border: 1px solid var(--fc-line); border-radius: 16px; padding: 12px 10px 10px 14px; }.fiscus-composer textarea { border: 0; outline: 0; box-shadow: none; background: transparent; resize: none; width: 100%; min-width: 0; height: 45px; max-height: 100px; font: inherit; font-size: 14px; line-height: 1.6; color: var(--fc-text); }.fiscus-composer textarea::placeholder { color: var(--fc-muted); }.fiscus-send { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border: 0; border-radius: 11px; background: #8570b5; color: white; cursor: pointer; }.fiscus-send:disabled { background: #d7d0e3; color: #faf8ff; cursor: default; }.fiscus-send:not(:disabled):hover { background: #71599f; }
-.fiscus-footer-caption { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; color: var(--fc-muted); padding: 9px 2px 0; }
 @keyframes fiscus-float { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-5px) rotate(3deg); } }
 @keyframes fiscus-blink { 0%,42%,46%,100% { transform: scaleY(1); } 44% { transform: scaleY(.13); } }
 @keyframes fiscus-pulse { from { opacity: .35; } to { opacity: 1; } }
 @keyframes fiscus-enter { from { opacity: 0; transform: translateY(8px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
-@media (max-width: 480px) { .fiscus-launcher-wrap { right: 20px; bottom: max(20px, env(safe-area-inset-bottom)); }.fiscus-chat { border-radius: 21px; }.fiscus-composer textarea { font-size: 16px; }.fiscus-welcome { padding-top: 20px; }.fiscus-footer-caption > span:last-child { display: none; } }
+@media (max-width: 480px) { .fiscus-launcher-wrap { right: 20px; bottom: max(20px, env(safe-area-inset-bottom)); }.fiscus-chat { border-radius: 21px; }.fiscus-composer textarea { font-size: 16px; } }
 @media (prefers-reduced-motion: reduce) { .fiscus-companion *, .fiscus-companion *::before, .fiscus-companion *::after { animation: none !important; transition: none !important; } }
-
-/* Keep all three starter prompts visible at the standard panel height. */
-.fiscus-welcome { padding: 20px 25px 18px; }
-.fiscus-welcome-orbit { height: 55px; margin-bottom: 12px; }
-.fiscus-welcome-orbit .fiscus-face { transform: rotate(-9deg) scale(.86); transform-origin: left top; }
-.fiscus-welcome h2 { font-size: 24px; line-height: 1.4; }
-.fiscus-welcome-copy { line-height: 1.65; margin: 10px 0 15px; }
-.fiscus-prompts button { padding-top: 8px; padding-bottom: 8px; }
 
 /* The reference mascot is a real locally rendered Three.js model. */
 .fiscus-model { position: relative; display: block; flex-shrink: 0; pointer-events: none; }
 .fiscus-model canvas { width: 100%; height: 100%; display: block; }
 .fiscus-model-launcher { width: 144px; height: 150px; }
-.fiscus-model-hero { width: 104px; height: 104px; }
 .fiscus-model-mini { width: 46px; height: 46px; }
 .fiscus-launcher-wrap { right: 24px; bottom: 14px; width: 144px; }
 .fiscus-launcher, .fiscus-launcher-open { width: 144px; height: 150px; margin: 0; border: 0; border-radius: 40%; background: transparent; box-shadow: none; }
 .fiscus-launcher:hover { filter: brightness(1.03); }
-.fiscus-launcher-hint { right: 136px; top: 45px; }
 .fiscus-launcher-label { margin-top: -9px; border-radius: 12px; padding: 3px 11px; background: #ffffffd9; color: #78628f; font-size: 12px; box-shadow: 0 2px 12px #59417509; }
-.fiscus-welcome-orbit { width: 104px; height: 77px; margin: -10px 0 9px -11px; }
-.fiscus-welcome { padding-top: 14px; }
 .fiscus-chat-header { padding-top: 13px; padding-bottom: 13px; }
 .fiscus-model-fallback { position: absolute; inset: 30% 20% 20%; border: 2px solid #b399d0; border-top: 18px solid #b399d0; border-radius: 16px; background: #c8a8eb; display: grid; place-content: center; text-align: center; color: #50385f; }
 .fiscus-model-fallback span { letter-spacing: 9px; margin-left: 9px; }.fiscus-model-fallback small { line-height: 7px; }
-@media (max-width: 480px) { .fiscus-launcher-wrap { right: 24px; bottom: max(14px, env(safe-area-inset-bottom)); }.fiscus-welcome { padding-top: 14px; } }
+@media (max-width: 480px) { .fiscus-launcher-wrap { right: 24px; bottom: max(14px, env(safe-area-inset-bottom)); } }
 
 .fiscus-sources { display: grid; gap: 7px; margin-top: 12px; }
 .fiscus-source { display: grid; gap: 2px; padding: 9px 11px; border: 1px solid var(--fc-line); border-radius: 12px; background: #fbfaff; color: var(--fc-text); text-decoration: none; }
@@ -96,3 +79,21 @@
 .fiscus-job small { color: var(--fc-muted); font-size: 10px; overflow-wrap: anywhere; }
 .fiscus-job p { margin: 2px 0; color: var(--fc-text); font-size: 11px; line-height: 1.5; white-space: pre-wrap; }
 .fiscus-backup-link { display: inline-block; margin-top: 7px; color: var(--fc-purple); font-size: 12px; text-decoration: underline; }
+
+.fiscus-chat-status { display: inline-flex; align-items: center; gap: 5px; }
+.fiscus-chat-status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #65a67b; }
+.fiscus-chat-status[data-state="checking"]::before { background: #c5a256; }
+.fiscus-chat-status[data-state="issue"]::before { background: #cf777e; }
+.fiscus-search-group { display: grid; gap: 7px; margin-top: 12px; }
+.fiscus-search-group > strong { font-size: 12px; color: var(--fc-purple); }
+.fiscus-search-group details { border-top: 1px solid var(--fc-line); padding-top: 8px; }
+.fiscus-search-group summary { color: var(--fc-muted); font-size: 11px; cursor: pointer; }
+.fiscus-search-more { justify-self: start; border: 0; background: transparent; color: var(--fc-purple); cursor: pointer; padding: 6px 0; font-size: 11px; }
+.fiscus-search-card { display: grid; width: 100%; gap: 3px; padding: 10px 11px; border: 1px solid var(--fc-line); border-radius: 11px; background: #fbfaff; color: var(--fc-text); text-align: left; cursor: pointer; }
+.fiscus-search-card:hover { border-color: #c9b7e4; background: var(--fc-soft); }
+.fiscus-search-card strong { font-size: 12px; }
+.fiscus-search-card small { color: var(--fc-purple); font-size: 10px; }
+.fiscus-search-card span { color: var(--fc-muted); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.fiscus-search-group details .fiscus-search-card { margin-top: 7px; }
+.fiscus-search-limit { color: var(--fc-muted); font-size: 11px; line-height: 1.5; }
+.fiscus-search-highlight { outline: 3px solid #b08adf !important; outline-offset: 4px; border-radius: 3px; background: #f5edff !important; }
