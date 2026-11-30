@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { Minus, Send, Square } from "lucide-react";
 import FiscusModel, { type FiscusMood } from "./FiscusModel";
 import "./companion.css";
@@ -10,6 +10,7 @@ type Job = { id: string; kind: "ui" | "editorial"; prompt: string; page: string;
 type SearchResult = { status: "short" | "common" | "broad" | "empty" | "results"; query: string; total: number; otherCount: number; currentCount: number; sources: Source[]; truncated: boolean; partial: boolean };
 type Message = { id: number; role: "user" | "assistant"; content: string; sources?: Source[]; search?: { query: string; page: string; otherCount: number; currentCount: number; truncated: boolean }; proposal?: Proposal; wholeProposal?: WholeProposal; job?: Job; applied?: boolean; applyError?: string; backupId?: string };
 type Position = { x: number; y: number };
+type Reveal = { id: number; visible: number; length: number };
 const pageRoute = () => window.location.hash.slice(1).split("?")[0] || "/";
 const sourceRoute = (source: Source) => source.href.includes("#") ? source.href.slice(source.href.indexOf("#") + 1) : source.href;
 function lookupQuery(content: string): string | null {
@@ -56,6 +57,8 @@ export default function Companion() {
   const [statusText, setStatusText] = useState("상태 확인 중");
   const [expandedSearchId, setExpandedSearchId] = useState<number | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
+  const [reveal, setReveal] = useState<Reveal | null>(null);
+  const [panelHeight, setPanelHeight] = useState(170);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [applyingId, setApplyingId] = useState<number | null>(null);
@@ -65,8 +68,9 @@ export default function Companion() {
   const [position, setPosition] = useState<Position | null>(null);
   const [viewport, setViewport] = useState({ width: window.innerWidth, height: window.innerHeight });
   const launcher = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLElement>(null);
+  const chatBody = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  const bottom = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
   const pending = useRef<{ controller: AbortController; before: Message[]; content: string } | null>(null);
@@ -80,6 +84,30 @@ export default function Companion() {
     return () => { window.removeEventListener("resize", resize); pending.current?.controller.abort(); clearTimeout(celebrationTimer.current); };
   }, []);
   useEffect(() => { if (open) input.current?.focus(); }, [open]);
+  useLayoutEffect(() => {
+    if (!open || !panel.current) return;
+    const element = panel.current;
+    const measure = () => setPanelHeight(Math.ceil(element.getBoundingClientRect().height));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [open]);
+  useEffect(() => {
+    if (!reveal) return;
+    const { id, length } = reveal;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setReveal(null); return; }
+    const started = performance.now();
+    const pace = Math.max(0.16, length / 6000);
+    let frame = 0;
+    const advance = (now: number) => {
+      const visible = Math.min(length, Math.max(1, Math.floor((now - started) * pace)));
+      setReveal(current => current?.id === id ? visible >= length ? null : { ...current, visible } : current);
+      if (visible < length) frame = requestAnimationFrame(advance);
+    };
+    frame = requestAnimationFrame(advance);
+    return () => cancelAnimationFrame(frame);
+  }, [reveal?.id]);
   useEffect(() => {
     let mounted = true;
     fetch("/api/companion/status", { cache: "no-store" }).then(response => response.ok ? response.json() : null)
@@ -87,7 +115,7 @@ export default function Companion() {
       .catch(() => { if (mounted) { setStatus("issue"); setStatusText("연결 확인 필요"); } });
     return () => { mounted = false; };
   }, []);
-  useEffect(() => { if (open && (messages.length > 0 || busy || error)) bottom.current?.scrollIntoView({ block: "nearest" }); }, [messages, busy, open, error]);
+  useEffect(() => { if (open && (messages.length > 0 || busy || error)) chatBody.current?.scrollTo({ top: chatBody.current.scrollHeight }); }, [messages, busy, open, error, reveal?.visible]);
   useEffect(() => {
     const active = messages.filter(message => message.job && ["queued", "running"].includes(message.job.status));
     if (!active.length) return;
@@ -103,6 +131,7 @@ export default function Companion() {
   function close() { setOpen(false); launcher.current?.focus(); }
   function cancel() {
     sequence.current++;
+    setReveal(null);
     if (pending.current) {
       pending.current.controller.abort();
       setMessages(pending.current.before);
@@ -116,6 +145,7 @@ export default function Companion() {
     const content = text.trim();
     if (!content || busy || applyingId !== null) return;
     const before = messages;
+    setReveal(null);
     const next: Message[] = [...before, { id: Date.now(), role: "user", content }];
     setMessages(next); setDraft(""); setError(""); setBusy(true);
     clearTimeout(celebrationTimer.current); setCelebrating(false);
@@ -149,7 +179,9 @@ export default function Companion() {
         if (!response.ok || !data.reply?.trim()) throw new Error(data.error || "GPT 답변을 받지 못했습니다.");
       }
       if (sequence.current !== ticket) return;
-      setMessages([...next, { id: Date.now() + 1, role: "assistant", content: data.reply!, sources: data.sources, search: data.search, proposal: data.proposal, job: data.job }]);
+      const answerId = Date.now() + 1;
+      setMessages([...next, { id: answerId, role: "assistant", content: data.reply!, sources: data.sources, search: data.search, proposal: data.proposal, job: data.job }]);
+      setReveal({ id: answerId, visible: 0, length: Array.from(data.reply!).length });
       setStatus(partial ? "issue" : "ready"); setStatusText(partial ? "자료 연결 확인 필요" : query ? "검색 정상" : "대화 정상");
       setCelebrating(true); celebrationTimer.current = setTimeout(() => setCelebrating(false), 3000);
     } catch (cause) {
@@ -248,10 +280,10 @@ export default function Companion() {
   }
 
   const panelWidth = Math.min(390, viewport.width - 24);
-  const panelHeight = Math.min(620, viewport.height - 184);
   const anchor = position ?? { x: viewport.width - 168, y: viewport.height - 180 };
+  const panelMaxHeight = Math.min(620, Math.max(180, anchor.y - 20), viewport.height - 24);
   const panelLeft = Math.max(12, Math.min(anchor.x + 144 - panelWidth, viewport.width - panelWidth - 12));
-  const panelTop = Math.max(12, Math.min(anchor.y - panelHeight - 8, viewport.height - panelHeight - 180));
+  const panelTop = Math.max(12, Math.min(anchor.y - panelHeight - 8, viewport.height - panelHeight - 12));
   const mood: FiscusMood = dragging ? "walk" : busy ? "think" : celebrating ? "success" : "idle";
   function openSearchSource(source: Source, query: string) {
     close();
@@ -269,16 +301,17 @@ export default function Companion() {
   }
 
   return <div className="fiscus-companion">
-    {open && <section className="fiscus-chat" role="dialog" aria-modal="false" aria-label="피스와 대화" onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); close(); } }} style={{ left: panelLeft, top: panelTop, width: panelWidth, height: panelHeight }}>
+    {open && <section ref={panel} className="fiscus-chat" role="dialog" aria-modal="false" aria-label="피스와 대화" onKeyDown={event => { if (event.key === "Escape") { event.stopPropagation(); close(); } }} style={{ left: panelLeft, top: panelTop, width: panelWidth, maxHeight: panelMaxHeight }}>
       <header className="fiscus-chat-header">
         <FiscusModel variant="mini" mood={status === "issue" ? "think" : mood} />
         <div className="fiscus-chat-identity"><strong>피스</strong><small className="fiscus-chat-status" data-state={status}>{busy ? "응답 중" : statusText}</small></div>
         <button type="button" className="fiscus-icon-button" title="대화창 최소화" aria-label="대화창 최소화" onClick={close}><Minus size={19} /></button>
       </header>
-      <div className="fiscus-chat-body" role="log" aria-live="polite" aria-relevant="additions text">
+      <div ref={chatBody} className="fiscus-chat-body" role="log" aria-live="polite" aria-busy={Boolean(reveal)} aria-relevant="additions text">
         {messages.length > 0 && <div className="fiscus-messages">{messages.map(message => <div key={message.id} className={`fiscus-message fiscus-message-${message.role}`}>
           {message.role === "assistant" && <span className="fiscus-message-name">피스</span>}
-          <div className="fiscus-message-bubble">{message.content}</div>
+          <div className={`fiscus-message-bubble ${reveal?.id === message.id ? "fiscus-revealing" : ""}`}>{reveal?.id === message.id ? Array.from(message.content).slice(0, reveal.visible).join("") : message.content}</div>
+          {reveal?.id !== message.id && <>
           {message.backupId && <a className="fiscus-backup-link" href={`/api/companion/backup/${message.backupId}`} target="_blank" rel="noopener noreferrer">수정 전 백업 열기</a>}
           {message.search && message.sources?.length ? <div className="fiscus-sources" aria-label="찾은 자료">
             {(() => {
@@ -326,10 +359,10 @@ export default function Companion() {
             <button type="button" disabled={message.applied || applyingId !== null || busy} onClick={() => void applyProposal(message)}>{message.applied ? "적용 완료" : applyingId === message.id ? "백업 및 저장 중…" : "수정 적용"}</button>
             {message.applyError && <span className="fiscus-proposal-error" role="alert">{message.applyError}</span>}
           </div>}
+          </>}
         </div>)}</div>}
         {busy && <div className="fiscus-thinking" role="status"><span /><span /><span /><small>답변을 준비하고 있어요</small></div>}
         {error && <div className="fiscus-chat-error" role="alert">{error}</div>}
-        <div ref={bottom} />
       </div>
       <footer className="fiscus-chat-footer">
         <form className="fiscus-composer" onSubmit={event => { event.preventDefault(); void send(); }}>
