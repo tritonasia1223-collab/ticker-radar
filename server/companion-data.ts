@@ -7,7 +7,7 @@ import { capFlows, capNodes, capSettings } from "../shared/schema.js";
 import { NOTE_PREFIX, PLOT_PREFIX } from "../shared/cap-comparison.js";
 import { INTERNATIONAL_PREFIX } from "../shared/international-storage.js";
 import { read, type Document } from "../shared/cap-collaboration.js";
-import staticCorpus from "./companion-corpus.json";
+import staticCorpus from "./companion-corpus.js";
 
 export type AppHit = { resource: string | null; path: string[] | null; title: string; section: string; excerpt: string; href: string; editable: boolean };
 export type AppField = { resource: string; path: string[]; title: string; section: string; href: string; version: number; text: string };
