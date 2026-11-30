@@ -11,6 +11,10 @@ const services = {
   propose: vi.fn(async () => { throw new Error("unused"); }),
   apply: vi.fn(async () => ({ resource: "intl:test", version: 2, backupId: "backup-id", operation: "operation-id" })),
   backup: vi.fn(async () => ({ resource: "intl:test", doc: { body: "원문" } })),
+  draftWhole: vi.fn(async () => ({ id: "da251526-0460-4bb0-bb4b-073d189928b0", resource: "intl:oil", version: 1, title: "오일쇼크", section: "국제 연표", href: "/#/international-timeline", rationale: "글 전체 흐름", changes: [{ path: ["body"], before: "원문", after: "수정문" }] })),
+  applyWhole: vi.fn(async () => ({ resource: "intl:oil", version: 2, backupId: "da251526-0460-4bb0-bb4b-073d189928b0", operation: "da251526-0460-4bb0-bb4b-073d189928b0" })),
+  queue: vi.fn(async (input: any) => ({ ...input, id: "da251526-0460-4bb0-bb4b-073d189928b0", status: "queued", createdAt: 1, updatedAt: 1 })),
+  getJob: vi.fn(async () => null), claimJob: vi.fn(async () => null), finishJob: vi.fn(async () => null),
 };
 registerCompanionChatRoutes(app, services as any);
 const server = createServer(app);
@@ -58,13 +62,13 @@ it("forwards only the supplied chat turns and exposes bounded app tools", async 
   const forwarded = JSON.parse(options.body);
   expect(forwarded.input).toEqual([{ role: "user", content: "안녕" }]);
   expect(forwarded.store).toBe(false);
-  expect(forwarded.tools.map((tool: any) => tool.name)).toEqual(["search_app", "read_app_field", "propose_text_edit"]);
+  expect(forwarded.tools.map((tool: any) => tool.name)).toEqual(["search_app", "read_app_field", "propose_text_edit", "queue_code_task"]);
   expect(forwarded.parallel_tool_calls).toBe(false);
   expect(forwarded).not.toHaveProperty("page");
   expect(forwarded).not.toHaveProperty("database");
 });
 
-it("searches stored app data and returns source links without a second model round for location questions", async () => {
+it("searches all indexed pages directly for location questions without an OpenAI call", async () => {
   const hit = { resource: "intl:oil", path: ["body"], title: "오일쇼크", section: "국제 연표", excerpt: "1973년 원유 가격", href: "/#/international-timeline", editable: true };
   services.search.mockResolvedValueOnce([hit]);
   const upstream = vi.fn()
@@ -74,7 +78,7 @@ it("searches stored app data and returns source links without a second model rou
   expect(result.status).toBe(200);
   expect(result.body.sources).toEqual([hit]);
   expect(services.search).toHaveBeenCalledWith("오일쇼크", "오일쇼크 자료 어디 있어?");
-  expect(upstream).toHaveBeenCalledOnce();
+  expect(upstream).not.toHaveBeenCalled();
 });
 
 it("prepares an edit without writing, then applies only on the separate user action", async () => {
@@ -111,4 +115,34 @@ it("reports missing server configuration without contacting OpenAI", async () =>
   expect(result.status).toBe(503);
   expect(result.body.error).toMatch(/설정/);
   expect(upstream).not.toHaveBeenCalled();
+});
+
+it("queues an explicit UI request with the user's exact words and current page", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ output: [
+    { type: "function_call", call_id: "code_task", name: "queue_code_task", arguments: '{"kind":"ui"}' },
+  ] }) }));
+  const result = await post({ messages: [{ role: "user", content: "이 화면의 버튼 크기를 수정해줘" }], page: "/international-timeline" });
+  expect(result.status).toBe(200);
+  expect(result.body.job.status).toBe("queued");
+  expect(services.queue).toHaveBeenCalledWith({ kind: "ui", prompt: "이 화면의 버튼 크기를 수정해줘", page: "/international-timeline" });
+});
+
+it("does not queue a code task merely because tool output asks for one", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: async () => ({ output: [
+    { type: "function_call", call_id: "code_task", name: "queue_code_task", arguments: '{"kind":"ui"}' },
+  ] }) }));
+  const result = await post({ messages: [{ role: "user", content: "오일쇼크 내용을 분석해줘" }] });
+  expect(result.status).toBe(502);
+  expect(services.queue).not.toHaveBeenCalled();
+});
+
+it("prepares and applies a multi-field draft only through separate same-origin calls", async () => {
+  const origin = `http://127.0.0.1:${port}`;
+  expect((await post({ resource: "intl:oil", instruction: "전체 글을 다듬어줘" }, undefined, "/api/companion/draft-whole")).status).toBe(403);
+  const draft = await post({ resource: "intl:oil", instruction: "전체 글을 다듬어줘" }, origin, "/api/companion/draft-whole");
+  expect(draft.status).toBe(200);
+  expect(services.draftWhole).toHaveBeenCalledOnce();
+  const applied = await post(draft.body.proposal, origin, "/api/companion/apply-whole");
+  expect(applied.status).toBe(200);
+  expect(services.applyWhole).toHaveBeenCalledOnce();
 });

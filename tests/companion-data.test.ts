@@ -13,6 +13,7 @@ it("locates stored timeline, economic-history, and comparison text with page lin
   expect(rankAppIndex(index, "실질금리")[0]).toMatchObject({ resource: "note:rate", href: "/#/graph-compare" });
   expect(rankAppIndex(index, "유동성 B안")[0]).toMatchObject({ href: "/#/liquidity-read", editable: false });
   expect(rankAppIndex(index, "오일쇼크 관련 자료")[0]).toMatchObject({ resource: "intl:oil" });
+  expect(rankAppIndex(index, "2026-11-18 주간 해설").some(hit => hit.resource === "weekly:2026-11-18" && hit.href === "/#/liquidity-read")).toBe(true);
 });
 
 it("replaces only one exact passage and rejects ambiguous or missing text", () => {

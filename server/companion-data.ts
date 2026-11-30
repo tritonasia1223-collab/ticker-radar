@@ -7,6 +7,7 @@ import { capFlows, capNodes, capSettings } from "../shared/schema.js";
 import { NOTE_PREFIX, PLOT_PREFIX } from "../shared/cap-comparison.js";
 import { INTERNATIONAL_PREFIX } from "../shared/international-storage.js";
 import { read, type Document } from "../shared/cap-collaboration.js";
+import staticCorpus from "./companion-corpus.json";
 
 export type AppHit = { resource: string | null; path: string[] | null; title: string; section: string; excerpt: string; href: string; editable: boolean };
 export type AppField = { resource: string; path: string[]; title: string; section: string; href: string; version: number; text: string };
@@ -36,6 +37,11 @@ const entry = (resource: string, path: string[], title: string, section: string,
 
 export function buildAppIndex(flows: Array<any>, nodes: Array<any>, settings: Array<any>): IndexEntry[] {
   const result: IndexEntry[] = catalog.map(item => ({ ...item, searchText: `${item.title} ${item.excerpt}`.toLocaleLowerCase(), rawText: item.excerpt }));
+  for (const passage of staticCorpus) result.push({
+    resource: passage.resource, path: null, title: passage.title, section: passage.section,
+    excerpt: passage.text, href: passage.href, editable: false,
+    searchText: `${passage.title} ${passage.section} ${passage.text}`.toLocaleLowerCase(), rawText: passage.text,
+  });
   const flowById = new Map(flows.map(flow => [flow.id, flow]));
   for (const flow of flows) {
     const key = `flow:${flow.slug}`, title = flow.title, href = "/#/capitalism";
@@ -93,13 +99,21 @@ export function rankAppIndex(index: IndexEntry[], query: string, limit = 8): App
   const meaningful = rawTerms.filter(term => !noise.has(term));
   const terms = meaningful.length ? meaningful : rawTerms;
   if (!terms.length) return [];
-  return index.map(item => {
+  const ranked = index.map(item => {
     const title = item.title.toLocaleLowerCase();
     const matches = terms.filter(term => item.searchText.includes(term));
     const score = matches.length * 8 + terms.filter(term => title.includes(term)).length * 3 + (item.resource ? 1 : 0);
     return { item, score, matches: matches.length };
   }).filter(row => row.matches)
-    .sort((a, b) => b.score - a.score).slice(0, limit).map(({ item }) => {
+    .sort((a, b) => b.score - a.score);
+  const counts = new Map<string, number>();
+  return ranked.filter(({ item }) => {
+    const key = `${item.href}|${item.title}`;
+    const count = counts.get(key) ?? 0;
+    if (count >= 3) return false;
+    counts.set(key, count + 1);
+    return true;
+  }).slice(0, limit).map(({ item }) => {
       const { searchText: _, rawText: __, ...hit } = item;
       return { ...hit, excerpt: item.resource ? excerpt(item.rawText, terms.find(term => item.rawText.toLocaleLowerCase().includes(term)) ?? "") : item.excerpt };
     });
