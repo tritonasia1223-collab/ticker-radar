@@ -12,6 +12,7 @@ it("locates stored timeline, economic-history, and comparison text with page lin
   expect(rankAppIndex(index, "금 태환")[0]).toMatchObject({ resource: "flow:bretton", path: ["nodes", "cause", "text"] });
   expect(rankAppIndex(index, "실질금리")[0]).toMatchObject({ resource: "note:rate", href: "/#/graph-compare" });
   expect(rankAppIndex(index, "유동성 B안")[0]).toMatchObject({ href: "/#/liquidity-read", editable: false });
+  expect(rankAppIndex(index, "오일쇼크 관련 자료")[0]).toMatchObject({ resource: "intl:oil" });
 });
 
 it("replaces only one exact passage and rejects ambiguous or missing text", () => {

@@ -88,14 +88,17 @@ export function buildAppIndex(flows: Array<any>, nodes: Array<any>, settings: Ar
 }
 
 export function rankAppIndex(index: IndexEntry[], query: string, limit = 8): AppHit[] {
-  const terms = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean).slice(0, 8);
+  const noise = new Set(["자료", "관련", "내용", "어디", "어디에", "찾아줘", "찾기", "실제", "저장", "앱", "웹앱", "있는지", "대해"]);
+  const rawTerms = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean).slice(0, 8);
+  const meaningful = rawTerms.filter(term => !noise.has(term));
+  const terms = meaningful.length ? meaningful : rawTerms;
   if (!terms.length) return [];
   return index.map(item => {
     const title = item.title.toLocaleLowerCase();
     const matches = terms.filter(term => item.searchText.includes(term));
-    const score = matches.length * 2 + terms.filter(term => title.includes(term)).length * 4 + (item.resource ? 1 : 0);
+    const score = matches.length * 8 + terms.filter(term => title.includes(term)).length * 3 + (item.resource ? 1 : 0);
     return { item, score, matches: matches.length };
-  }).filter(row => row.matches && (row.matches === terms.length || terms.length > 2 && row.matches >= 2))
+  }).filter(row => row.matches)
     .sort((a, b) => b.score - a.score).slice(0, limit).map(({ item }) => {
       const { searchText: _, rawText: __, ...hit } = item;
       return { ...hit, excerpt: item.resource ? excerpt(item.rawText, terms.find(term => item.rawText.toLocaleLowerCase().includes(term)) ?? "") : item.excerpt };
