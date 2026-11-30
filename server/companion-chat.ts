@@ -2,7 +2,7 @@ import type { Express, Request } from "express";
 import { z } from "zod";
 import { applyAppEdit, CollaborationConflict, getCompanionBackup, proposalSchema, proposeAppEdit, readAppField, searchApp, type AppHit, type EditProposal } from "./companion-data.js";
 import { applyWholeEdit, prepareWholeEdit, wholeProposalSchema } from "./companion-editor.js";
-import { claimCompanionJob, createCompanionJob, finishCompanionJob, getCompanionJob, jobInputSchema, validWorkerToken, type CompanionJob } from "./companion-jobs.js";
+import { claimCompanionJob, createCompanionJob, finishCompanionJob, getCompanionJob, jobInputSchema, listQueuedCompanionJobs, validWorkerToken, type CompanionJob } from "./companion-jobs.js";
 
 const chatMessage = z.object({ role: z.enum(["user", "assistant"]), content: z.string().trim().min(1).max(4000) }).strict();
 const chatRequest = z.object({ messages: z.array(chatMessage).min(1).max(20), page: z.string().regex(/^\/[a-z0-9/-]{0,100}$/i).optional() }).strict();
@@ -23,8 +23,8 @@ const tools = [
     parameters: { type: "object", properties: { kind: { type: "string", enum: ["ui", "editorial"] } }, required: ["kind"], additionalProperties: false } },
 ];
 
-type Services = { search: typeof searchApp; read: typeof readAppField; propose: typeof proposeAppEdit; apply: typeof applyAppEdit; backup: typeof getCompanionBackup; draftWhole: typeof prepareWholeEdit; applyWhole: typeof applyWholeEdit; queue: typeof createCompanionJob; getJob: typeof getCompanionJob; claimJob: typeof claimCompanionJob; finishJob: typeof finishCompanionJob };
-const defaults: Services = { search: searchApp, read: readAppField, propose: proposeAppEdit, apply: applyAppEdit, backup: getCompanionBackup, draftWhole: prepareWholeEdit, applyWhole: applyWholeEdit, queue: createCompanionJob, getJob: getCompanionJob, claimJob: claimCompanionJob, finishJob: finishCompanionJob };
+type Services = { search: typeof searchApp; read: typeof readAppField; propose: typeof proposeAppEdit; apply: typeof applyAppEdit; backup: typeof getCompanionBackup; draftWhole: typeof prepareWholeEdit; applyWhole: typeof applyWholeEdit; queue: typeof createCompanionJob; getJob: typeof getCompanionJob; listJobs: typeof listQueuedCompanionJobs; claimJob: typeof claimCompanionJob; finishJob: typeof finishCompanionJob };
+const defaults: Services = { search: searchApp, read: readAppField, propose: proposeAppEdit, apply: applyAppEdit, backup: getCompanionBackup, draftWhole: prepareWholeEdit, applyWhole: applyWholeEdit, queue: createCompanionJob, getJob: getCompanionJob, listJobs: listQueuedCompanionJobs, claimJob: claimCompanionJob, finishJob: finishCompanionJob };
 
 function sameOrigin(req: Request, requireOrigin = false): boolean {
   const origin = req.get("origin");
@@ -83,6 +83,12 @@ export function registerCompanionChatRoutes(app: Express, services: Services = d
     res.set("Cache-Control", "no-store");
     if (!validWorkerToken(req.get("authorization"))) { res.status(401).json({ error: "작업기 인증에 실패했습니다." }); return; }
     res.json({ ready: true });
+  });
+  app.get("/api/companion/worker/queue", async (req, res) => {
+    res.set("Cache-Control", "no-store");
+    if (!validWorkerToken(req.get("authorization"))) { res.status(401).json({ error: "작업기 인증에 실패했습니다." }); return; }
+    try { res.json({ jobs: await services.listJobs() }); }
+    catch { res.status(503).json({ error: "대기 작업을 읽지 못했습니다." }); }
   });
   app.post("/api/companion/worker/result", async (req, res) => {
     res.set("Cache-Control", "no-store");

@@ -36,6 +36,13 @@ export async function getCompanionJob(id: string): Promise<CompanionJob | null> 
   return row?.value ? JSON.parse(row.value) as CompanionJob : null;
 }
 
+export async function listQueuedCompanionJobs(): Promise<CompanionJob[]> {
+  const rows = await db.execute(sql`select value from cap_settings
+    where starts_with(key, 'companion_job:') and value::jsonb->>'status' = 'queued'
+    order by updated_at asc limit 20`);
+  return rows.map(row => JSON.parse(String(row.value)) as CompanionJob);
+}
+
 export async function claimCompanionJob(): Promise<CompanionJob | null> {
   return db.transaction(async tx => {
     const result = await tx.execute(sql`select key, value from cap_settings
