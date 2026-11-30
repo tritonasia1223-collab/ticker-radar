@@ -3,16 +3,9 @@ import { MessageCircle, Minus, Plus, Send, Square } from "lucide-react";
 import FiscusModel, { type FiscusMood } from "./FiscusModel";
 import "./companion.css";
 
-type Message = { id: number; role: "user" | "assistant"; content: string; preview?: boolean };
+type Message = { id: number; role: "user" | "assistant"; content: string };
 type Position = { x: number; y: number };
 const prompts = ["안녕, 너를 소개해 줘", "어떤 대화를 할 수 있어?", "복잡한 생각을 정리하고 싶어"];
-
-function previewReply(input: string) {
-  if (/안녕|소개/.test(input)) return "안녕하세요. 저는 피스, FISCUS 옆에서 함께할 작은 대화 친구예요.\n\n지금은 모습을 살펴보는 미리보기라 준비된 예시 답변을 보여드리고 있어요. 오른쪽 아래의 저를 끌어서 편한 곳에 놓아보세요.";
-  if (/수정|삭제|저장|찾아|자료/.test(input)) return "이번 버전에는 자료를 찾거나 수정하는 기능이 연결되어 있지 않아요. 실제 데이터에는 아무 변화도 생기지 않습니다.\n\n지금은 대화창의 크기와 위치, 메시지를 주고받는 느낌을 살펴볼 수 있어요.";
-  if (/정리|생각/.test(input)) return "생각을 정리할 땐 세 가지로 나누어 적어보세요.\n\n1. 지금 알고 있는 것\n2. 아직 확실하지 않은 것\n3. 다음에 확인할 것\n\n이 답변은 대화창을 체험하기 위한 예시예요. GPT 연결 후에는 적어주신 내용에 맞춰 함께 정리할 수 있어요.";
-  return "지금은 대화창을 체험하는 미리보기예요. 자유로운 질문에 대한 GPT 답변은 아직 연결되지 않았어요.\n\n연결 후에는 이 자리에서 질문하고, 문장을 다듬고, 생각을 정리할 수 있어요. 웹앱 자료에 접근하는 권한은 없는 상태입니다.";
-}
 
 export default function Companion() {
   const [open, setOpen] = useState(false);
@@ -29,7 +22,7 @@ export default function Companion() {
   const bottom = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
-  const demoTimer = useRef<ReturnType<typeof setTimeout>>();
+  const pending = useRef<{ controller: AbortController; before: Message[]; content: string } | null>(null);
   const celebrationTimer = useRef<ReturnType<typeof setTimeout>>();
   const sequence = useRef(0);
   const clamp = (p: Position): Position => ({ x: Math.max(12, Math.min(p.x, window.innerWidth - 156)), y: Math.max(12, Math.min(p.y, window.innerHeight - 172)) });
@@ -37,7 +30,7 @@ export default function Companion() {
   useEffect(() => {
     const resize = () => { setViewport({ width: window.innerWidth, height: window.innerHeight }); setPosition(p => p ? clamp(p) : p); };
     window.addEventListener("resize", resize);
-    return () => { window.removeEventListener("resize", resize); clearTimeout(demoTimer.current); clearTimeout(celebrationTimer.current); };
+    return () => { window.removeEventListener("resize", resize); pending.current?.controller.abort(); clearTimeout(celebrationTimer.current); };
   }, []);
   useEffect(() => { if (open) input.current?.focus(); }, [open]);
   useEffect(() => { if (open && (messages.length > 0 || busy || error)) bottom.current?.scrollIntoView({ block: "nearest" }); }, [messages, busy, open, error]);
@@ -45,22 +38,50 @@ export default function Companion() {
   function close() { setOpen(false); launcher.current?.focus(); }
   function cancel() {
     sequence.current++;
-    clearTimeout(demoTimer.current); setBusy(false);
+    if (pending.current) {
+      pending.current.controller.abort();
+      setMessages(pending.current.before);
+      setDraft(pending.current.content);
+      pending.current = null;
+    }
+    setBusy(false);
     clearTimeout(celebrationTimer.current); setCelebrating(false);
   }
   function fresh() { cancel(); setMessages([]); setDraft(""); setError(""); input.current?.focus(); }
   async function send(text = draft) {
     const content = text.trim();
     if (!content || busy) return;
-    const next: Message[] = [...messages, { id: Date.now(), role: "user", content }];
+    const before = messages;
+    const next: Message[] = [...before, { id: Date.now(), role: "user", content }];
     setMessages(next); setDraft(""); setError(""); setBusy(true);
     clearTimeout(celebrationTimer.current); setCelebrating(false);
     const ticket = ++sequence.current;
-    demoTimer.current = setTimeout(() => {
+    const controller = new AbortController();
+    pending.current = { controller, before, content };
+    try {
+      const context = next.slice(-20).map(({ role, content }) => ({ role, content }));
+      let chars = 0;
+      const transcript: typeof context = [];
+      for (let i = context.length - 1; i >= 0; i--) {
+        if (chars + context[i].content.length > 12000) break;
+        transcript.unshift(context[i]); chars += context[i].content.length;
+      }
+      const response = await fetch("/api/companion/chat", {
+        method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,
+        body: JSON.stringify({ messages: transcript }),
+      });
+      const data = await response.json() as { reply?: string; error?: string };
+      if (!response.ok || !data.reply?.trim()) throw new Error(data.error || "GPT 답변을 받지 못했습니다.");
       if (sequence.current !== ticket) return;
-      setMessages([...next, { id: Date.now(), role: "assistant", content: previewReply(content), preview: true }]); setBusy(false);
+      setMessages([...next, { id: Date.now() + 1, role: "assistant", content: data.reply }]);
       setCelebrating(true); celebrationTimer.current = setTimeout(() => setCelebrating(false), 3000);
-    }, 1400);
+    } catch (cause) {
+      if (sequence.current !== ticket) return;
+      setMessages(before); setDraft(content);
+      setError(cause instanceof Error ? cause.message : "GPT 연결에 실패했습니다.");
+    } finally {
+      if (sequence.current === ticket) { pending.current = null; setBusy(false); }
+    }
   }
   function startDrag(event: PointerEvent<HTMLButtonElement>) {
     if (event.button !== 0) return;
@@ -88,7 +109,7 @@ export default function Companion() {
   const anchor = position ?? { x: viewport.width - 168, y: viewport.height - 180 };
   const panelLeft = Math.max(12, Math.min(anchor.x + 144 - panelWidth, viewport.width - panelWidth - 12));
   const panelTop = Math.max(12, Math.min(anchor.y - panelHeight - 8, viewport.height - panelHeight - 180));
-  const modeLabel = "미리보기";
+  const modeLabel = "GPT 대화";
   const mood: FiscusMood = dragging ? "walk" : busy ? "think" : celebrating ? "success" : "idle";
 
   return <div className="fiscus-companion">
@@ -107,15 +128,15 @@ export default function Companion() {
           <p className="fiscus-welcome-copy">궁금한 것부터 떠오른 생각까지.<br />편하게 말을 걸어주세요.</p>
           <div className="fiscus-prompts">{prompts.map(prompt => <button type="button" key={prompt} onClick={() => void send(prompt)}><MessageCircle size={15} />{prompt}</button>)}</div>
         </div> : <div className="fiscus-messages">{messages.map(message => <div key={message.id} className={`fiscus-message fiscus-message-${message.role}`}>
-          {message.role === "assistant" && <span className="fiscus-message-name">피스{message.preview && <small>예시 답변</small>}</span>}
+          {message.role === "assistant" && <span className="fiscus-message-name">피스</span>}
           <div className="fiscus-message-bubble">{message.content}</div>
         </div>)}</div>}
-        {busy && <div className="fiscus-thinking" role="status"><span /><span /><span /><small>예시 답변을 준비하고 있어요</small></div>}
+        {busy && <div className="fiscus-thinking" role="status"><span /><span /><span /><small>답변을 준비하고 있어요</small></div>}
         {error && <div className="fiscus-chat-error" role="alert">{error}</div>}
         <div ref={bottom} />
       </div>
       <footer className="fiscus-chat-footer">
-        <p className="fiscus-mode-note">지금은 예시 대화예요. GPT 연결 전입니다.</p>
+        <p className="fiscus-mode-note">이 대화의 메시지만 OpenAI로 전송됩니다.</p>
         <form className="fiscus-composer" onSubmit={event => { event.preventDefault(); void send(); }}>
           <textarea ref={input} aria-label="피스에게 메시지" placeholder="피스에게 말 걸기…" rows={2} maxLength={4000} value={draft} onChange={event => setDraft(event.target.value)} onKeyDown={event => {
             event.stopPropagation();

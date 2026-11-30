@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "FISCUS-GPT-CHAT-20261130",
+  "title": "피스 대화창의 GPT 연결",
+  "baseRef": "6c3e456",
+  "requirement": "사용자가 피스 대화창에 직접 입력한 내용과 해당 대화의 응답만 OpenAI에 보내는 서버 연결을 추가한다. 앱 자료 접근과 수정은 연결하지 않는다.",
+  "acceptanceCriteria": [
+    "봇의 현재·이전 대화 메시지만 자체 서버를 통해 OpenAI에 전달한다.",
+    "페이지·URL·파일·DB·앱 API 응답은 자동으로 포함하지 않는다.",
+    "API 키는 서버 환경에만 존재하고 클라이언트 번들에 포함되지 않는다.",
+    "OpenAI 저장과 도구 사용을 비활성화한다.",
+    "입력·출력 범위와 기본 속도 제한을 두고, 실패 시 가짜 답변을 표시하지 않는다.",
+    "운영 키와 실제 응답을 확인한 뒤 배포한다."
+  ],
+  "requiredChecks": ["npm.cmd run check", "npx.cmd vite build", "npx.cmd vitest run tests/companion-chat.test.ts"],
+  "requiresEvaluationDatabase": false,
+  "notes": "자동 승인 검토가 비공개 Vercel 환경변수 설정 페이지 접근을 차단하여 운영 키 확인과 배포를 보류했다."
+}
