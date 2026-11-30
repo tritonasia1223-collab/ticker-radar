@@ -28,6 +28,12 @@ export default function FiscusModel({ mood = "idle", variant = "launcher" }: { m
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-2, 2, 2.2, -1.8, .1, 30);
     camera.position.set(3.1, 2.2, 8); camera.lookAt(0, .35, 0);
+    if (variant === "mini") {
+      camera.position.set(.25, .65, 8);
+      camera.lookAt(0, .12, .4);
+      camera.zoom = 2.7;
+      camera.updateProjectionMatrix();
+    }
     scene.add(new THREE.HemisphereLight(0xffffff, 0xa298c6, 2.6));
     const key = new THREE.DirectionalLight(0xfff8ff, 3.5); key.position.set(-3, 5, 5); scene.add(key);
     const rim = new THREE.DirectionalLight(0xe6dcff, 2); rim.position.set(4, 3, -3); scene.add(rim);
