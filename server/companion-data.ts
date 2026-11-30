@@ -7,11 +7,6 @@ import { capFlows, capNodes, capSettings } from "../shared/schema.js";
 import { NOTE_PREFIX, PLOT_PREFIX } from "../shared/cap-comparison.js";
 import { INTERNATIONAL_PREFIX } from "../shared/international-storage.js";
 import { read, type Document } from "../shared/cap-collaboration.js";
-import october21 from "../shared/editorials/2026-10-21.json";
-import october28 from "../shared/editorials/2026-10-28.json";
-import november4 from "../shared/editorials/2026-11-04.json";
-import november11 from "../shared/editorials/2026-11-11.json";
-import november18 from "../shared/editorials/2026-11-18.json";
 
 export type AppHit = { resource: string | null; path: string[] | null; title: string; section: string; excerpt: string; href: string; editable: boolean };
 export type AppField = { resource: string; path: string[]; title: string; section: string; href: string; version: number; text: string };
@@ -41,14 +36,6 @@ const entry = (resource: string, path: string[], title: string, section: string,
 
 export function buildAppIndex(flows: Array<any>, nodes: Array<any>, settings: Array<any>): IndexEntry[] {
   const result: IndexEntry[] = catalog.map(item => ({ ...item, searchText: `${item.title} ${item.excerpt}`.toLocaleLowerCase(), rawText: item.excerpt }));
-  for (const edition of [october21, october28, november4, november11, november18]) {
-    for (const block of edition.blocks) {
-      const rawText = block.paragraphs.join(" ");
-      result.push({ resource: null, path: null, title: `${edition.asOf} · ${block.id}`, section: "미국 유동성 B안 주간 해설",
-        excerpt: excerpt(rawText, ""), href: "/#/liquidity-read", editable: false,
-        searchText: `${edition.asOf} ${block.id} 미국 유동성 B안 주간 해설 ${strip(rawText)}`.toLocaleLowerCase(), rawText });
-    }
-  }
   const flowById = new Map(flows.map(flow => [flow.id, flow]));
   for (const flow of flows) {
     const key = `flow:${flow.slug}`, title = flow.title, href = "/#/capitalism";
