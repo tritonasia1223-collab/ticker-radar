@@ -64,19 +64,17 @@ it("forwards only the supplied chat turns and exposes bounded app tools", async 
   expect(forwarded).not.toHaveProperty("database");
 });
 
-it("searches stored app data before answering and returns source links", async () => {
+it("searches stored app data and returns source links without a second model round for location questions", async () => {
   const hit = { resource: "intl:oil", path: ["body"], title: "오일쇼크", section: "국제 연표", excerpt: "1973년 원유 가격", href: "/#/international-timeline", editable: true };
   services.search.mockResolvedValueOnce([hit]);
   const upstream = vi.fn()
-    .mockResolvedValueOnce({ ok: true, json: async () => ({ output: [{ type: "function_call", call_id: "call_search", name: "search_app", arguments: '{"query":"오일쇼크"}' }] }) })
-    .mockResolvedValueOnce({ ok: true, json: async () => ({ output: [{ type: "message", role: "assistant", content: [{ type: "output_text", text: "국제 연표에 있어요." }] }] }) });
+    .mockResolvedValueOnce({ ok: true, json: async () => ({ output: [{ type: "function_call", call_id: "call_search", name: "search_app", arguments: '{"query":"오일쇼크"}' }] }) });
   vi.stubGlobal("fetch", upstream);
   const result = await post({ messages: [{ role: "user", content: "오일쇼크 자료 어디 있어?" }] });
   expect(result.status).toBe(200);
   expect(result.body.sources).toEqual([hit]);
-  expect(services.search).toHaveBeenCalledWith("오일쇼크");
-  const second = JSON.parse(upstream.mock.calls[1][1].body);
-  expect(second.input).toContainEqual({ type: "function_call_output", call_id: "call_search", output: JSON.stringify([hit]) });
+  expect(services.search).toHaveBeenCalledWith("오일쇼크", "오일쇼크 자료 어디 있어?");
+  expect(upstream).toHaveBeenCalledOnce();
 });
 
 it("prepares an edit without writing, then applies only on the separate user action", async () => {

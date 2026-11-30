@@ -105,7 +105,7 @@ export function rankAppIndex(index: IndexEntry[], query: string, limit = 8): App
     });
 }
 
-export async function searchApp(query: string): Promise<AppHit[]> {
+export async function searchApp(query: string, fallbackText = ""): Promise<AppHit[]> {
   const [flows, nodes, settings] = await Promise.all([
     db.select().from(capFlows),
     db.select().from(capNodes),
@@ -113,7 +113,17 @@ export async function searchApp(query: string): Promise<AppHit[]> {
       starts_with(${capSettings.key}, ${INTERNATIONAL_PREFIX}) or starts_with(${capSettings.key}, ${NOTE_PREFIX}) or
       starts_with(${capSettings.key}, ${PLOT_PREFIX}) or ${capSettings.key} = 'insight_overview_v2'`),
   ]);
-  return rankAppIndex(buildAppIndex(flows, nodes, settings), query);
+  const index = buildAppIndex(flows, nodes, settings);
+  const hits = rankAppIndex(index, query);
+  if (hits.length || !fallbackText) return hits;
+  // A model may search with an English synonym while the saved title is Korean.
+  // Reuse the same DB snapshot to try distinctive words from the user's request.
+  const words = [...new Set(fallbackText.match(/[가-힣A-Za-z0-9]{4,}/g) ?? [])].sort((a, b) => b.length - a.length);
+  for (const word of words.slice(0, 12)) {
+    const alternative = rankAppIndex(index, word);
+    if (alternative.some(item => item.resource)) return alternative;
+  }
+  return hits;
 }
 
 const supportedPath = (resource: string, path: string[]) => {

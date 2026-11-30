@@ -83,7 +83,9 @@ export function registerCompanionChatRoutes(app: Express, services: Services = d
     const sources: AppHit[] = [];
     let proposal: EditProposal | null = null;
     const input: any[] = [...parsed.data.messages];
-    const deadline = Date.now() + 26000;
+    const deadline = Date.now() + 24000;
+    const latestRequest = parsed.data.messages.at(-1)!.content;
+    const locationOnly = /어디|위치|찾아|찾기/.test(latestRequest) && !/수정|고쳐|바꿔|교체|삭제|추가|요약|설명|분석|왜|차이/.test(latestRequest);
     try {
       for (let round = 0; round < 5; round++) {
         const response = await upstreamResponse(apiKey, input, deadline);
@@ -101,10 +103,15 @@ export function registerCompanionChatRoutes(app: Express, services: Services = d
             const args = JSON.parse(call.arguments);
             if (call.name === "search_app") {
               const { query } = searchArgs.parse(args);
-              result = await services.search(query);
+              result = await services.search(query, latestRequest);
               for (const hit of result as AppHit[]) if (!sources.some(item => hit.resource
                 ? item.resource === hit.resource && JSON.stringify(item.path) === JSON.stringify(hit.path)
                 : item.title === hit.title && item.href === hit.href)) sources.push(hit);
+              if (locationOnly) {
+                const first = (result as AppHit[])[0];
+                res.json({ reply: first ? `‘${first.title}’ 자료는 ${first.section}에 있어요. 아래 링크에서 확인할 수 있습니다.` : "일치하는 자료를 찾지 못했습니다. 다른 핵심어로 다시 물어봐 주세요.", sources: sources.slice(0, 8) });
+                return;
+              }
             } else if (call.name === "read_app_field") {
               const { resource, path } = readArgs.parse(args);
               result = await services.read(resource, path);
