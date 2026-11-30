@@ -382,7 +382,25 @@ try {
   await sync();
   const heartbeatAgain = await isolated.transaction(tx => tx.execute(sql`select seen_at from cap_editors where session=${syncSession}`));
   assert.equal(heartbeat[0].seen_at,heartbeatAgain[0].seen_at);
-  console.log("PASS: existing collaboration transactions plus international initialization races, field merge, deletion/edit conflict, seed non-resurrection, validation rollback, restore, scoped one-query sync and heartbeat throttling.");
+  const botBefore = await getResource(i.key, isolated);
+  const botAfter = { ...botBefore.doc, body: "피스가 수정한 합성 문장" };
+  const botEdit = { ...op(i.key, botBefore.doc, botAfter), ifVersion: botBefore.version };
+  await applyCollaborativeEdit(botEdit, isolated, false, false, true);
+  const backupRows = await isolated.transaction(tx => tx.execute(sql`select value from cap_settings where key=${"companion_backup:" + botEdit.id}`));
+  assert.equal(backupRows.length, 1);
+  assert.deepEqual(JSON.parse(String(backupRows[0].value)).doc, botBefore.doc);
+  assert.equal((await getResource(i.key, isolated)).doc!.body, botAfter.body);
+  await applyCollaborativeEdit(botEdit, isolated, false, false, true);
+  const singleBackup = await isolated.transaction(tx => tx.execute(sql`select count(*)::int as n from cap_settings where key=${"companion_backup:" + botEdit.id}`));
+  assert.equal(Number(singleBackup[0].n), 1);
+  const failBefore = await getResource(i.key, isolated);
+  const failEdit = { ...op(i.key, failBefore.doc, { ...failBefore.doc, body: "백업 실패 시 보이면 안 됨" }), ifVersion: failBefore.version };
+  await isolated.transaction(tx => tx.execute(sql`insert into cap_settings (key,value,updated_at) values (${"companion_backup:" + failEdit.id},'occupied',0)`));
+  await assert.rejects(() => applyCollaborativeEdit(failEdit, isolated, false, false, true));
+  assert.deepEqual((await getResource(i.key, isolated)).doc, failBefore.doc);
+  const failedOperation = await isolated.transaction(tx => tx.execute(sql`select id from cap_edit_operations where id=${failEdit.id}`));
+  assert.equal(failedOperation.length, 0);
+  console.log("PASS: collaboration transactions, international sync, and companion pre-edit backup atomicity/retry.");
 } finally {
   // Only this invocation's verified, freshly-created synthetic schema is removed.
   if (created) await client.unsafe(`DROP SCHEMA "${schema}" CASCADE`);

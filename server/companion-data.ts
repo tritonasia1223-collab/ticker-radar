@@ -1,0 +1,191 @@
+import { randomUUID } from "node:crypto";
+import { eq, sql } from "drizzle-orm";
+import { z } from "zod";
+import { db } from "./storage.js";
+import { applyCollaborativeEdit, CollaborationConflict, getResource } from "./cap-collaboration.js";
+import { capFlows, capNodes, capSettings } from "../shared/schema.js";
+import { NOTE_PREFIX, PLOT_PREFIX } from "../shared/cap-comparison.js";
+import { INTERNATIONAL_PREFIX } from "../shared/international-storage.js";
+import { read, type Document } from "../shared/cap-collaboration.js";
+import october21 from "../shared/editorials/2026-10-21.json";
+import october28 from "../shared/editorials/2026-10-28.json";
+import november4 from "../shared/editorials/2026-11-04.json";
+import november11 from "../shared/editorials/2026-11-11.json";
+import november18 from "../shared/editorials/2026-11-18.json";
+
+export type AppHit = { resource: string | null; path: string[] | null; title: string; section: string; excerpt: string; href: string; editable: boolean };
+export type AppField = { resource: string; path: string[]; title: string; section: string; href: string; version: number; text: string };
+export type EditProposal = AppField & { id: string; before: string; after: string; find: string; replace: string };
+
+const catalog: AppHit[] = [
+  { resource: null, path: null, title: "자본주의 경제사", section: "페이지", excerpt: "사건 카드, 인과관계 노드, 메모, 인사이트, 메타 논증", href: "/#/capitalism", editable: false },
+  { resource: null, path: null, title: "경제사 인사이트", section: "페이지", excerpt: "경제사 사건별 인사이트와 메타 카드", href: "/#/capitalism/insights", editable: false },
+  { resource: null, path: null, title: "국제 연표", section: "페이지", excerpt: "미국·유럽·일본·신흥국·산유국 사건, 제목과 설명", href: "/#/international-timeline", editable: false },
+  { resource: null, path: null, title: "그래프 비교", section: "페이지", excerpt: "거시지표 비교 노드와 시기별 해설", href: "/#/graph-compare", editable: false },
+  { resource: null, path: null, title: "미국 유동성 A안", section: "페이지", excerpt: "유동성 지표와 데이터 대시보드", href: "/#/liquidity", editable: false },
+  { resource: null, path: null, title: "미국 유동성 B안", section: "페이지", excerpt: "주간 유동성 해설과 차트. 해설은 배포 파일로 관리", href: "/#/liquidity-read", editable: false },
+  { resource: null, path: null, title: "세계 현황판", section: "페이지", excerpt: "세계 국가·지역별 경제 데이터 지도", href: "/#/world", editable: false },
+];
+
+type IndexEntry = AppHit & { searchText: string; rawText: string };
+const strip = (value: string) => value.replace(/\[\[[^|\]]+\|([^\]]+)\]\]/g, "$1").replace(/<[^>]+>/g, " ");
+const excerpt = (value: string, query: string) => {
+  const text = strip(value).replace(/\s+/g, " ").trim();
+  const at = text.toLocaleLowerCase().indexOf(query.toLocaleLowerCase());
+  const start = Math.max(0, (at < 0 ? 0 : at) - 65);
+  return (start ? "…" : "") + text.slice(start, start + 190) + (start + 190 < text.length ? "…" : "");
+};
+const entry = (resource: string, path: string[], title: string, section: string, text: string, href: string, editable = true): IndexEntry => ({
+  resource, path, title, section, excerpt: excerpt(text, ""), href, editable, searchText: `${title} ${section} ${strip(text)}`.toLocaleLowerCase(), rawText: text,
+});
+
+export function buildAppIndex(flows: Array<any>, nodes: Array<any>, settings: Array<any>): IndexEntry[] {
+  const result: IndexEntry[] = catalog.map(item => ({ ...item, searchText: `${item.title} ${item.excerpt}`.toLocaleLowerCase(), rawText: item.excerpt }));
+  for (const edition of [october21, october28, november4, november11, november18]) {
+    for (const block of edition.blocks) {
+      const rawText = block.paragraphs.join(" ");
+      result.push({ resource: null, path: null, title: `${edition.asOf} · ${block.id}`, section: "미국 유동성 B안 주간 해설",
+        excerpt: excerpt(rawText, ""), href: "/#/liquidity-read", editable: false,
+        searchText: `${edition.asOf} ${block.id} 미국 유동성 B안 주간 해설 ${strip(rawText)}`.toLocaleLowerCase(), rawText });
+    }
+  }
+  const flowById = new Map(flows.map(flow => [flow.id, flow]));
+  for (const flow of flows) {
+    const key = `flow:${flow.slug}`, title = flow.title, href = "/#/capitalism";
+    result.push(entry(key, ["title"], title, "경제사 사건", `${flow.date} ${flow.title}`, href));
+    if (flow.insight) {
+      try { const insight = JSON.parse(flow.insight); if (typeof insight.text === "string") result.push(entry(key, ["insight", "text"], title, "경제사 인사이트", insight.text, "/#/capitalism/insights", false)); }
+      catch { /* malformed historical content is not an instruction */ }
+    }
+  }
+  for (const node of nodes) {
+    const flow = flowById.get(node.flowId);
+    if (!flow) continue;
+    const key = `flow:${flow.slug}`, title = flow.title;
+    for (const [field, label] of [["text", "경제사 칸"], ["ref", "경제사 메모"], ["refBlue", "경제사 첨삭"]] as const) {
+      const value = node[field];
+      if (typeof value === "string" && value.trim()) result.push(entry(key, ["nodes", node.nodeKey, field], title, label, value, "/#/capitalism"));
+    }
+    if (node.tableData) result.push(entry(key, ["nodes", node.nodeKey, "table"], title, "경제사 표", node.tableData, "/#/capitalism", false));
+  }
+  for (const setting of settings) {
+    if (!setting.value) continue;
+    try {
+      if (setting.key.startsWith(INTERNATIONAL_PREFIX)) {
+        const doc = JSON.parse(setting.value);
+        if (doc?.deletedAt) continue;
+        const key = `intl:${setting.key.slice(INTERNATIONAL_PREFIX.length)}`, title = String(doc.title ?? "국제 연표 사건");
+        result.push(entry(key, ["title"], title, "국제 연표", `${doc.timing?.year ?? ""} ${title}`, "/#/international-timeline"));
+        if (typeof doc.body === "string") result.push(entry(key, ["body"], title, "국제 연표 설명", doc.body, "/#/international-timeline"));
+      } else if (setting.key.startsWith(NOTE_PREFIX)) {
+        const doc = JSON.parse(setting.value); if (!doc) continue;
+        const key = `note:${setting.key.slice(NOTE_PREFIX.length)}`, title = String(doc.title ?? "그래프 해설");
+        for (const field of ["title", "text", "caption"] as const) if (typeof doc[field] === "string") result.push(entry(key, [field], title, "그래프 비교 해설", doc[field], "/#/graph-compare"));
+      } else if (setting.key.startsWith(PLOT_PREFIX)) {
+        const doc = JSON.parse(setting.value); if (!doc) continue;
+        const key = `plot:${setting.key.slice(PLOT_PREFIX.length)}`;
+        if (typeof doc.title === "string") result.push(entry(key, ["title"], doc.title, "그래프 비교 노드", doc.title, "/#/graph-compare"));
+      } else if (setting.key === "insight_overview_v2") {
+        const cards = JSON.parse(setting.value)?.cards;
+        if (!Array.isArray(cards)) continue;
+        for (const card of cards) {
+          if (!card?.id) continue;
+          const key = `meta:${card.id}`, title = String(card.title ?? "경제사 메타 카드");
+          result.push(entry(key, ["title"], title, "경제사 메타 카드", title, "/#/capitalism/insights"));
+          if (typeof card.text === "string") result.push(entry(key, ["text"], title, "경제사 메타 카드", card.text, "/#/capitalism/insights", !Array.isArray(card.blocks) || !card.blocks.length));
+        }
+      }
+    } catch { /* ignore malformed individual records */ }
+  }
+  return result;
+}
+
+export function rankAppIndex(index: IndexEntry[], query: string, limit = 8): AppHit[] {
+  const terms = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean).slice(0, 8);
+  if (!terms.length) return [];
+  return index.map(item => {
+    const title = item.title.toLocaleLowerCase();
+    const matches = terms.filter(term => item.searchText.includes(term));
+    const score = matches.length * 2 + terms.filter(term => title.includes(term)).length * 4 + (item.resource ? 1 : 0);
+    return { item, score, matches: matches.length };
+  }).filter(row => row.matches && (row.matches === terms.length || terms.length > 2 && row.matches >= 2))
+    .sort((a, b) => b.score - a.score).slice(0, limit).map(({ item }) => {
+      const { searchText: _, rawText: __, ...hit } = item;
+      return { ...hit, excerpt: item.resource ? excerpt(item.rawText, terms.find(term => item.rawText.toLocaleLowerCase().includes(term)) ?? "") : item.excerpt };
+    });
+}
+
+export async function searchApp(query: string): Promise<AppHit[]> {
+  const [flows, nodes, settings] = await Promise.all([
+    db.select().from(capFlows),
+    db.select().from(capNodes),
+    db.select({ key: capSettings.key, value: capSettings.value }).from(capSettings).where(sql`
+      starts_with(${capSettings.key}, ${INTERNATIONAL_PREFIX}) or starts_with(${capSettings.key}, ${NOTE_PREFIX}) or
+      starts_with(${capSettings.key}, ${PLOT_PREFIX}) or ${capSettings.key} = 'insight_overview_v2'`),
+  ]);
+  return rankAppIndex(buildAppIndex(flows, nodes, settings), query);
+}
+
+const supportedPath = (resource: string, path: string[]) => {
+  const field = path.join(".");
+  if (resource.startsWith("intl:")) return field === "title" || field === "body";
+  if (resource.startsWith("flow:")) return field === "title" || path.length === 3 && path[0] === "nodes" && ["text", "ref", "refBlue", "inLabel"].includes(path[2]);
+  if (resource.startsWith("note:")) return ["title", "text", "caption"].includes(field);
+  if (resource.startsWith("plot:")) return field === "title";
+  if (resource.startsWith("meta:")) return field === "title" || field === "text";
+  return false;
+};
+
+export async function readAppField(resource: string, path: string[]): Promise<AppField> {
+  if (!supportedPath(resource, path) || path.some(part => ["__proto__", "constructor", "prototype"].includes(part))) throw new Error("이 위치는 피스의 글 수정 대상이 아닙니다.");
+  const row = await getResource(resource);
+  if (!row.doc || row.doc.deletedAt) throw new Error("자료가 없거나 삭제된 상태입니다.");
+  if (resource.startsWith("meta:") && path[0] === "text" && Array.isArray(row.doc.blocks) && row.doc.blocks.length) throw new Error("블록으로 구성된 메타 본문은 화면 편집기에서 수정해 주세요.");
+  const value = read(row.doc as Document, path);
+  if (typeof value !== "string") throw new Error("이 위치에는 텍스트가 없습니다.");
+  if (value.length > 16000) throw new Error("본문이 길어 화면 편집기에서 수정해야 합니다.");
+  const title = String(row.doc.title ?? resource);
+  const section = resource.startsWith("intl:") ? "국제 연표" : resource.startsWith("flow:") ? "경제사" : resource.startsWith("note:") || resource.startsWith("plot:") ? "그래프 비교" : "경제사 인사이트";
+  const href = section === "국제 연표" ? "/#/international-timeline" : section === "그래프 비교" ? "/#/graph-compare" : section === "경제사 인사이트" ? "/#/capitalism/insights" : "/#/capitalism";
+  return { resource, path, title, section, href, version: row.version, text: value };
+}
+
+export function replaceOnce(before: string, find: string, replace: string): string {
+  if (!find) {
+    if (before) throw new Error("바꿀 원문을 정확히 지정해 주세요.");
+    return replace;
+  }
+  const at = before.indexOf(find);
+  if (at < 0) throw new Error("지정한 원문이 현재 자료에 없습니다. 자료를 다시 읽어 주세요.");
+  if (before.indexOf(find, at + find.length) >= 0) throw new Error("같은 원문이 여러 번 나옵니다. 더 긴 문장을 지정해 주세요.");
+  return before.slice(0, at) + replace + before.slice(at + find.length);
+}
+
+export async function proposeAppEdit(resource: string, path: string[], find: string, replace: string): Promise<EditProposal> {
+  if (find.length > 4000 || replace.length > 4000) throw new Error("한 번에 바꾸는 문장은 4,000자 이하여야 합니다.");
+  const field = await readAppField(resource, path);
+  const after = replaceOnce(field.text, find, replace);
+  if (after === field.text) throw new Error("수정 전후가 같습니다.");
+  return { ...field, id: randomUUID(), before: field.text, after, find, replace };
+}
+
+export const proposalSchema = z.object({
+  id: z.string().uuid(), resource: z.string().min(1).max(220), path: z.array(z.string().min(1).max(200)).min(1).max(3),
+  version: z.number().int().nonnegative(), before: z.string().max(16000), after: z.string().max(16000), find: z.string().max(4000), replace: z.string().max(4000),
+}).strict();
+
+export async function applyAppEdit(input: z.infer<typeof proposalSchema>) {
+  if (!supportedPath(input.resource, input.path) || replaceOnce(input.before, input.find, input.replace) !== input.after) throw new Error("수정안 형식이 맞지 않습니다.");
+  const result = await applyCollaborativeEdit({
+    id: input.id, resource: input.resource, editor: "피스 AI", session: input.id, schemaVersion: 2, ifVersion: input.version,
+    changes: [{ path: input.path, before: input.before, after: input.after }],
+  }, db, false, false, true);
+  return { resource: result.key, version: result.version, backupId: input.id, operation: result.operation };
+}
+
+export async function getCompanionBackup(id: string) {
+  const row = (await db.select({ value: capSettings.value }).from(capSettings).where(eq(capSettings.key, `companion_backup:${id}`)))[0];
+  return row?.value ? JSON.parse(row.value) : null;
+}
+
+export { CollaborationConflict };

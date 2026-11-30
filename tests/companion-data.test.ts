@@ -1,0 +1,21 @@
+import { expect, it } from "vitest";
+import { buildAppIndex, rankAppIndex, replaceOnce } from "../server/companion-data";
+
+it("locates stored timeline, economic-history, and comparison text with page links", () => {
+  const index = buildAppIndex(
+    [{ id: 1, slug: "bretton", title: "브레턴우즈", date: "1971-08-15", insight: null }],
+    [{ flowId: 1, nodeKey: "cause", text: "달러의 금 태환 중단", ref: null, refBlue: null, tableData: null }],
+    [{ key: "international_event:oil", value: JSON.stringify({ title: "오일쇼크", body: "1973년 원유 가격 급등", timing: { year: 1973 }, deletedAt: null }) },
+      { key: "comparison_insight:rate", value: JSON.stringify({ title: "실질금리", text: "명목금리와 물가 비교", caption: "" }) }],
+  );
+  expect(rankAppIndex(index, "오일쇼크")[0]).toMatchObject({ resource: "intl:oil", href: "/#/international-timeline" });
+  expect(rankAppIndex(index, "금 태환")[0]).toMatchObject({ resource: "flow:bretton", path: ["nodes", "cause", "text"] });
+  expect(rankAppIndex(index, "실질금리")[0]).toMatchObject({ resource: "note:rate", href: "/#/graph-compare" });
+  expect(rankAppIndex(index, "유동성 B안")[0]).toMatchObject({ href: "/#/liquidity-read", editable: false });
+});
+
+it("replaces only one exact passage and rejects ambiguous or missing text", () => {
+  expect(replaceOnce("앞 문장, 원문, 뒤 문장", "원문", "수정문")).toBe("앞 문장, 수정문, 뒤 문장");
+  expect(() => replaceOnce("원문과 원문", "원문", "수정문")).toThrow(/여러/);
+  expect(() => replaceOnce("다른 문장", "원문", "수정문")).toThrow(/없습니다/);
+});

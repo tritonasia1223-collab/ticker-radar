@@ -181,7 +181,7 @@ export async function initializeInternational(input: unknown, database = db) {
     await tx.insert(capSettings).values({ key: INTERNATIONAL_SEED, value: "1", updatedAt: now });
   });
 }
-export async function applyCollaborativeEdit(op: EditRequest, database = db, legacyNotes = false, unlabelledNotes = false): Promise<Resource & { operation: string }> {
+export async function applyCollaborativeEdit(op: EditRequest, database = db, legacyNotes = false, unlabelledNotes = false, backupBeforeWrite = false): Promise<Resource & { operation: string }> {
   return database.transaction(async (tx) => {
     await lock(tx, "operation:" + op.id);
     await lock(tx, op.resource.startsWith("meta:") ? "meta" : op.resource);
@@ -199,6 +199,15 @@ export async function applyCollaborativeEdit(op: EditRequest, database = db, leg
     if (unlabelledNotes) guardUnlabelledInsightEdit(current.doc, op);
     const merged = merge(current.doc, op.changes);
     if (merged.conflicts.length) throw new CollaborationConflict(current, merged.conflicts);
+    // Companion edits keep the complete pre-edit resource in an immutable row.
+    // The snapshot and edit share one transaction: a failed backup aborts the edit.
+    if (backupBeforeWrite && !equal(current.doc, merged.doc)) {
+      await tx.insert(capSettings).values({
+        key: `companion_backup:${op.id}`,
+        value: JSON.stringify({ resource: op.resource, version: current.version, doc: current.doc, takenAt: Date.now(), editor: op.editor }),
+        updatedAt: Date.now(),
+      });
+    }
     const result = equal(current.doc, merged.doc) ? current : await writeResource(tx, current, merged.doc);
     await tx.insert(capEditOperations).values({ id: op.id, resource: op.resource, editor: op.editor, session: op.session, takenAt: Date.now(), changes: JSON.stringify(diff(current.doc, result.doc)), request: JSON.stringify(op.changes) });
     return { ...result, operation: op.id };

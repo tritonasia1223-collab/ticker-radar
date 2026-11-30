@@ -3,15 +3,18 @@ import { MessageCircle, Minus, Plus, Send, Square } from "lucide-react";
 import FiscusModel, { type FiscusMood } from "./FiscusModel";
 import "./companion.css";
 
-type Message = { id: number; role: "user" | "assistant"; content: string };
+type Source = { resource: string | null; path: string[] | null; title: string; section: string; excerpt: string; href: string; editable: boolean };
+type Proposal = { id: string; resource: string; path: string[]; title: string; section: string; href: string; version: number; before: string; after: string; find: string; replace: string };
+type Message = { id: number; role: "user" | "assistant"; content: string; sources?: Source[]; proposal?: Proposal; applied?: boolean; applyError?: string; backupId?: string };
 type Position = { x: number; y: number };
-const prompts = ["안녕, 너를 소개해 줘", "어떤 대화를 할 수 있어?", "복잡한 생각을 정리하고 싶어"];
+const prompts = ["브레턴우즈 관련 자료 찾아줘", "국제 연표에서 1973년 오일쇼크 찾아줘", "어떤 자료를 수정할 수 있어?"];
 
 export default function Companion() {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
+  const [applyingId, setApplyingId] = useState<number | null>(null);
   const [celebrating, setCelebrating] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
@@ -50,7 +53,7 @@ export default function Companion() {
   function fresh() { cancel(); setMessages([]); setDraft(""); setError(""); input.current?.focus(); }
   async function send(text = draft) {
     const content = text.trim();
-    if (!content || busy) return;
+    if (!content || busy || applyingId !== null) return;
     const before = messages;
     const next: Message[] = [...before, { id: Date.now(), role: "user", content }];
     setMessages(next); setDraft(""); setError(""); setBusy(true);
@@ -70,10 +73,10 @@ export default function Companion() {
         method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,
         body: JSON.stringify({ messages: transcript }),
       });
-      const data = await response.json() as { reply?: string; error?: string };
+      const data = await response.json() as { reply?: string; error?: string; sources?: Source[]; proposal?: Proposal };
       if (!response.ok || !data.reply?.trim()) throw new Error(data.error || "GPT 답변을 받지 못했습니다.");
       if (sequence.current !== ticket) return;
-      setMessages([...next, { id: Date.now() + 1, role: "assistant", content: data.reply }]);
+      setMessages([...next, { id: Date.now() + 1, role: "assistant", content: data.reply, sources: data.sources, proposal: data.proposal }]);
       setCelebrating(true); celebrationTimer.current = setTimeout(() => setCelebrating(false), 3000);
     } catch (cause) {
       if (sequence.current !== ticket) return;
@@ -82,6 +85,25 @@ export default function Companion() {
     } finally {
       if (sequence.current === ticket) { pending.current = null; setBusy(false); }
     }
+  }
+  async function applyProposal(message: Message) {
+    if (!message.proposal || message.applied || applyingId !== null || busy) return;
+    setApplyingId(message.id);
+    setMessages(current => current.map(item => item.id === message.id ? { ...item, applyError: "" } : item));
+    try {
+      const { id, resource, path, version, before, after, find, replace } = message.proposal;
+      const response = await fetch("/api/companion/apply", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, resource, path, version, before, after, find, replace }),
+      });
+      const result = await response.json() as { backupId?: string; error?: string };
+      if (!response.ok || !result.backupId) throw new Error(result.error || "저장 결과를 확인하지 못했습니다.");
+      setMessages(current => [...current.map(item => item.id === message.id ? { ...item, applied: true, applyError: "" } : item),
+        { id: Date.now(), role: "assistant", content: "수정을 저장했어요. 수정 전 자료도 백업했습니다.", backupId: result.backupId }]);
+      window.dispatchEvent(new Event("focus"));
+    } catch (cause) {
+      setMessages(current => current.map(item => item.id === message.id ? { ...item, applyError: cause instanceof Error ? cause.message : "수정에 실패했습니다." } : item));
+    } finally { setApplyingId(null); }
   }
   function startDrag(event: PointerEvent<HTMLButtonElement>) {
     if (event.button !== 0) return;
@@ -109,7 +131,7 @@ export default function Companion() {
   const anchor = position ?? { x: viewport.width - 168, y: viewport.height - 180 };
   const panelLeft = Math.max(12, Math.min(anchor.x + 144 - panelWidth, viewport.width - panelWidth - 12));
   const panelTop = Math.max(12, Math.min(anchor.y - panelHeight - 8, viewport.height - panelHeight - 180));
-  const modeLabel = "GPT 대화";
+  const modeLabel = "자료 검색 · 수정";
   const mood: FiscusMood = dragging ? "walk" : busy ? "think" : celebrating ? "success" : "idle";
 
   return <div className="fiscus-companion">
@@ -125,18 +147,32 @@ export default function Companion() {
           <div className="fiscus-welcome-orbit"><FiscusModel variant="hero" /></div>
           <p className="fiscus-eyebrow">YOUR LITTLE THINKING PARTNER</p>
           <h2>생각을 나눌<br />작은 공간이 생겼어요.</h2>
-          <p className="fiscus-welcome-copy">궁금한 것부터 떠오른 생각까지.<br />편하게 말을 걸어주세요.</p>
+          <p className="fiscus-welcome-copy">앱 자료를 찾고, 문장을 고칠 수 있어요.<br />수정 전후를 확인한 뒤 적용해 주세요.</p>
           <div className="fiscus-prompts">{prompts.map(prompt => <button type="button" key={prompt} onClick={() => void send(prompt)}><MessageCircle size={15} />{prompt}</button>)}</div>
         </div> : <div className="fiscus-messages">{messages.map(message => <div key={message.id} className={`fiscus-message fiscus-message-${message.role}`}>
           {message.role === "assistant" && <span className="fiscus-message-name">피스</span>}
           <div className="fiscus-message-bubble">{message.content}</div>
+          {message.backupId && <a className="fiscus-backup-link" href={`/api/companion/backup/${message.backupId}`} target="_blank" rel="noopener noreferrer">수정 전 백업 열기</a>}
+          {message.sources?.length ? <div className="fiscus-sources" aria-label="찾은 자료">
+            {message.sources.slice(0, 5).map((source, index) => <a key={`${source.resource ?? source.href}-${source.path?.join(".") ?? index}`} href={source.href} className="fiscus-source">
+              <strong>{source.title}</strong><small>{source.section}</small><span>{source.excerpt}</span>
+            </a>)}
+          </div> : null}
+          {message.proposal && <div className="fiscus-proposal">
+            <strong>{message.proposal.section} · {message.proposal.title}</strong>
+            <small>변경 전</small><del>{message.proposal.find || "(빈 문장)"}</del>
+            <small>변경 후</small><ins>{message.proposal.replace || "(삭제)"}</ins>
+            <p>적용 시 수정 전 자료를 백업하고, 변경 이력을 기록합니다.</p>
+            <button type="button" disabled={message.applied || applyingId !== null || busy} onClick={() => void applyProposal(message)}>{message.applied ? "적용 완료" : applyingId === message.id ? "백업 및 저장 중…" : "수정 적용"}</button>
+            {message.applyError && <span className="fiscus-proposal-error" role="alert">{message.applyError}</span>}
+          </div>}
         </div>)}</div>}
         {busy && <div className="fiscus-thinking" role="status"><span /><span /><span /><small>답변을 준비하고 있어요</small></div>}
         {error && <div className="fiscus-chat-error" role="alert">{error}</div>}
         <div ref={bottom} />
       </div>
       <footer className="fiscus-chat-footer">
-        <p className="fiscus-mode-note">이 대화의 메시지만 OpenAI로 전송됩니다.</p>
+        <p className="fiscus-mode-note">질문한 내용과 검색에 필요한 앱 자료가 OpenAI로 전송됩니다.</p>
         <form className="fiscus-composer" onSubmit={event => { event.preventDefault(); void send(); }}>
           <textarea ref={input} aria-label="피스에게 메시지" placeholder="피스에게 말 걸기…" rows={2} maxLength={4000} value={draft} onChange={event => setDraft(event.target.value)} onKeyDown={event => {
             event.stopPropagation();
@@ -145,7 +181,7 @@ export default function Companion() {
           }} />
           {busy ? <button type="button" className="fiscus-send" aria-label="답변 중지" onClick={cancel}><Square size={15} fill="currentColor" /></button> : <button type="submit" className="fiscus-send" aria-label="메시지 보내기" disabled={!draft.trim()}><Send size={17} /></button>}
         </form>
-        <div className="fiscus-footer-caption"><span>대화 전용 · 자료 접근 권한 없음</span><span>Shift + Enter 줄바꿈</span></div>
+        <div className="fiscus-footer-caption"><span>자료 검색 · 수정 전 자동 백업</span><span>Shift + Enter 줄바꿈</span></div>
       </footer>
     </section>}
     <div className="fiscus-launcher-wrap" style={position ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined}>

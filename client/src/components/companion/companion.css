@@ -68,3 +68,21 @@
 .fiscus-model-fallback { position: absolute; inset: 30% 20% 20%; border: 2px solid #b399d0; border-top: 18px solid #b399d0; border-radius: 16px; background: #c8a8eb; display: grid; place-content: center; text-align: center; color: #50385f; }
 .fiscus-model-fallback span { letter-spacing: 9px; margin-left: 9px; }.fiscus-model-fallback small { line-height: 7px; }
 @media (max-width: 480px) { .fiscus-launcher-wrap { right: 24px; bottom: max(14px, env(safe-area-inset-bottom)); }.fiscus-welcome { padding-top: 14px; } }
+
+.fiscus-sources { display: grid; gap: 7px; margin-top: 12px; }
+.fiscus-source { display: grid; gap: 2px; padding: 9px 11px; border: 1px solid var(--fc-line); border-radius: 12px; background: #fbfaff; color: var(--fc-text); text-decoration: none; }
+.fiscus-source:hover { border-color: #c9b7e4; background: var(--fc-soft); }
+.fiscus-source strong { font-size: 12px; font-weight: 650; }
+.fiscus-source small { color: var(--fc-purple); font-size: 10px; }
+.fiscus-source span { color: var(--fc-muted); font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+.fiscus-proposal { display: grid; gap: 6px; margin-top: 12px; padding: 12px; border: 1px solid #dcd0eb; border-radius: 14px; background: #fbf9ff; }
+.fiscus-proposal > strong { font-size: 12px; }
+.fiscus-proposal > small { margin-top: 3px; color: var(--fc-muted); font-size: 10px; }
+.fiscus-proposal del, .fiscus-proposal ins { display: block; max-height: 100px; overflow: auto; padding: 8px; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; line-height: 1.5; text-decoration: none; }
+.fiscus-proposal del { background: #fff0f1; color: #8e4954; }
+.fiscus-proposal ins { background: #edf8f0; color: #346b46; }
+.fiscus-proposal p { margin: 3px 0; color: var(--fc-muted); font-size: 11px; line-height: 1.5; }
+.fiscus-proposal button { justify-self: start; padding: 8px 12px; border: 0; border-radius: 9px; background: var(--fc-purple); color: white; cursor: pointer; font-size: 12px; }
+.fiscus-proposal button:disabled { opacity: .55; cursor: default; }
+.fiscus-proposal-error { color: #b04453; font-size: 11px; line-height: 1.5; }
+.fiscus-backup-link { display: inline-block; margin-top: 7px; color: var(--fc-purple); font-size: 12px; text-decoration: underline; }
