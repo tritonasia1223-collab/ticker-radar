@@ -162,7 +162,7 @@ export function searchExactIndex(index: IndexEntry[], rawQuery: string, currentP
     seen.add(key);
     return true;
   });
-  const isCurrent = (item: IndexEntry) => item.href.replace(/^\/#/, "") === currentPage;
+  const isCurrent = (item: IndexEntry) => item.href.includes("#") && item.href.slice(item.href.indexOf("#") + 1) === currentPage;
   const currentCount = matches.filter(isCurrent).length;
   const otherCount = matches.length - currentCount;
   if (matches.length > 200) return { ...base, status: "broad", total: matches.length, otherCount, currentCount };

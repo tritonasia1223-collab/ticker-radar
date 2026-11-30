@@ -21,7 +21,7 @@ const sources = [
     href: name.startsWith('international-') ? '/#/international-timeline' : '/#/world', title: name.startsWith('international-') ? '국제 연표 자료' : '세계 현황판 자료',
   })),
   ...fs.readdirSync(path.join(root, 'shared/editorials')).filter(name => /^\d{4}-\d\d-\d\d\.json$/.test(name)).map(name => ({
-    file: `shared/editorials/${name}`, section: '미국 유동성 B안 · 주간 해설', href: '/#/liquidity-read', title: `${name.slice(0, 10)} 주간 해설`,
+    file: `shared/editorials/${name}`, section: '미국 유동성 B안 · 주간 해설', href: `/?week=${name.slice(0, 10)}#/liquidity-read`, title: `${name.slice(0, 10)} 주간 해설`,
   })),
 ];
 const skipKeys = new Set(['url', 'href', 'id', 'key', 'slug', 'sourceId', 'sourceIds', 'color', 'className', 'date', 'asOf', 'previousAsOf', 'handoffHash']);

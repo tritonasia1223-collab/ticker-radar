@@ -287,6 +287,12 @@ export default function LiquidityRead() {
   const cfg = READ_CONFIG;
 
   const weeks: ReadWeek[] = overview.data?.weeks ?? [];
+  const requestedWeek = new URLSearchParams(window.location.search).get("week");
+  useEffect(() => {
+    if (!requestedWeek || !overview.data?.weeks.length) return;
+    const requestedIndex = overview.data.weeks.findIndex(week => week.date === requestedWeek);
+    if (requestedIndex >= 0) setIdx(requestedIndex);
+  }, [overview.data?.weeks, requestedWeek]);
   const curIdx = idx < 0 ? weeks.length - 1 : Math.min(idx, weeks.length - 1);
   const selDate = weeks.length ? weeks[curIdx].date : "";
   const credit = useCreditReading(selDate);

@@ -11,7 +11,7 @@ type SearchResult = { status: "short" | "common" | "broad" | "empty" | "results"
 type Message = { id: number; role: "user" | "assistant"; content: string; sources?: Source[]; search?: { query: string; page: string; otherCount: number; currentCount: number; truncated: boolean }; proposal?: Proposal; wholeProposal?: WholeProposal; job?: Job; applied?: boolean; applyError?: string; backupId?: string };
 type Position = { x: number; y: number };
 const pageRoute = () => window.location.hash.slice(1).split("?")[0] || "/";
-const sourceRoute = (source: Source) => source.href.replace(/^\/#/, "");
+const sourceRoute = (source: Source) => source.href.includes("#") ? source.href.slice(source.href.indexOf("#") + 1) : source.href;
 function lookupQuery(content: string): string | null {
   if (/수정|고쳐|바꿔|바꾸|다듬|개선|추가|만들|옮겨|없애|지워|적용|변경|요약|설명|분석/.test(content)) return null;
   const explicit = /검색|찾아|찾기|어디|위치|어느 페이지|어디에 있/.test(content);
@@ -255,6 +255,10 @@ export default function Companion() {
   const mood: FiscusMood = dragging ? "walk" : busy ? "think" : celebrating ? "success" : "idle";
   function openSearchSource(source: Source, query: string) {
     close();
+    if (source.resource?.startsWith("weekly:") && source.href.includes("?week=")) {
+      window.location.assign(source.href);
+      return;
+    }
     window.location.hash = sourceRoute(source);
     revealVisibleText(query);
   }
@@ -278,8 +282,8 @@ export default function Companion() {
           {message.backupId && <a className="fiscus-backup-link" href={`/api/companion/backup/${message.backupId}`} target="_blank" rel="noopener noreferrer">수정 전 백업 열기</a>}
           {message.search && message.sources?.length ? <div className="fiscus-sources" aria-label="찾은 자료">
             {(() => {
-              const other = message.sources!.filter(source => sourceRoute(source) !== message.search!.page);
-              const current = message.sources!.filter(source => sourceRoute(source) === message.search!.page);
+              const other = message.sources!.filter(source => sourceRoute(source).split("?")[0] !== message.search!.page);
+              const current = message.sources!.filter(source => sourceRoute(source).split("?")[0] === message.search!.page);
               const limit = expandedSearchId === message.id ? 100 : 12;
               return <>
                 {other.length > 0 && <div className="fiscus-search-group"><strong>다른 페이지 · {message.search!.otherCount}곳</strong>{searchCards(other, message.search!.query, limit)}{other.length > limit && <button type="button" className="fiscus-search-more" onClick={() => setExpandedSearchId(message.id)}>결과 더 보기</button>}</div>}
