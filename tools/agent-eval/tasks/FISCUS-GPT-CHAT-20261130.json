@@ -14,5 +14,5 @@
   ],
   "requiredChecks": ["npm.cmd run check", "npx.cmd vite build", "npx.cmd vitest run tests/companion-chat.test.ts"],
   "requiresEvaluationDatabase": false,
-  "notes": "자동 승인 검토가 비공개 Vercel 환경변수 설정 페이지 접근을 차단하여 운영 키 확인과 배포를 보류했다."
+  "notes": "자동 승인 검토가 비공개 Vercel 환경변수 설정 페이지 접근을 차단했다. 사용자가 Production 환경변수를 직접 설정했으며, 운영 배포 후 실제 GPT 응답을 확인했다."
 }
