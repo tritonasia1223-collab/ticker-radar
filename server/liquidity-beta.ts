@@ -1,8 +1,9 @@
 // 미국 유동성(베타) — 라이브 조회 + 6시간 캐시. DB·크론에 쓰지 않는다(베타).
-//   FRED 공개 CSV(키 불요)와 이미 쓰는 FiscalData auctions_query 만 사용. 정식 승격 시 server/fed.ts 레지스트리로 이관.
+//   FRED 공개 CSV(키 불요), FiscalData의 기존·갱신 입찰 테이블 사용.
 //   패턴은 server/treasury-transactions.ts 와 동일: 부분 실패는 errors 로 명시, 실패 응답은 캐시하지 않는다.
 import { aggregateAuctions, sankeyData, type AuctionBasis, type AuctionRow, type ContextKey, type LiquidityAuctions, type LiquidityContext, type Obs } from "../shared/liquidity-beta.js";
 import { debtWindow } from "../shared/treasury-flow.js";
+import { mergeAuctionSources, V2_FIELDS, type RawAuction } from "./auction-v2.js";
 
 const FREDGRAPH = "https://fred.stlouisfed.org/graph/fredgraph.csv";
 const FISCAL = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service";
@@ -82,7 +83,7 @@ export async function liquidityContext(): Promise<LiquidityContext> {
 }
 
 // ── 입찰: 만기 → 인수 주체 ──
-const AUCTION_FIELDS = "security_type,security_term,auction_date,issue_date,total_accepted,primary_dealer_accepted,direct_bidder_accepted,indirect_bidder_accepted,noncomp_accepted,soma_accepted,inflation_index_security,floating_rate";
+const AUCTION_FIELDS = "cusip,security_type,security_term,auction_date,issue_date,total_accepted,primary_dealer_accepted,direct_bidder_accepted,indirect_bidder_accepted,noncomp_accepted,soma_accepted,inflation_index_security,floating_rate";
 const auctionCache = new Map<string, { expires: number; data: LiquidityAuctions }>();
 const auctionPending = new Map<string, Promise<LiquidityAuctions>>();
 
@@ -99,17 +100,19 @@ export function auctionWindow(months: number, today = new Date(), offset = 0): {
   return { start: iso(new Date(prevStart)), end: iso(new Date(prevEnd)) };
 }
 
-async function fetchAuctionRows(start: string, end: string, basis: AuctionBasis): Promise<AuctionRow[]> {
-  const rows: AuctionRow[] = [];
-  const dateField = basis === "auction" ? "auction_date" : "issue_date";
+export async function fetchAuctionSource(start: string, end: string, basis: AuctionBasis, updated: boolean): Promise<RawAuction[]> {
+  const rows: RawAuction[] = [];
+  const dateField = basis === "auction" ? (updated ? "comp_auction_close_date" : "auction_date") : "issue_date";
+  const endpoint = updated ? "treasury_securities_auctions_v2" : "auctions_query";
   for (let page = 1; ; page++) {
-    const params = new URLSearchParams({ fields: AUCTION_FIELDS, filter: `${dateField}:gte:${start},${dateField}:lte:${end}`, sort: dateField, "page[size]": "1000", "page[number]": String(page) });
-    const resp = await fetch(`${FISCAL}/v1/accounting/od/auctions_query?${params}`, { signal: AbortSignal.timeout(12000), headers: { Accept: "application/json", "User-Agent": UA } });
+    const params = new URLSearchParams({ fields: updated ? V2_FIELDS : AUCTION_FIELDS, filter: `${dateField}:gte:${start},${dateField}:lte:${end}`, sort: dateField, "page[size]": "1000", "page[number]": String(page) });
+    const resp = await fetch(`${FISCAL}/v1/accounting/od/${endpoint}?${params}`, { signal: AbortSignal.timeout(12000), headers: { Accept: "application/json", "User-Agent": UA } });
     if (!resp.ok) throw new Error(`FiscalData HTTP ${resp.status}`);
     const j: any = await resp.json();
-    if (!Array.isArray(j.data) || !j.meta) throw new Error("FiscalData 응답 불완전");
+    const pages = Number(j.meta?.["total-pages"]);
+    if (!Array.isArray(j.data) || !Number.isInteger(pages) || pages < 0 || pages > 1000 || (pages === 0 && j.data.length !== 0)) throw new Error("FiscalData 응답 불완전");
     rows.push(...j.data);
-    if (page >= Number(j.meta["total-pages"] ?? 1)) break;
+    if (page >= pages) break;
   }
   return rows;
 }
@@ -119,7 +122,8 @@ async function collectAuctions(months: number, offset: number, asOf: string, wee
   // offset 을 넘기지 않은 기본 호출은 기존 응답 형태를 그대로 유지한다(Codex F6) — 필드는 offset>0 일 때만.
   const base = { months, basis, ...(offset ? { offset } : {}), start, end, fetchedAt: new Date().toISOString() };
   try {
-    const rows = await fetchAuctionRows(start, end, basis);
+    const [legacy, updated] = await Promise.all([fetchAuctionSource(start, end, basis, false), fetchAuctionSource(start, end, basis, true)]);
+    const rows = mergeAuctionSources(legacy, updated);
     if (!rows.length) throw new Error("해당 기간 입찰 자료 없음");
     const agg = aggregateAuctions(rows, start, end, basis);
     return { ...base, agg, sankey: sankeyData(agg), errors: {} };

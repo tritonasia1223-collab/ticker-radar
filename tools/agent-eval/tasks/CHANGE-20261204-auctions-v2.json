@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "CHANGE-20261204-auctions-v2",
+  "title": "Restore weekly auction observations from FiscalData v2",
+  "baseRef": "6654f9a",
+  "requirement": "Restore official auction inputs required by the authorized weekly editorial workflow; preserve historical observations, date basis and missing-versus-zero semantics. No unrelated changes.",
+  "acceptanceCriteria": [
+    "Current and previous four-week windows return actual published awards from treasury_securities_auctions_v2.",
+    "Competitive awards, SOMA and other noncompetitive awards reconcile with total without double-counting SOMA.",
+    "Missing or inconsistent values are not silently coerced to zero; historical legacy observations remain available.",
+    "Both auction and settlement date filters and complete pagination are verified."
+  ],
+  "requiredChecks": ["npm.cmd run check", "npm.cmd test", "npm.cmd run build"],
+  "requiresEvaluationDatabase": false
+}
