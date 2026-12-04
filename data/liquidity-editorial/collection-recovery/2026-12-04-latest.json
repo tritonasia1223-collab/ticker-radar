@@ -1,0 +1,17 @@
+{
+  "checkedAt": "2026-12-04T02:02:55.907Z",
+  "asOf": "2026-12-02",
+  "status": "ready",
+  "results": [
+    {
+      "id": "fed",
+      "action": "ready",
+      "reason": "원자료 기준일과 수집 시각 확인"
+    },
+    {
+      "id": "credit",
+      "action": "ready",
+      "reason": "원자료 기준일과 수집 시각 확인"
+    }
+  ]
+}

@@ -1,0 +1,455 @@
+{
+  "asOf": "2026-12-02",
+  "previousAsOf": "2026-11-25",
+  "handoffHash": "f14d7b82f3bb6e7829df802427902050cbd3a991893e541d48bbfd720717ba3b",
+  "sources": [
+    {
+      "id": "dts",
+      "url": "https://fiscaldata.treasury.gov/datasets/daily-treasury-statement/",
+      "title": "DTS 일일 현금 수지",
+      "claim": "공개 원자료 11/19~12/2를 별도 저장. 현금 국채 조달과 기타 수입·지출을 분리해 TGA 증감 검산. 일별 반올림으로 H41과 백만 달러 단위 차이가 있음.",
+      "accessedAt": "2026-12-04",
+      "eventDate": "2026-11-19~2026-12-02"
+    },
+    {
+      "id": "rmp",
+      "url": "https://www.newyorkfed.org/markets/domestic-market-operations/monetary-policy-implementation/treasury-securities/treasury-securities-operational-details",
+      "title": "NYFed 국채 매입 계획",
+      "claim": "11/16~12/11 재투자140억 달러, 추가 RMP0. 기존 증권 원금 재투자와 신규 공급을 구분.",
+      "accessedAt": "2026-12-04",
+      "publishedAt": "2026-11-13",
+      "eventDate": "2026-11-16~2026-12-11"
+    },
+    {
+      "id": "auctions",
+      "url": "https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/treasury-securities-auctions-data",
+      "title": "재무부 입찰 자료 v2",
+      "claim": "경쟁입찰 종료일·발행일 기준과 낙찰 배분 금액 확인. 이전 API의 최신 행/필드 누락을 v2로 복구. 비교 가능한 구간 금액 대조. 통계 복구를 수요 증가로 해석하지 않음.",
+      "accessedAt": "2026-12-04",
+      "eventDate": "2026-10~12"
+    },
+    {
+      "id": "h8",
+      "url": "https://www.federalreserve.gov/releases/h8/current/",
+      "title": "11월27일 H.8",
+      "claim": "최신 장부 관측11/18. 11/4 과거치 수정과 11/11·18 새 관측을 구분. 12/4 한국 오전에는 다음 금요일 미국 오후 발표 전.",
+      "accessedAt": "2026-12-04",
+      "publishedAt": "2026-11-27",
+      "eventDate": "2026-11-18"
+    },
+    {
+      "id": "beige",
+      "url": "https://www.federalreserve.gov/monetarypolicy/beigebook202611-summary.htm",
+      "title": "11월 베이지북",
+      "claim": "11/16까지 조사에서 대출 수요 부진, 비용 상승과 가격 전가 제약을 확인. 지수 주간 움직임의 기여율 증거는 아님.",
+      "accessedAt": "2026-12-04",
+      "publishedAt": "2026-11-25",
+      "eventDate": "2026-11-16 이전"
+    },
+    {
+      "id": "pimco",
+      "url": "https://www.pimco.com/ch/en/insights/the-credit-market-lens-making-sense-of-diverging-signals-in-investment-grade-and-high-yield-credit",
+      "title": "PIMCO 신용 등급별 차별화 분석",
+      "claim": "11/18까지 Bloomberg 자료로 HY 취약 업종·재차입 위험, IG의 AI 투자 관련 발행 부담을 구분. ICE 지수와 동일 지수 아님.",
+      "accessedAt": "2026-12-04",
+      "publishedAt": "2026-11-23",
+      "eventDate": "2026-11-18 이전"
+    },
+    {
+      "id": "cp",
+      "url": "https://www.federalreserve.gov/releases/cp/about.htm",
+      "title": "연준 CP 통계 작성 방법",
+      "claim": "CP 금리는 거래자료의 만기별 추정값. 관측 누락을 거래0 또는 자금 경색 확정으로 읽지 않음.",
+      "accessedAt": "2026-12-04"
+    },
+    {
+      "id": "sifma",
+      "url": "https://www.sifma.org/research/statistics/us-fixed-income-securities-statistics",
+      "title": "SIFMA 월별 발행 통계",
+      "claim": "12/2 갱신. 공개 엑셀로 수집한 전체 회사채 총발행, 등급별 결측을 전체로 대체하지 않음.",
+      "accessedAt": "2026-12-04",
+      "publishedAt": "2026-12-02",
+      "eventDate": "2026-11"
+    },
+    {
+      "id": "repo",
+      "url": "https://fred.stlouisfed.org/series/RPTTLD",
+      "title": "NYFed 일별 레포 거래액(FRED)",
+      "claim": "11/27 231.50억,11/30 416.68억,12/1 340.10억,12/2 26.04억. 일별 거래액의 합과 수요일 잔액을 혼동하지 않음.",
+      "accessedAt": "2026-12-04",
+      "eventDate": "2026-11-27~2026-12-02"
+    },
+    {
+      "id": "reuters-repo",
+      "url": "https://www.investing.com/news/economy-news/us-banks-tap-fed-repo-facility-for-65-billion-as-monthend-funding-pressure-weighs-5057074",
+      "title": "Reuters 월말 자금시장 보도",
+      "claim": "11/30 국채 결제·월말 중개기관 대차대조표 조정이 자금 수요 배경. 다음날 완화 예상은 전망이므로 실제12/1·2와 구분.",
+      "accessedAt": "2026-12-04",
+      "publishedAt": "2026-11-30",
+      "eventDate": "2026-11-27~30"
+    },
+    {
+      "id": "refunding",
+      "url": "https://home.treasury.gov/news/press-releases/sb0678",
+      "title": "재무부 11월 차환 계획",
+      "claim": "정례 발행 계획 및 12월 세입에 따른 단기채 조정 계획. 주간 순증가를 장기 발행정책 전환으로 단정하지 않음.",
+      "accessedAt": "2026-12-04",
+      "publishedAt": "2026-11-04",
+      "eventDate": "2026-11~2027-01"
+    },
+    {
+      "id": "h41",
+      "url": "https://www.federalreserve.gov/releases/h41/Current/",
+      "title": "12월3일 H.4.1",
+      "claim": "수요일 잔액과 주평균을 구분. 순유동성·준비금·통화·잔여부채 회계 검산.",
+      "accessedAt": "2026-12-04",
+      "publishedAt": "2026-12-03",
+      "eventDate": "2026-12-02"
+    },
+    {
+      "id": "minutes",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261028.htm",
+      "title": "10월 FOMC 의사록",
+      "claim": "11/18 공개. 10월 회의 참가자 대다수 추가인상 필요성을 예상. 당시 자금시장과 충분한 준비금 평가를 이번 주 관측으로 오인하지 않음.",
+      "accessedAt": "2026-11-20",
+      "publishedAt": "2026-11-18",
+      "eventDate": "2026-10-27~28",
+      "reusedFrom": "전주 출처. 이번 실행에서 별도 재열람을 주장하지 않음."
+    },
+    {
+      "id": "sloos",
+      "url": "https://www.federalreserve.gov/data/sloos/sloos-202610.htm",
+      "title": "10월 SLOOS",
+      "claim": "기업 대출 수요 약화, 투자 감소와 자금 조달처 이동을 응답 이유로 제시. 비은행 대출 수요·심사는 다른 방향.",
+      "publishedAt": "2026-11-02",
+      "eventDate": "2026-07~09; 응답 마감 10/05",
+      "accessedAt": "2026-11-13",
+      "reusedFrom": "전주 출처. 이번 실행에서 별도 재열람을 주장하지 않음."
+    },
+    {
+      "id": "obdc",
+      "url": "https://www.blueowlcapitalcorporation.com/investors/news-events/press-releases/detail/96/blue-owl-capital-corporation-announces-september-30-2026",
+      "title": "OBDC 3분기 실적",
+      "claim": "NAV14.32, 부실원가2.9%, PIK와 총투자수익 분기 실적.",
+      "publishedAt": "2026-11-04",
+      "eventDate": "2026-09-30",
+      "accessedAt": "2026-11-13",
+      "reusedFrom": "전주 출처. 이번 실행에서 별도 재열람을 주장하지 않음."
+    },
+    {
+      "id": "fsk",
+      "url": "https://fskkrcapitalcorp.gcs-web.com/static-files/55182db1-2f95-4947-a184-dfe6e163bf73",
+      "title": "FSK 3분기 실적",
+      "claim": "11/5 공개: 부실 원가6.4%, NAV18.28, PIK46/294. 11/4 주가 반응 원인으로 사용하지 않음.",
+      "publishedAt": "2026-11-05",
+      "eventDate": "2026-09-30",
+      "accessedAt": "2026-11-13",
+      "reusedFrom": "전주 출처. 이번 실행에서 별도 재열람을 주장하지 않음."
+    },
+    {
+      "id": "arcc-10q",
+      "url": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm",
+      "title": "ARCC 3분기 10-Q",
+      "claim": "분기 PIK 이자·배당125백만/투자수익763백만=16.38%. 부실 대출 비율과 다른 분모.",
+      "publishedAt": "2026-10-27",
+      "eventDate": "2026-09-30",
+      "accessedAt": "2026-11-13",
+      "reusedFrom": "전주 출처. 이번 실행에서 별도 재열람을 주장하지 않음."
+    }
+  ],
+  "blocks": [
+    {
+      "id": "overview",
+      "decision": "write",
+      "reason": "월말·월초현금경로와자금/신용가격엇갈림",
+      "paragraphs": [
+        "월말에 재무부가 거둬들인 현금이 월초 지출보다 많아, 순유동성은 2주 연속 줄었습니다. 감소폭은 약 224억 달러로 작아졌지만, 레포 시장에서는 월말 조달 부담이 커졌습니다.",
+        "반면 회사채 위험 프리미엄은 지난주 급등분을 상당 부분 되돌렸습니다. 현금을 단기로 빌리는 부담과 기업의 장기 신용 위험이 이번 주에는 다른 방향으로 움직였습니다. 신용가격 반등을 유동성 전반의 회복과 같은 뜻으로 보기는 어렵습니다."
+      ],
+      "sourceIds": [
+        "dts",
+        "repo",
+        "reuters-repo",
+        "h41"
+      ],
+      "materialChange": true
+    },
+    {
+      "id": "amount",
+      "decision": "omit",
+      "reason": "동일10월M2.전주작성한넓은돈/준비금구분 반복생략",
+      "paragraphs": [],
+      "sourceIds": [],
+      "materialChange": false
+    },
+    {
+      "id": "source",
+      "decision": "write",
+      "reason": "롤링 제외+732/진입−224.26주−810.13주+239와구분",
+      "paragraphs": [
+        "최근 4주 순유동성이 증가에서 감소로 바뀌었지만, 이번 주에 갑자기 그만큼 큰 충격이 생긴 것은 아닙니다. 11월 초의 약 732억 달러 증가가 비교에서 빠지고, 이번 주 약 224억 달러 감소가 들어온 영향이 큽니다.",
+        "한 분기 비교는 아직 증가지만, 반년 전보다는 약 810억 달러 적습니다. 11월 초에 풀린 현금 일부가 다시 재무부 계정에 쌓이는 흐름으로, 4주 수치의 부호보다 이 경로를 보는 편이 낫습니다. 연준의 추가 RMP가 멈춘 배경도 그대로입니다."
+      ],
+      "sourceIds": [
+        "h41",
+        "rmp",
+        "dts"
+      ],
+      "materialChange": true
+    },
+    {
+      "id": "destination",
+      "decision": "write",
+      "reason": "준비금−174/순유동성−224·잔여부채−115·현금+65 검산",
+      "paragraphs": [
+        "준비금은 약 2.91조 달러로 더 줄었습니다. 최근 한 달과 한 분기 모두 감소이고, 반년 전보다도 약 1,344억 달러 적습니다. 11월 중순까지 회복했던 준비금이 다시 낮아지는 흐름입니다.",
+        "이번 주에는 다른 연준 부채가 줄면서 순유동성 감소의 일부를 흡수했습니다. 그렇더라도 총량 감소와 월말 조달 금리 상승이 함께 나타났다는 점은 남습니다. 전체 준비금이 어디에 얼마나 분포했는지까지는 이 합계로 알 수 없습니다."
+      ],
+      "sourceIds": [
+        "h41"
+      ],
+      "materialChange": false
+    },
+    {
+      "id": "issuance",
+      "decision": "write",
+      "reason": "주간 bills216/nonbills1123억,4주비중57.64. DTS11/30+661.61·12/1−896.55억",
+      "paragraphs": [
+        "이번 주 국채 순증가는 약 1,339억 달러로 커졌고, 중장기채 등이 대부분을 차지했습니다. 월말 정례 결제가 반영되면서, 지난주의 단기채 중심 구성과 달라졌습니다.",
+        "최근 4주 전체로는 단기채가 여전히 순증가의 약 58%입니다. 한 주의 큰 결제를 곧바로 만기 구성의 영구적 전환으로 볼 수는 없습니다. 현금 흐름으로도 11월 30일에는 TGA가 크게 늘었다가 12월 1일 지출로 상당 부분 되돌아왔습니다."
+      ],
+      "sourceIds": [
+        "dts",
+        "refunding",
+        "reuters-repo"
+      ],
+      "materialChange": true
+    },
+    {
+      "id": "auctions",
+      "decision": "write",
+      "reason": "35건0제외. notes55.5/9.5, bonds65.0/12.0 경쟁입찰분모.장기같은표본",
+      "paragraphs": [
+        "최근 4주 입찰자 구성에는 큰 변화가 없습니다. 중기채의 간접입찰 비중은 약 56%, 딜러는 약 9%이고, 장기채에서는 각각 약 65%, 12%입니다. 딜러가 갑자기 더 많은 물량을 떠안는 변화는 보이지 않습니다.",
+        "장기채 비중이 지난주와 정확히 같은 것은 이번 주 새 장기채 입찰이 없어 같은 표본이 남아 있기 때문입니다. 반복된 수치를 새 수요 확인으로 세지는 않습니다."
+      ],
+      "sourceIds": [
+        "auctions"
+      ],
+      "materialChange": false
+    },
+    {
+      "id": "ownership",
+      "decision": "carry",
+      "reason": "동일2분기 보유 자료.신규 관측 없음",
+      "paragraphs": [
+        "국채를 많이 보유한 주체와 최근 보유액을 많이 늘린 주체가 다르다는 구도는 유지됩니다. 2분기말 통계에서는 해외 투자자가 전체의 약 32%를 보유하지만, 직전 1년 증가분에서 차지하는 몫은 약 8%입니다. MMF는 보유 비중 약 11%에 비해 증가분의 약 30%를 차지했습니다."
+      ],
+      "sourceIds": [],
+      "materialChange": false,
+      "unchangedNote": true,
+      "note": "새 관측이 없어 지난주 해석을 유지합니다."
+    },
+    {
+      "id": "rateContext",
+      "decision": "write",
+      "reason": "기존정책블록유지.새금리결정주장없음",
+      "paragraphs": [
+        "연준은 9월에 기준금리를 25bp 올렸습니다. 11월 18일 공개된 10월 의사록에서도 대다수 참가자가 추가 인상이 필요할 것으로 봤습니다. 새로운 인상 결정이 나온 것은 아니지만, 높은 조달비용이 이어질 가능성을 열어둔 판단입니다."
+      ],
+      "sourceIds": [
+        "minutes"
+      ],
+      "materialChange": false,
+      "emphasis": [
+        "연준은 9월에 기준금리를 25bp 올렸습니다."
+      ]
+    },
+    {
+      "id": "spread",
+      "decision": "write",
+      "reason": "일별+8,+13,+12,+9;외부결제·월말중개제약근거",
+      "paragraphs": [
+        "SOFR-IORB는 월말에 +13bp까지 올랐고, 12월 2일에도 +9bp로 지난주보다 높습니다. 월말 고점에서는 내려왔지만, 11월 중순의 0bp 수준으로 돌아오지는 못했습니다.",
+        "이번에는 월말 국채 결제와 금융기관의 대차대조표 조정이 겹쳤습니다. 실제 연준 레포 이용도 함께 늘어 단순한 금리 지표만의 변화는 아니었습니다. 월초 지출과 창구 차입 축소로 압력은 일부 풀렸지만, 이를 곧바로 완전한 정상화로 보기는 이릅니다."
+      ],
+      "sourceIds": [
+        "reuters-repo",
+        "repo",
+        "dts",
+        "rmp"
+      ],
+      "materialChange": true,
+      "researchUnresolved": "월말결제와중개제약은외부확인. 각요인기여율·기관별부담은미확인."
+    },
+    {
+      "id": "nfci",
+      "decision": "omit",
+      "reason": "−.407로 .013상승. 장기완화적수준과작은변화.핵심자금시장변화를중복하지않음",
+      "paragraphs": [],
+      "sourceIds": [],
+      "materialChange": false
+    },
+    {
+      "id": "facilities",
+      "decision": "write",
+      "reason": "일별RP합계와H41수요일/주평균구분.12/3사후관측은본문미사용",
+      "paragraphs": [
+        "수요일 잔액만 보면 이번 주 레포 부담의 최고점을 놓칩니다. 연준의 일별 레포 거래액은 11월 30일 약 417억 달러, 12월 1일 약 340억 달러였고, 12월 2일에는 약 26억 달러로 줄었습니다. 월말에 몰린 차입이 빠르게 축소되고 있지만, 월초 첫날까지는 부담이 이어졌던 것입니다.",
+        "할인창구는 약 89억 달러에서 91억 달러로 소폭 늘었습니다. 이번 변화의 중심은 직접 대출의 급증보다 담보를 맡기고 단기로 현금을 빌리는 레포 쪽입니다. 이를 새 양적완화나 지속적인 RMP 재개와 같은 것으로 읽을 수는 없습니다."
+      ],
+      "sourceIds": [
+        "repo",
+        "h41",
+        "rmp"
+      ],
+      "materialChange": true
+    },
+    {
+      "id": "h8_ci_loans",
+      "decision": "carry",
+      "reason": "같은11/18 H8 관측. 다음미국금요일발표전이며수집실패/실제무변화와구분",
+      "paragraphs": [
+        "새로 반영된 11월 은행 장부에서 기업대출은 늘었다가 일부 되돌렸습니다. 최신 11월 18일 잔액은 약 3조 달러로, 1년 전보다 약 11% 많습니다. 단기 등락 속에서도 잔액의 장기 증가는 이어집니다.",
+        "그러나 잔액 증가가 신규 투자 수요의 강함을 뜻하지는 않습니다. 11월 베이지북도 대출 수요가 부진하다고 전했습니다. 기존 차입 규모와 지금 새로 빌리려는 수요를 나누어 보는 판단은 유지됩니다."
+      ],
+      "sourceIds": [
+        "h8",
+        "beige"
+      ],
+      "materialChange": false,
+      "unchangedNote": true,
+      "note": "새 관측이 없어 지난주 해석을 유지합니다."
+    },
+    {
+      "id": "h8_loans_to_nondepository",
+      "decision": "carry",
+      "reason": "같은11/18 H8 관측. 다음미국금요일발표전이며수집실패/실제무변화와구분",
+      "paragraphs": [
+        "비은행 금융회사 대출은 11월 중순에도 늘었습니다. 한 주 증가폭은 작지만, 잔액은 1년 전보다 약 19% 많아 기업 직접대출보다 빠른 확대가 이어집니다. 은행과 비은행 사이의 자금 연결이 커지는 흐름은 유지되며, 이 증가분 전체를 사모대출 펀드 몫으로 볼 수는 없습니다."
+      ],
+      "sourceIds": [
+        "h8"
+      ],
+      "materialChange": false,
+      "unchangedNote": true,
+      "note": "새 관측이 없어 지난주 해석을 유지합니다."
+    },
+    {
+      "id": "sloos_ci_standards",
+      "decision": "omit",
+      "reason": "동일10월설문.이번주별도반복생략",
+      "paragraphs": [],
+      "sourceIds": [],
+      "materialChange": false
+    },
+    {
+      "id": "sloos_ci_demand",
+      "decision": "omit",
+      "reason": "동일10월설문.기업대출해설에서유지",
+      "paragraphs": [],
+      "sourceIds": [],
+      "materialChange": false
+    },
+    {
+      "id": "h8_large_vs_small_banks",
+      "decision": "carry",
+      "reason": "같은11/18 H8 관측. 다음미국금요일발표전이며수집실패/실제무변화와구분",
+      "paragraphs": [
+        "대형은행 예금은 11월 초 감소 뒤 중순에 다시 늘었고, 소형은행 예금도 소폭 증가했습니다. 소형은행에서 예금이 한꺼번에 빠져나가는 모습은 아닙니다. 반년과 1년으로 보면 예금·대출 모두 대형은행의 증가 속도가 더 빠르다는 구도는 유지됩니다."
+      ],
+      "sourceIds": [
+        "h8"
+      ],
+      "materialChange": false,
+      "unchangedNote": true,
+      "note": "새 관측이 없어 지난주 해석을 유지합니다."
+    },
+    {
+      "id": "corporate_bond_issuance",
+      "decision": "write",
+      "reason": "새11월 관측. 총발행60.58%/21.82%,등급별결측.12/2 SIFMA공개",
+      "paragraphs": [
+        "11월 전체 회사채 발행은 약 2,289억 달러로, 10월보다 약 61% 늘었습니다. 가을의 위축이 곧바로 회사채 발행시장 전체의 마비로 이어진 것은 아닙니다. 작년 11월보다도 약 22% 많습니다.",
+        "다만 이 수치는 등급을 합친 총발행액입니다. IG와 HY를 나눈 자료가 없어, CCC 기업의 차환 여건까지 함께 좋아졌다고 결론낼 수는 없습니다. 발행시장 전체가 열려 있는 것과 약한 차주가 접근할 수 있는지는 다른 문제입니다."
+      ],
+      "sourceIds": [
+        "sifma",
+        "pimco"
+      ],
+      "materialChange": true,
+      "researchUnresolved": "등급별발행내역부재로증가분의IG/HY기여도는미확인."
+    },
+    {
+      "id": "bond-dashboard",
+      "decision": "write",
+      "reason": "OAS와EY구분.반년·1년높은수준유지.개별원인단정없음",
+      "paragraphs": [
+        "지난주 커졌던 회사채 위험 프리미엄이 이번 주에는 줄었습니다. HY의 OAS는 29bp, CCC는 71bp 낮아져 지난주 확대분을 대부분 되돌렸습니다. 반면 IG 금리는 18bp 올랐습니다. 국채 금리 쪽 상승과 신용 프리미엄 축소가 겹쳐, 등급별 총금리가 다른 방향으로 움직인 것입니다.",
+        "CCC 시장금리는 내려와도 여전히 약 18.3%이고, OAS는 반년 전보다 약 4%p 높습니다. 일주일의 반등으로 취약 기업의 재차입 부담이 사라진 것은 아닙니다. 당장의 가격 회복과 몇 달간 누적된 차환 비용을 구분해서 볼 필요가 있습니다."
+      ],
+      "sourceIds": [
+        "pimco",
+        "beige"
+      ],
+      "materialChange": true,
+      "researchUnresolved": "기간내가격반전은확인했으나ICE발행사별기여와특정뉴스인과는미확인.외부자료는구조적배경."
+    },
+    {
+      "id": "leveraged_loans",
+      "decision": "write",
+      "reason": "수정가격+.54/−.25%.91일+1.43/−.03%.개별보유자산기여단정없음",
+      "paragraphs": [
+        "레버리지론 ETF는 BKLN이 오르고 SRLN은 조금 내리며 방향이 갈렸습니다. 회사채의 위험 프리미엄 축소가 대출시장 전반의 동반 상승으로 이어진 모습은 아닙니다. 3개월 경로에서도 BKLN은 상승한 반면 SRLN은 거의 제자리여서, 대출 자산을 담은 구성과 운용 차이를 함께 볼 필요가 있습니다."
+      ],
+      "sourceIds": [],
+      "materialChange": false,
+      "researchUnresolved": "ETF보유자산별가격기여미확인.구성·운용차이를원인확정하지않고비교필요사항으로제시."
+    },
+    {
+      "id": "cp-dashboard",
+      "decision": "write",
+      "reason": "30일물실제공통3일.11/26휴일과11/27관측부재구분.반년31bp현재26",
+      "paragraphs": [
+        "30일물 CP의 등급 간 금리차는 18bp에서 26bp로 넓어졌습니다. AA는 2bp 올랐지만 A2/P2는 10bp 올라, 이번에는 상대적으로 신용도가 낮은 발행자의 부담이 더 커졌습니다. 회사채 위험 프리미엄이 줄어든 것과 다른 방향입니다.",
+        "다만 26bp는 반년 전보다 낮고, 한 주 변화만으로 CP시장 전반의 경색을 말할 수준은 아닙니다. 추수감사절을 제외한 4영업일 중 11월 27일에는 AA 관측이 없어, 두 등급을 같은 날짜로 비교할 수 있는 날은 3일입니다. 잔액 감소와 관측 공백이 이어지는지 함께 확인할 부분입니다."
+      ],
+      "sourceIds": [
+        "cp"
+      ],
+      "materialChange": true,
+      "researchUnresolved": "거래별표본·발행사구성없어단기상승원인의정량기여미확인.공백을거래0으로보지않음."
+    },
+    {
+      "id": "bdc_price_to_nav",
+      "decision": "write",
+      "reason": "주가분자변화,같은NAV,장기할인유지",
+      "paragraphs": [
+        "BDC는 이번 주에도 일괄적인 회복이 아닙니다. ARCC와 FSK는 소폭 올랐지만 OBDC는 내려왔습니다. ARCC는 아직 1배 아래이고, OBDC와 FSK의 장부가 대비 할인도 크게 남아 있습니다.",
+        "세 회사 모두 같은 3분기 NAV를 쓰므로 이번 차이는 주가에서 나왔습니다. 회사채 위험 프리미엄이 낮아졌어도 비상장 차주를 보는 시장 평가가 모두 개선된 것은 아니며, 개별 BDC의 자산과 회수 가능성을 따지는 흐름이 이어집니다."
+      ],
+      "sourceIds": [
+        "pimco"
+      ],
+      "materialChange": false,
+      "researchUnresolved": "개별주가원인확정못함.동일분모와분화된가격만판단."
+    },
+    {
+      "id": "bdc_credit_quality",
+      "decision": "carry",
+      "reason": "같은3분기공시.시장반등을장부개선으로간주하지않음",
+      "paragraphs": [
+        "장부에서는 회사별 차이가 남아 있습니다. FSK의 원가 기준 부실 비중은 2분기 7.1%에서 3분기 6.4%로 낮아졌지만, 총투자수익 중 PIK 비중은 약 14.5%에서 15.6%로 높아졌습니다. 부실 비중 감소만으로 현금 회수가 정상화됐다고 볼 수는 없습니다.",
+        "OBDC는 부실 비중이 거의 그대로인 가운데 PIK 수익 비중이 낮아졌습니다. 시장 가격이 반등하더라도 현금 회수와 장부의 개선은 분기 자료로 따로 확인해야 합니다."
+      ],
+      "sourceIds": [
+        "obdc",
+        "fsk",
+        "arcc-10q"
+      ],
+      "materialChange": false,
+      "unchangedNote": true,
+      "note": "새 관측이 없어 지난주 해석을 유지합니다."
+    }
+  ]
+}

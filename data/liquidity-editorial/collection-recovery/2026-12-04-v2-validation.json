@@ -1,0 +1,195 @@
+{
+  "checkedAt": "2026-12-04T02:06:38.497Z",
+  "overlapMatched": 22,
+  "overlapDifferences": [
+    {
+      "date": "2026-10-19",
+      "cusip": "912797TM9",
+      "field": "total_accepted",
+      "old": "null",
+      "v2": "101701941200"
+    },
+    {
+      "date": "2026-10-19",
+      "cusip": "912797TM9",
+      "field": "primary_dealer_accepted",
+      "old": "null",
+      "v2": "28714880000"
+    },
+    {
+      "date": "2026-10-19",
+      "cusip": "912797TM9",
+      "field": "direct_bidder_accepted",
+      "old": "null",
+      "v2": "7335440000"
+    },
+    {
+      "date": "2026-10-19",
+      "cusip": "912797TM9",
+      "field": "indirect_bidder_accepted",
+      "old": "null",
+      "v2": "55195179600"
+    },
+    {
+      "date": "2026-10-19",
+      "cusip": "912797TM9",
+      "field": "soma_accepted",
+      "old": "null",
+      "v2": "6701411200"
+    },
+    {
+      "date": "2026-10-20",
+      "cusip": "912797VA2",
+      "field": "total_accepted",
+      "old": "null",
+      "v2": "101701431000"
+    },
+    {
+      "date": "2026-10-20",
+      "cusip": "912797VA2",
+      "field": "primary_dealer_accepted",
+      "old": "null",
+      "v2": "26140890000"
+    },
+    {
+      "date": "2026-10-20",
+      "cusip": "912797VA2",
+      "field": "direct_bidder_accepted",
+      "old": "null",
+      "v2": "5073162500"
+    },
+    {
+      "date": "2026-10-20",
+      "cusip": "912797VA2",
+      "field": "indirect_bidder_accepted",
+      "old": "null",
+      "v2": "60422364000"
+    },
+    {
+      "date": "2026-10-20",
+      "cusip": "912797VA2",
+      "field": "soma_accepted",
+      "old": "null",
+      "v2": "6701411300"
+    },
+    {
+      "date": "2026-10-19",
+      "cusip": "912797WV5",
+      "field": "total_accepted",
+      "old": "null",
+      "v2": "87784492500"
+    },
+    {
+      "date": "2026-10-19",
+      "cusip": "912797WV5",
+      "field": "primary_dealer_accepted",
+      "old": "null",
+      "v2": "18770340000"
+    },
+    {
+      "date": "2026-10-19",
+      "cusip": "912797WV5",
+      "field": "direct_bidder_accepted",
+      "old": "null",
+      "v2": "8549709000"
+    },
+    {
+      "date": "2026-10-19",
+      "cusip": "912797WV5",
+      "field": "indirect_bidder_accepted",
+      "old": "null",
+      "v2": "52203770000"
+    },
+    {
+      "date": "2026-10-19",
+      "cusip": "912797WV5",
+      "field": "soma_accepted",
+      "old": "null",
+      "v2": "5784375900"
+    },
+    {
+      "date": "2026-10-21",
+      "cusip": "912810UX4",
+      "field": "total_accepted",
+      "old": "null",
+      "v2": "13000000900"
+    },
+    {
+      "date": "2026-10-21",
+      "cusip": "912810UX4",
+      "field": "primary_dealer_accepted",
+      "old": "null",
+      "v2": "1323150000"
+    },
+    {
+      "date": "2026-10-21",
+      "cusip": "912810UX4",
+      "field": "direct_bidder_accepted",
+      "old": "null",
+      "v2": "4075000000"
+    },
+    {
+      "date": "2026-10-21",
+      "cusip": "912810UX4",
+      "field": "indirect_bidder_accepted",
+      "old": "null",
+      "v2": "7502510000"
+    },
+    {
+      "date": "2026-10-21",
+      "cusip": "912810UX4",
+      "field": "soma_accepted",
+      "old": "null",
+      "v2": "0"
+    },
+    {
+      "date": "2026-10-22",
+      "cusip": "91282CRR4",
+      "field": "total_accepted",
+      "old": "null",
+      "v2": "26000028500"
+    },
+    {
+      "date": "2026-10-22",
+      "cusip": "91282CRR4",
+      "field": "primary_dealer_accepted",
+      "old": "null",
+      "v2": "1419165000"
+    },
+    {
+      "date": "2026-10-22",
+      "cusip": "91282CRR4",
+      "field": "direct_bidder_accepted",
+      "old": "null",
+      "v2": "8328422300"
+    },
+    {
+      "date": "2026-10-22",
+      "cusip": "91282CRR4",
+      "field": "indirect_bidder_accepted",
+      "old": "null",
+      "v2": "15929104000"
+    },
+    {
+      "date": "2026-10-22",
+      "cusip": "91282CRR4",
+      "field": "soma_accepted",
+      "old": "null",
+      "v2": "0"
+    }
+  ],
+  "windows": [
+    {
+      "start": "2026-10-29",
+      "end": "2026-11-25",
+      "rows": 38,
+      "amountReconciliationFailures": 0
+    },
+    {
+      "start": "2026-11-05",
+      "end": "2026-12-02",
+      "rows": 35,
+      "amountReconciliationFailures": 0
+    }
+  ]
+}

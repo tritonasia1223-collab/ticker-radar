@@ -1,0 +1,4980 @@
+{
+  "asOf": "2026-12-02",
+  "previousAsOf": "2026-11-25",
+  "units": {
+    "fed": "millions USD levels; 억달러 deltas",
+    "credit": "native series units; H8 billions USD"
+  },
+  "fed": [
+    {
+      "weeks": 1,
+      "from": "2026-11-25",
+      "net": -223.84,
+      "levels": {
+        "current": 5458969,
+        "previous": 5481353
+      },
+      "delta": {
+        "total": 57.29,
+        "treast": 38.72,
+        "mbs": 0,
+        "agency": 0,
+        "soma": 38.72,
+        "discount": 2.39,
+        "repo": 26.03,
+        "swap": -0.27,
+        "reserves": -174.26,
+        "rrp": 70.11,
+        "tga": 211.02,
+        "currency": 65.07,
+        "liabResidual": -114.65
+      }
+    },
+    {
+      "weeks": 4,
+      "from": "2026-11-04",
+      "net": -184.25,
+      "levels": {
+        "current": 5458969,
+        "previous": 5477394
+      },
+      "delta": {
+        "total": -103.72,
+        "treast": 180.93,
+        "mbs": -139.32,
+        "agency": 0,
+        "soma": 41.61,
+        "discount": -0.94,
+        "repo": 26.04,
+        "swap": -0.51,
+        "reserves": -515.71,
+        "rrp": -3.64,
+        "tga": 84.17,
+        "currency": 282.44,
+        "liabResidual": 49.02
+      }
+    },
+    {
+      "weeks": 13,
+      "from": "2026-09-02",
+      "net": 238.71,
+      "levels": {
+        "current": 5458969,
+        "previous": 5435098
+      },
+      "delta": {
+        "total": 5.69,
+        "treast": 445.23,
+        "mbs": -439.95,
+        "agency": 0,
+        "soma": 5.28,
+        "discount": 38.43,
+        "repo": 26.04,
+        "swap": -0.14,
+        "reserves": -180.52,
+        "rrp": -236.03,
+        "tga": 3.01,
+        "currency": 365.99,
+        "liabResidual": 53.24
+      }
+    },
+    {
+      "weeks": 26,
+      "from": "2026-06-03",
+      "net": -810.16,
+      "levels": {
+        "current": 5458969,
+        "previous": 5539985
+      },
+      "delta": {
+        "total": 262.78,
+        "treast": 1275.77,
+        "mbs": -951.96,
+        "agency": 0,
+        "soma": 323.81,
+        "discount": 30.53,
+        "repo": 26,
+        "swap": 0.02,
+        "reserves": -1344.21,
+        "rrp": 83.51,
+        "tga": 989.43,
+        "currency": 513.64,
+        "liabResidual": 20.41
+      }
+    },
+    {
+      "weeks": 52,
+      "from": "2025-12-03",
+      "net": 1642.8,
+      "levels": {
+        "current": 5458969,
+        "previous": 5294689
+      },
+      "delta": {
+        "total": 2019.92,
+        "treast": 4081.31,
+        "mbs": -1840.75,
+        "agency": 0,
+        "soma": 2240.56,
+        "discount": 12.92,
+        "repo": 26.03,
+        "swap": 0.89,
+        "reserves": 330.68,
+        "rrp": 15.7,
+        "tga": 361.42,
+        "currency": 893.84,
+        "liabResidual": 418.28
+      }
+    },
+    {
+      "weeks": 104,
+      "from": "2024-12-04",
+      "net": -742.84,
+      "levels": {
+        "current": 5458969,
+        "previous": 5533253
+      },
+      "delta": {
+        "total": -1580.54,
+        "treast": 2813.25,
+        "mbs": -3793.92,
+        "agency": 0,
+        "soma": -980.67,
+        "discount": 66.95,
+        "repo": 25.97,
+        "swap": 0.17,
+        "reserves": -3049.16,
+        "rrp": -2134.24,
+        "tga": 1296.54,
+        "currency": 1545.89,
+        "liabResidual": 760.43
+      }
+    }
+  ],
+  "roll": [
+    {
+      "weeks": 4,
+      "removedWeek": {
+        "from": "2026-10-28",
+        "to": "2026-11-04",
+        "net": 732.28,
+        "tgaEffect": 793.84
+      },
+      "addedWeek": {
+        "from": "2026-11-25",
+        "to": "2026-12-02",
+        "net": -223.84,
+        "tgaEffect": -211.02
+      }
+    },
+    {
+      "weeks": 13,
+      "removedWeek": {
+        "from": "2026-08-26",
+        "to": "2026-09-02",
+        "net": 197.79,
+        "tgaEffect": 150.71
+      },
+      "addedWeek": {
+        "from": "2026-11-25",
+        "to": "2026-12-02",
+        "net": -223.84,
+        "tgaEffect": -211.02
+      }
+    }
+  ],
+  "context": [
+    {
+      "key": "pcepilfe",
+      "current": {
+        "date": "2026-10-01",
+        "value": 131.312
+      },
+      "previous": {
+        "date": "2026-10-01",
+        "value": 131.312
+      },
+      "previousFrozen": {
+        "date": "2026-10-01",
+        "value": 131.312
+      },
+      "delta": 0,
+      "newObservation": false,
+      "long": [
+        {
+          "days": 91,
+          "previous": {
+            "date": "2026-07-01",
+            "value": 130.148
+          },
+          "change": 1.1640000000000157,
+          "pct": 0.8943664136214169
+        },
+        {
+          "days": 182,
+          "previous": {
+            "date": "2026-04-01",
+            "value": 129.395
+          },
+          "change": 1.9170000000000016,
+          "pct": 1.481510104718109
+        },
+        {
+          "days": 365,
+          "previous": {
+            "date": "2025-10-01",
+            "value": 127.165
+          },
+          "change": 4.147000000000006,
+          "pct": 3.26111744583808
+        },
+        {
+          "days": 730,
+          "previous": {
+            "date": "2024-10-01",
+            "value": 123.816
+          },
+          "change": 7.496000000000009,
+          "pct": 6.054144860115018
+        }
+      ],
+      "newPoints": [],
+      "missingValues": []
+    },
+    {
+      "key": "deposits",
+      "current": {
+        "date": "2026-11-18",
+        "value": 19918549.200000003
+      },
+      "previous": {
+        "date": "2026-11-18",
+        "value": 19918549.200000003
+      },
+      "previousFrozen": {
+        "date": "2026-11-18",
+        "value": 19918549.200000003
+      },
+      "delta": 0,
+      "newObservation": false,
+      "long": [
+        {
+          "days": 91,
+          "previous": {
+            "date": "2026-08-19",
+            "value": 19537899.4
+          },
+          "change": 380649.80000000447,
+          "pct": 1.9482636910291617
+        },
+        {
+          "days": 182,
+          "previous": {
+            "date": "2026-05-20",
+            "value": 19277552.3
+          },
+          "change": 640996.9000000022,
+          "pct": 3.3250948565705762
+        },
+        {
+          "days": 365,
+          "previous": {
+            "date": "2025-11-12",
+            "value": 18524555.799999997
+          },
+          "change": 1393993.400000006,
+          "pct": 7.525111074458302
+        },
+        {
+          "days": 730,
+          "previous": {
+            "date": "2024-11-13",
+            "value": 17845186.6
+          },
+          "change": 2073362.6000000015,
+          "pct": 11.618609804842283
+        }
+      ],
+      "newPoints": [],
+      "missingValues": []
+    },
+    {
+      "key": "hy",
+      "current": {
+        "date": "2026-12-02",
+        "value": 3.48
+      },
+      "previous": {
+        "date": "2026-11-25",
+        "value": 3.77
+      },
+      "previousFrozen": {
+        "date": "2026-11-25",
+        "value": 3.77
+      },
+      "delta": -0.29000000000000004,
+      "newObservation": true,
+      "long": [
+        {
+          "days": 91,
+          "previous": {
+            "date": "2026-09-02",
+            "value": 2.66
+          },
+          "change": 0.8199999999999998,
+          "pct": 30.827067669172912
+        },
+        {
+          "days": 182,
+          "previous": {
+            "date": "2026-06-03",
+            "value": 2.75
+          },
+          "change": 0.73,
+          "pct": 26.54545454545454
+        },
+        {
+          "days": 365,
+          "previous": {
+            "date": "2025-12-02",
+            "value": 2.92
+          },
+          "change": 0.56,
+          "pct": 19.17808219178083
+        },
+        {
+          "days": 730,
+          "previous": {
+            "date": "2024-12-02",
+            "value": 2.68
+          },
+          "change": 0.7999999999999998,
+          "pct": 29.850746268656714
+        }
+      ],
+      "newPoints": [
+        {
+          "date": "2026-11-26",
+          "value": 3.77
+        },
+        {
+          "date": "2026-11-27",
+          "value": 3.68
+        },
+        {
+          "date": "2026-11-30",
+          "value": 3.6
+        },
+        {
+          "date": "2026-12-01",
+          "value": 3.51
+        },
+        {
+          "date": "2026-12-02",
+          "value": 3.48
+        }
+      ],
+      "missingValues": []
+    },
+    {
+      "key": "m2RetirementDeposits",
+      "current": {
+        "date": "2026-10-01",
+        "value": 477500
+      },
+      "previous": {
+        "date": "2026-10-01",
+        "value": 477500
+      },
+      "previousFrozen": {
+        "date": "2026-10-01",
+        "value": 477500
+      },
+      "delta": 0,
+      "newObservation": false,
+      "long": [
+        {
+          "days": 91,
+          "previous": {
+            "date": "2026-07-01",
+            "value": 477500
+          },
+          "change": 0,
+          "pct": 0
+        },
+        {
+          "days": 182,
+          "previous": {
+            "date": "2026-04-01",
+            "value": 477700
+          },
+          "change": -200,
+          "pct": -0.04186728072012036
+        },
+        {
+          "days": 365,
+          "previous": {
+            "date": "2025-10-01",
+            "value": 469200
+          },
+          "change": 8300,
+          "pct": 1.7689684569480058
+        },
+        {
+          "days": 730,
+          "previous": {
+            "date": "2024-10-01",
+            "value": 457000
+          },
+          "change": 20500,
+          "pct": 4.48577680525164
+        }
+      ],
+      "newPoints": [],
+      "missingValues": []
+    },
+    {
+      "key": "m2Currency",
+      "current": {
+        "date": "2026-10-01",
+        "value": 2400700
+      },
+      "previous": {
+        "date": "2026-10-01",
+        "value": 2400700
+      },
+      "previousFrozen": {
+        "date": "2026-10-01",
+        "value": 2400700
+      },
+      "delta": 0,
+      "newObservation": false,
+      "long": [
+        {
+          "days": 91,
+          "previous": {
+            "date": "2026-07-01",
+            "value": 2383100
+          },
+          "change": 17600,
+          "pct": 0.7385338424740873
+        },
+        {
+          "days": 182,
+          "previous": {
+            "date": "2026-04-01",
+            "value": 2363800
+          },
+          "change": 36900,
+          "pct": 1.5610457737541328
+        },
+        {
+          "days": 365,
+          "previous": {
+            "date": "2025-10-01",
+            "value": 2331600
+          },
+          "change": 69100,
+          "pct": 2.963630125235883
+        },
+        {
+          "days": 730,
+          "previous": {
+            "date": "2024-10-01",
+            "value": 2271500
+          },
+          "change": 129200,
+          "pct": 5.687871450583315
+        }
+      ],
+      "newPoints": [],
+      "missingValues": []
+    },
+    {
+      "key": "dtwexbgs",
+      "current": {
+        "date": "2026-11-27",
+        "value": 123.9881
+      },
+      "previous": {
+        "date": "2026-11-25",
+        "value": 124.1034
+      },
+      "previousFrozen": {
+        "date": "2026-11-25",
+        "value": 124.1034
+      },
+      "delta": -0.11529999999999063,
+      "newObservation": true,
+      "long": [
+        {
+          "days": 91,
+          "previous": {
+            "date": "2026-08-28",
+            "value": 118.7479
+          },
+          "change": 5.2402000000000015,
+          "pct": 4.412878038264267
+        },
+        {
+          "days": 182,
+          "previous": {
+            "date": "2026-05-29",
+            "value": 118.8783
+          },
+          "change": 5.109800000000007,
+          "pct": 4.298345450767727
+        },
+        {
+          "days": 365,
+          "previous": {
+            "date": "2025-11-26",
+            "value": 121.2437
+          },
+          "change": 2.744399999999999,
+          "pct": 2.2635402911656444
+        },
+        {
+          "days": 730,
+          "previous": {
+            "date": "2024-11-27",
+            "value": 126.8205
+          },
+          "change": -2.8323999999999927,
+          "pct": -2.2333928662952696
+        }
+      ],
+      "newPoints": [
+        {
+          "date": "2026-11-27",
+          "value": 123.9881
+        }
+      ],
+      "missingValues": []
+    },
+    {
+      "key": "m2Liquid",
+      "current": {
+        "date": "2026-10-01",
+        "value": 10456500
+      },
+      "previous": {
+        "date": "2026-10-01",
+        "value": 10456500
+      },
+      "previousFrozen": {
+        "date": "2026-10-01",
+        "value": 10456500
+      },
+      "delta": 0,
+      "newObservation": false,
+      "long": [
+        {
+          "days": 91,
+          "previous": {
+            "date": "2026-07-01",
+            "value": 10390100
+          },
+          "change": 66400,
+          "pct": 0.6390698838317332
+        },
+        {
+          "days": 182,
+          "previous": {
+            "date": "2026-04-01",
+            "value": 10278000
+          },
+          "change": 178500,
+          "pct": 1.7367192060712133
+        },
+        {
+          "days": 365,
+          "previous": {
+            "date": "2025-10-01",
+            "value": 10928300
+          },
+          "change": -471800,
+          "pct": -4.317231408361777
+        },
+        {
+          "days": 730,
+          "previous": {
+            "date": "2024-10-01",
+            "value": 10587600
+          },
+          "change": -131100,
+          "pct": -1.2382409611243372
+        }
+      ],
+      "newPoints": [],
+      "missingValues": []
+    },
+    {
+      "key": "gdp",
+      "current": {
+        "date": "2026-07-01",
+        "value": 33056203
+      },
+      "previous": {
+        "date": "2026-07-01",
+        "value": 33056203
+      },
+      "previousFrozen": {
+        "date": "2026-07-01",
+        "value": 33056203
+      },
+      "delta": 0,
+      "newObservation": false,
+      "long": [
+        {
+          "days": 91,
+          "previous": {
+            "date": "2026-04-01",
+            "value": 32563030
+          },
+          "change": 493173,
+          "pct": 1.5145181514128137
+        },
+        {
+          "days": 182,
+          "previous": {
+            "date": "2025-10-01",
+            "value": 31462523
+          },
+          "change": 1593680,
+          "pct": 5.065328041238137
+        },
+        {
+          "days": 365,
+          "previous": {
+            "date": "2025-07-01",
+            "value": 31180493
+          },
+          "change": 1875710,
+          "pct": 6.015652157905271
+        },
+        {
+          "days": 730,
+          "previous": {
+            "date": "2024-07-01",
+            "value": 29568256
+          },
+          "change": 3487947,
+          "pct": 11.796255416619772
+        }
+      ],
+      "newPoints": [],
+      "missingValues": []
+    },
+    {
+      "key": "unrate",
+      "current": {
+        "date": "2026-10-01",
+        "value": 4.1
+      },
+      "previous": {
+        "date": "2026-10-01",
+        "value": 4.1
+      },
+      "previousFrozen": {
+        "date": "2026-10-01",
+        "value": 4.1
+      },
+      "delta": 0,
+      "newObservation": false,
+      "long": [
+        {
+          "days": 91,
+          "previous": {
+            "date": "2026-07-01",
+            "value": 4.1
+          },
+          "change": 0,
+          "pct": 0
+        },
+        {
+          "days": 182,
+          "previous": {
+            "date": "2026-04-01",
+            "value": 4.3
+          },
+          "change": -0.20000000000000018,
+          "pct": -4.651162790697683
+        },
+        {
+          "days": 365,
+          "previous": {
+            "date": "2025-09-01",
+            "value": 4.4
+          },
+          "change": -0.3000000000000007,
+          "pct": -6.818181818181834
+        },
+        {
+          "days": 730,
+          "previous": {
+            "date": "2024-10-01",
+            "value": 4.1
+          },
+          "change": 0,
+          "pct": 0
+        }
+      ],
+      "newPoints": [],
+      "missingValues": []
+    },
+    {
+      "key": "m2",
+      "current": {
+        "date": "2026-10-01",
+        "value": 23532800
+      },
+      "previous": {
+        "date": "2026-10-01",
+        "value": 23532800
+      },
+      "previousFrozen": {
+        "date": "2026-10-01",
+        "value": 23532800
+      },
+      "delta": 0,
+      "newObservation": false,
+      "long": [
+        {
+          "days": 91,
+          "previous": {
+            "date": "2026-07-01",
+            "value": 23177300
+          },
+          "change": 355500,
+          "pct": 1.5338283579191758
+        },
+        {
+          "days": 182,
+          "previous": {
+            "date": "2026-04-01",
+            "value": 22728000
+          },
+          "change": 804800,
+          "pct": 3.541006687785986
+        },
+        {
+          "days": 365,
+          "previous": {
+            "date": "2025-10-01",
+            "value": 22223100
+          },
+          "change": 1309700,
+          "pct": 5.893417210020213
+        },
+        {
+          "days": 730,
+          "previous": {
+            "date": "2024-10-01",
+            "value": 21311100
+          },
+          "change": 2221700,
+          "pct": 10.425083641857992
+        }
+      ],
+      "newPoints": [],
+      "missingValues": []
+    },
+    {
+      "key": "indpro",
+      "current": {
+        "date": "2026-10-01",
+        "value": 102.2421
+      },
+      "previous": {
+        "date": "2026-10-01",
+        "value": 102.2421
+      },
+      "previousFrozen": {
+        "date": "2026-10-01",
+        "value": 102.2421
+      },
+      "delta": 0,
+      "newObservation": false,
+      "long": [
+        {
+          "days": 91,
+          "previous": {
+            "date": "2026-07-01",
+            "value": 102.2082
+          },
+          "change": 0.033899999999988495,
+          "pct": 0.03316759320679541
+        },
+        {
+          "days": 182,
+          "previous": {
+            "date": "2026-04-01",
+            "value": 101.6393
+          },
+          "change": 0.6027999999999878,
+          "pct": 0.5930776776305935
+        },
+        {
+          "days": 365,
+          "previous": {
+            "date": "2025-10-01",
+            "value": 100.5732
+          },
+          "change": 1.6688999999999936,
+          "pct": 1.6593883857727532
+        },
+        {
+          "days": 730,
+          "previous": {
+            "date": "2024-10-01",
+            "value": 99.3356
+          },
+          "change": 2.906499999999994,
+          "pct": 2.925939944994549
+        }
+      ],
+      "newPoints": [],
+      "missingValues": []
+    },
+    {
+      "key": "m2Retail",
+      "current": {
+        "date": "2026-10-01",
+        "value": 3071600
+      },
+      "previous": {
+        "date": "2026-10-01",
+        "value": 3071600
+      },
+      "previousFrozen": {
+        "date": "2026-10-01",
+        "value": 3071600
+      },
+      "delta": 0,
+      "newObservation": false,
+      "long": [
+        {
+          "days": 91,
+          "previous": {
+            "date": "2026-07-01",
+            "value": 3052800
+          },
+          "change": 18800,
+          "pct": 0.6158280922431869
+        },
+        {
+          "days": 182,
+          "previous": {
+            "date": "2026-04-01",
+            "value": 2993800
+          },
+          "change": 77800,
+          "pct": 2.598703988242357
+        },
+        {
+          "days": 365,
+          "previous": {
+            "date": "2025-10-01",
+            "value": 2944000
+          },
+          "change": 127600,
+          "pct": 4.3342391304347805
+        },
+        {
+          "days": 730,
+          "previous": {
+            "date": "2024-10-01",
+            "value": 2571100
+          },
+          "change": 500500,
+          "pct": 19.466376259188678
+        }
+      ],
+      "newPoints": [],
+      "missingValues": []
+    },
+    {
+      "key": "m2Time",
+      "current": {
+        "date": "2026-10-01",
+        "value": 1532500
+      },
+      "previous": {
+        "date": "2026-10-01",
+        "value": 1532500
+      },
+      "previousFrozen": {
+        "date": "2026-10-01",
+        "value": 1532500
+      },
+      "delta": 0,
+      "newObservation": false,
+      "long": [
+        {
+          "days": 91,
+          "previous": {
+            "date": "2026-07-01",
+            "value": 1499200
+          },
+          "change": 33300,
+          "pct": 2.22118463180363
+        },
+        {
+          "days": 182,
+          "previous": {
+            "date": "2026-04-01",
+            "value": 1494700
+          },
+          "change": 37800,
+          "pct": 2.5289355723556506
+        },
+        {
+          "days": 365,
+          "previous": {
+            "date": "2025-10-01",
+            "value": 1514500
+          },
+          "change": 18000,
+          "pct": 1.1885110597557036
+        },
+        {
+          "days": 730,
+          "previous": {
+            "date": "2024-10-01",
+            "value": 1606100
+          },
+          "change": -73600,
+          "pct": -4.582529107776601
+        }
+      ],
+      "newPoints": [],
+      "missingValues": []
+    },
+    {
+      "key": "cpi",
+      "current": {
+        "date": "2026-10-01",
+        "value": 337.511
+      },
+      "previous": {
+        "date": "2026-10-01",
+        "value": 337.511
+      },
+      "previousFrozen": {
+        "date": "2026-10-01",
+        "value": 337.511
+      },
+      "delta": 0,
+      "newObservation": false,
+      "long": [
+        {
+          "days": 91,
+          "previous": {
+            "date": "2026-07-01",
+            "value": 333.918
+          },
+          "change": 3.5930000000000177,
+          "pct": 1.0760126737702214
+        },
+        {
+          "days": 182,
+          "previous": {
+            "date": "2026-04-01",
+            "value": 333.02
+          },
+          "change": 4.491000000000042,
+          "pct": 1.3485676535943902
+        },
+        {
+          "days": 365,
+          "previous": {
+            "date": "2025-09-01",
+            "value": 324.8
+          },
+          "change": 12.711000000000013,
+          "pct": 3.913485221674873
+        },
+        {
+          "days": 730,
+          "previous": {
+            "date": "2024-10-01",
+            "value": 315.664
+          },
+          "change": 21.847000000000037,
+          "pct": 6.920966597394718
+        }
+      ],
+      "newPoints": [],
+      "missingValues": []
+    },
+    {
+      "key": "nfci",
+      "current": {
+        "date": "2026-11-27",
+        "value": -0.407
+      },
+      "previous": {
+        "date": "2026-11-20",
+        "value": -0.42
+      },
+      "previousFrozen": {
+        "date": "2026-11-20",
+        "value": -0.42
+      },
+      "delta": 0.013000000000000012,
+      "newObservation": true,
+      "long": [
+        {
+          "days": 91,
+          "previous": {
+            "date": "2026-08-28",
+            "value": -0.543
+          },
+          "change": 0.13600000000000007,
+          "pct": -25.04604051565379
+        },
+        {
+          "days": 182,
+          "previous": {
+            "date": "2026-05-29",
+            "value": -0.506
+          },
+          "change": 0.09900000000000003,
+          "pct": -19.56521739130436
+        },
+        {
+          "days": 365,
+          "previous": {
+            "date": "2025-11-21",
+            "value": -0.507
+          },
+          "change": 0.10000000000000003,
+          "pct": -19.723865877712033
+        },
+        {
+          "days": 730,
+          "previous": {
+            "date": "2024-11-22",
+            "value": -0.473
+          },
+          "change": 0.066,
+          "pct": -13.953488372093027
+        }
+      ],
+      "newPoints": [
+        {
+          "date": "2026-11-27",
+          "value": -0.407
+        }
+      ],
+      "missingValues": []
+    },
+    {
+      "key": "iorb",
+      "current": {
+        "date": "2026-12-02",
+        "value": 3.9
+      },
+      "previous": {
+        "date": "2026-11-25",
+        "value": 3.9
+      },
+      "previousFrozen": {
+        "date": "2026-11-25",
+        "value": 3.9
+      },
+      "delta": 0,
+      "newObservation": true,
+      "long": [
+        {
+          "days": 91,
+          "previous": {
+            "date": "2026-09-02",
+            "value": 3.65
+          },
+          "change": 0.25,
+          "pct": 6.849315068493156
+        },
+        {
+          "days": 182,
+          "previous": {
+            "date": "2026-06-03",
+            "value": 3.65
+          },
+          "change": 0.25,
+          "pct": 6.849315068493156
+        },
+        {
+          "days": 365,
+          "previous": {
+            "date": "2025-12-02",
+            "value": 3.9
+          },
+          "change": 0,
+          "pct": 0
+        },
+        {
+          "days": 730,
+          "previous": {
+            "date": "2024-12-02",
+            "value": 4.65
+          },
+          "change": -0.7500000000000004,
+          "pct": -16.129032258064523
+        }
+      ],
+      "newPoints": [
+        {
+          "date": "2026-11-26",
+          "value": 3.9
+        },
+        {
+          "date": "2026-11-27",
+          "value": 3.9
+        },
+        {
+          "date": "2026-11-28",
+          "value": 3.9
+        },
+        {
+          "date": "2026-11-29",
+          "value": 3.9
+        },
+        {
+          "date": "2026-11-30",
+          "value": 3.9
+        },
+        {
+          "date": "2026-12-01",
+          "value": 3.9
+        },
+        {
+          "date": "2026-12-02",
+          "value": 3.9
+        }
+      ],
+      "missingValues": []
+    },
+    {
+      "key": "sofr",
+      "current": {
+        "date": "2026-12-02",
+        "value": 3.99
+      },
+      "previous": {
+        "date": "2026-11-25",
+        "value": 3.95
+      },
+      "previousFrozen": {
+        "date": "2026-11-25",
+        "value": 3.95
+      },
+      "delta": 0.040000000000000036,
+      "newObservation": true,
+      "long": [
+        {
+          "days": 91,
+          "previous": {
+            "date": "2026-09-02",
+            "value": 3.65
+          },
+          "change": 0.3400000000000003,
+          "pct": 9.31506849315069
+        },
+        {
+          "days": 182,
+          "previous": {
+            "date": "2026-06-03",
+            "value": 3.61
+          },
+          "change": 0.38000000000000034,
+          "pct": 10.526315789473696
+        },
+        {
+          "days": 365,
+          "previous": {
+            "date": "2025-12-02",
+            "value": 4.01
+          },
+          "change": -0.019999999999999574,
+          "pct": -0.4987531172069737
+        },
+        {
+          "days": 730,
+          "previous": {
+            "date": "2024-12-02",
+            "value": 4.64
+          },
+          "change": -0.6499999999999995,
+          "pct": -14.00862068965516
+        }
+      ],
+      "newPoints": [
+        {
+          "date": "2026-11-27",
+          "value": 3.98
+        },
+        {
+          "date": "2026-11-30",
+          "value": 4.03
+        },
+        {
+          "date": "2026-12-01",
+          "value": 4.02
+        },
+        {
+          "date": "2026-12-02",
+          "value": 3.99
+        }
+      ],
+      "missingValues": []
+    },
+    {
+      "key": "m2Demand",
+      "current": {
+        "date": "2026-10-01",
+        "value": 7309800
+      },
+      "previous": {
+        "date": "2026-10-01",
+        "value": 7309800
+      },
+      "previousFrozen": {
+        "date": "2026-10-01",
+        "value": 7309800
+      },
+      "delta": 0,
+      "newObservation": false,
+      "long": [
+        {
+          "days": 91,
+          "previous": {
+            "date": "2026-07-01",
+            "value": 7090400
+          },
+          "change": 219400,
+          "pct": 3.0943247207491753
+        },
+        {
+          "days": 182,
+          "previous": {
+            "date": "2026-04-01",
+            "value": 6827200
+          },
+          "change": 482600,
+          "pct": 7.068783688774305
+        },
+        {
+          "days": 365,
+          "previous": {
+            "date": "2025-10-01",
+            "value": 5704800
+          },
+          "change": 1605000,
+          "pct": 28.134202776609165
+        },
+        {
+          "days": 730,
+          "previous": {
+            "date": "2024-10-01",
+            "value": 5349500
+          },
+          "change": 1960300,
+          "pct": 36.644546219272826
+        }
+      ],
+      "newPoints": [],
+      "missingValues": []
+    },
+    {
+      "key": "m2Retirement",
+      "current": {
+        "date": "2026-10-01",
+        "value": 1238200
+      },
+      "previous": {
+        "date": "2026-10-01",
+        "value": 1238200
+      },
+      "previousFrozen": {
+        "date": "2026-10-01",
+        "value": 1238200
+      },
+      "delta": 0,
+      "newObservation": false,
+      "long": [
+        {
+          "days": 91,
+          "previous": {
+            "date": "2026-07-01",
+            "value": 1238200
+          },
+          "change": 0,
+          "pct": 0
+        },
+        {
+          "days": 182,
+          "previous": {
+            "date": "2026-04-01",
+            "value": 1229400
+          },
+          "change": 8800,
+          "pct": 0.7157963234097897
+        },
+        {
+          "days": 365,
+          "previous": {
+            "date": "2025-10-01",
+            "value": 1200000
+          },
+          "change": 38200,
+          "pct": 3.183333333333338
+        },
+        {
+          "days": 730,
+          "previous": {
+            "date": "2024-10-01",
+            "value": 1074800
+          },
+          "change": 163400,
+          "pct": 15.202828433196869
+        }
+      ],
+      "newPoints": [],
+      "missingValues": []
+    },
+    {
+      "key": "dfii10",
+      "current": {
+        "date": "2026-12-02",
+        "value": 2.91
+      },
+      "previous": {
+        "date": "2026-11-25",
+        "value": 2.73
+      },
+      "previousFrozen": {
+        "date": "2026-11-25",
+        "value": 2.73
+      },
+      "delta": 0.18000000000000016,
+      "newObservation": true,
+      "long": [
+        {
+          "days": 91,
+          "previous": {
+            "date": "2026-09-02",
+            "value": 2.45
+          },
+          "change": 0.45999999999999996,
+          "pct": 18.775510204081634
+        },
+        {
+          "days": 182,
+          "previous": {
+            "date": "2026-06-03",
+            "value": 2.11
+          },
+          "change": 0.8000000000000003,
+          "pct": 37.91469194312798
+        },
+        {
+          "days": 365,
+          "previous": {
+            "date": "2025-12-02",
+            "value": 1.85
+          },
+          "change": 1.06,
+          "pct": 57.29729729729729
+        },
+        {
+          "days": 730,
+          "previous": {
+            "date": "2024-12-02",
+            "value": 1.93
+          },
+          "change": 0.9800000000000002,
+          "pct": 50.77720207253886
+        }
+      ],
+      "newPoints": [
+        {
+          "date": "2026-11-27",
+          "value": 2.79
+        },
+        {
+          "date": "2026-11-30",
+          "value": 2.78
+        },
+        {
+          "date": "2026-12-01",
+          "value": 2.88
+        },
+        {
+          "date": "2026-12-02",
+          "value": 2.91
+        }
+      ],
+      "missingValues": []
+    }
+  ],
+  "credit": [
+    {
+      "id": "sloos_ci_standards",
+      "status": "ok",
+      "lines": [
+        {
+          "key": "DRTSCILM",
+          "current": {
+            "date": "2026-10-01",
+            "value": 1.7
+          },
+          "previous": {
+            "date": "2026-10-01",
+            "value": 1.7
+          },
+          "previousFrozen": {
+            "date": "2026-10-01",
+            "value": 1.7
+          },
+          "delta": 0,
+          "newObservation": false,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-07-01",
+                "value": 0
+              },
+              "change": 1.7,
+              "pct": null
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-04-01",
+                "value": 8.1
+              },
+              "change": -6.3999999999999995,
+              "pct": -79.01234567901234
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-10-01",
+                "value": 6.5
+              },
+              "change": -4.8,
+              "pct": -73.84615384615385
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-10-01",
+                "value": 0
+              },
+              "change": 1.7,
+              "pct": null
+            }
+          ],
+          "newPoints": [],
+          "missingValues": [],
+          "group": "lines"
+        }
+      ]
+    },
+    {
+      "id": "h8_ci_loans",
+      "status": "ok",
+      "lines": [
+        {
+          "key": "TOTCI",
+          "current": {
+            "date": "2026-11-18",
+            "value": 3007.4514
+          },
+          "previous": {
+            "date": "2026-11-18",
+            "value": 3007.4514
+          },
+          "previousFrozen": {
+            "date": "2026-11-18",
+            "value": 3007.4514
+          },
+          "delta": 0,
+          "newObservation": false,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-08-19",
+                "value": 2936.0482
+              },
+              "change": 71.40319999999974,
+              "pct": 2.431949175766257
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-05-20",
+                "value": 2887.7271
+              },
+              "change": 119.72429999999986,
+              "pct": 4.145970026045731
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-11-12",
+                "value": 2698.2025
+              },
+              "change": 309.24890000000005,
+              "pct": 11.461293212796297
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-11-13",
+                "value": 2799.4641
+              },
+              "change": 207.98729999999978,
+              "pct": 7.429539817995878
+            }
+          ],
+          "newPoints": [],
+          "missingValues": [],
+          "group": "lines"
+        }
+      ]
+    },
+    {
+      "id": "sloos_ci_demand",
+      "status": "ok",
+      "lines": [
+        {
+          "key": "DRSDCILM",
+          "current": {
+            "date": "2026-10-01",
+            "value": -11.7
+          },
+          "previous": {
+            "date": "2026-10-01",
+            "value": -11.7
+          },
+          "previousFrozen": {
+            "date": "2026-10-01",
+            "value": -11.7
+          },
+          "delta": 0,
+          "newObservation": false,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-07-01",
+                "value": 16.1
+              },
+              "change": -27.8,
+              "pct": -172.67080745341613
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-04-01",
+                "value": 4.8
+              },
+              "change": -16.5,
+              "pct": -343.75
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-10-01",
+                "value": 11.5
+              },
+              "change": -23.2,
+              "pct": -201.7391304347826
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-10-01",
+                "value": -21.3
+              },
+              "change": 9.600000000000001,
+              "pct": -45.07042253521127
+            }
+          ],
+          "newPoints": [],
+          "missingValues": [],
+          "group": "lines"
+        }
+      ]
+    },
+    {
+      "id": "h8_loans_to_nondepository",
+      "status": "ok",
+      "lines": [
+        {
+          "key": "LNFACBW027SBOG",
+          "current": {
+            "date": "2026-11-18",
+            "value": 2137.5731
+          },
+          "previous": {
+            "date": "2026-11-18",
+            "value": 2137.5731
+          },
+          "previousFrozen": {
+            "date": "2026-11-18",
+            "value": 2137.5731
+          },
+          "delta": 0,
+          "newObservation": false,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-08-19",
+                "value": 2042.2062
+              },
+              "change": 95.36689999999999,
+              "pct": 4.669797790252517
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-05-20",
+                "value": 1987.5546
+              },
+              "change": 150.01850000000013,
+              "pct": 7.547893275485373
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-11-12",
+                "value": 1789.7158
+              },
+              "change": 347.8573000000001,
+              "pct": 19.436454659449296
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-11-13",
+                "value": 1130.2856
+              },
+              "change": 1007.2875000000001,
+              "pct": 89.11796275206905
+            }
+          ],
+          "newPoints": [],
+          "missingValues": [],
+          "group": "lines"
+        }
+      ]
+    },
+    {
+      "id": "h8_large_vs_small_banks",
+      "status": "ok",
+      "lines": [
+        {
+          "key": "DPSLCBW027SBOG",
+          "current": {
+            "date": "2026-11-18",
+            "value": 12580.8786
+          },
+          "previous": {
+            "date": "2026-11-18",
+            "value": 12580.8786
+          },
+          "previousFrozen": {
+            "date": "2026-11-18",
+            "value": 12580.8786
+          },
+          "delta": 0,
+          "newObservation": false,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-08-19",
+                "value": 12268.7556
+              },
+              "change": 312.1229999999996,
+              "pct": 2.544047743521771
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-05-20",
+                "value": 12141.6691
+              },
+              "change": 439.20950000000084,
+              "pct": 3.6173733313157097
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-11-12",
+                "value": 11676.5256
+              },
+              "change": 904.3529999999992,
+              "pct": 7.745052175451916
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-11-13",
+                "value": 11219.1963
+              },
+              "change": 1361.6823000000004,
+              "pct": 12.137075273386566
+            }
+          ],
+          "newPoints": [],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "DPSSCBW027SBOG",
+          "current": {
+            "date": "2026-11-18",
+            "value": 5710.4985
+          },
+          "previous": {
+            "date": "2026-11-18",
+            "value": 5710.4985
+          },
+          "previousFrozen": {
+            "date": "2026-11-18",
+            "value": 5710.4985
+          },
+          "delta": 0,
+          "newObservation": false,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-08-19",
+                "value": 5674.9651
+              },
+              "change": 35.53339999999935,
+              "pct": 0.6261430576903315
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-05-20",
+                "value": 5634.054
+              },
+              "change": 76.4444999999996,
+              "pct": 1.356829380762048
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-11-12",
+                "value": 5477.2327
+              },
+              "change": 233.26580000000013,
+              "pct": 4.258825811800904
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-11-13",
+                "value": 5268.3809
+              },
+              "change": 442.1175999999996,
+              "pct": 8.391906515339453
+            }
+          ],
+          "newPoints": [],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "LLBLCBW027SBOG",
+          "current": {
+            "date": "2026-11-18",
+            "value": 8024.5165
+          },
+          "previous": {
+            "date": "2026-11-18",
+            "value": 8024.5165
+          },
+          "previousFrozen": {
+            "date": "2026-11-18",
+            "value": 8024.5165
+          },
+          "delta": 0,
+          "newObservation": false,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-08-19",
+                "value": 7889.0557
+              },
+              "change": 135.46079999999984,
+              "pct": 1.7170724247770108
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-05-20",
+                "value": 7783.7862
+              },
+              "change": 240.73030000000017,
+              "pct": 3.092714699692034
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-11-12",
+                "value": 7443.9422
+              },
+              "change": 580.5742999999993,
+              "pct": 7.799285437761716
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-11-13",
+                "value": 7076.7253
+              },
+              "change": 947.7911999999997,
+              "pct": 13.393076031932448
+            }
+          ],
+          "newPoints": [],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "LLBSCBW027SBOG",
+          "current": {
+            "date": "2026-11-18",
+            "value": 4777.5682
+          },
+          "previous": {
+            "date": "2026-11-18",
+            "value": 4777.5682
+          },
+          "previousFrozen": {
+            "date": "2026-11-18",
+            "value": 4777.5682
+          },
+          "delta": 0,
+          "newObservation": false,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-08-19",
+                "value": 4735.7214
+              },
+              "change": 41.84679999999935,
+              "pct": 0.8836415081343141
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-05-20",
+                "value": 4659.6232
+              },
+              "change": 117.94499999999971,
+              "pct": 2.531213253466502
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-11-12",
+                "value": 4536.3705
+              },
+              "change": 241.1976999999997,
+              "pct": 5.316975322011275
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-11-13",
+                "value": 4348.1859
+              },
+              "change": 429.3822999999993,
+              "pct": 9.87497567663791
+            }
+          ],
+          "newPoints": [],
+          "missingValues": [],
+          "group": "lines"
+        }
+      ]
+    },
+    {
+      "id": "hy_oas",
+      "status": "ok",
+      "lines": [
+        {
+          "key": "BAMLH0A0HYM2",
+          "current": {
+            "date": "2026-12-02",
+            "value": 3.48
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 3.77
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 3.77
+          },
+          "delta": -0.29000000000000004,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 2.66
+              },
+              "change": 0.8199999999999998,
+              "pct": 30.827067669172912
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 2.75
+              },
+              "change": 0.73,
+              "pct": 26.54545454545454
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 2.92
+              },
+              "change": 0.56,
+              "pct": 19.17808219178083
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 2.68
+              },
+              "change": 0.7999999999999998,
+              "pct": 29.850746268656714
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-26",
+              "value": 3.77
+            },
+            {
+              "date": "2026-11-27",
+              "value": 3.68
+            },
+            {
+              "date": "2026-11-30",
+              "value": 3.6
+            },
+            {
+              "date": "2026-12-01",
+              "value": 3.51
+            },
+            {
+              "date": "2026-12-02",
+              "value": 3.48
+            }
+          ],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "BAMLH0A0HYM2EY",
+          "current": {
+            "date": "2026-12-02",
+            "value": 8.4
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 8.45
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 8.45
+          },
+          "delta": -0.049999999999998934,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 7.18
+              },
+              "change": 1.2200000000000006,
+              "pct": 16.991643454039007
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 6.96
+              },
+              "change": 1.4400000000000004,
+              "pct": 20.68965517241379
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 6.61
+              },
+              "change": 1.79,
+              "pct": 27.08018154311649
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 6.83
+              },
+              "change": 1.5700000000000003,
+              "pct": 22.98682284040996
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-26",
+              "value": 8.45
+            },
+            {
+              "date": "2026-11-27",
+              "value": 8.42
+            },
+            {
+              "date": "2026-11-30",
+              "value": 8.38
+            },
+            {
+              "date": "2026-12-01",
+              "value": 8.42
+            },
+            {
+              "date": "2026-12-02",
+              "value": 8.4
+            }
+          ],
+          "missingValues": [],
+          "group": "comparisonLines"
+        }
+      ]
+    },
+    {
+      "id": "cp_spread",
+      "status": "ok",
+      "lines": [
+        {
+          "key": "cp_spread",
+          "current": {
+            "date": "2026-12-02",
+            "value": 0.2600000000000007
+          },
+          "previous": {
+            "date": "2026-11-24",
+            "value": 0.15000000000000036
+          },
+          "previousFrozen": {
+            "date": "2026-11-24",
+            "value": 0.15000000000000036
+          },
+          "delta": 0.11000000000000032,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 0.25000000000000044
+              },
+              "change": 0.010000000000000231,
+              "pct": 4.000000000000092
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 0.4800000000000004
+              },
+              "change": -0.21999999999999975,
+              "pct": -45.833333333333236
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 0.44999999999999973
+              },
+              "change": -0.18999999999999906,
+              "pct": -42.22222222222204
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-11-20",
+                "value": 0.40000000000000036
+              },
+              "change": -0.13999999999999968,
+              "pct": -34.999999999999886
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-12-01",
+              "value": 0.3200000000000003
+            },
+            {
+              "date": "2026-12-02",
+              "value": 0.2600000000000007
+            }
+          ],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "RIFSPPNA2P2D90NB",
+          "current": {
+            "date": "2026-12-02",
+            "value": 4.48
+          },
+          "previous": {
+            "date": "2026-11-24",
+            "value": 4.33
+          },
+          "previousFrozen": {
+            "date": "2026-11-24",
+            "value": 4.33
+          },
+          "delta": 0.15000000000000036,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 4.03
+              },
+              "change": 0.4500000000000002,
+              "pct": 11.166253101736977
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 4.11
+              },
+              "change": 0.3700000000000001,
+              "pct": 9.002433090024331
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 4.13
+              },
+              "change": 0.35000000000000053,
+              "pct": 8.474576271186463
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-11-20",
+                "value": 4.82
+              },
+              "change": -0.33999999999999986,
+              "pct": -7.05394190871369
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-12-01",
+              "value": 4.54
+            },
+            {
+              "date": "2026-12-02",
+              "value": 4.48
+            }
+          ],
+          "missingValues": [],
+          "group": "comparisonLines"
+        },
+        {
+          "key": "DTB3",
+          "current": {
+            "date": "2026-12-02",
+            "value": 4.22
+          },
+          "previous": {
+            "date": "2026-11-24",
+            "value": 4.18
+          },
+          "previousFrozen": {
+            "date": "2026-11-24",
+            "value": 4.18
+          },
+          "delta": 0.040000000000000036,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 3.78
+              },
+              "change": 0.43999999999999995,
+              "pct": 11.640211640211628
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 3.63
+              },
+              "change": 0.5899999999999999,
+              "pct": 16.2534435261708
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 3.68
+              },
+              "change": 0.5399999999999996,
+              "pct": 14.673913043478247
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-11-20",
+                "value": 4.42
+              },
+              "change": -0.20000000000000018,
+              "pct": -4.52488687782806
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-12-01",
+              "value": 4.22
+            },
+            {
+              "date": "2026-12-02",
+              "value": 4.22
+            }
+          ],
+          "missingValues": [],
+          "group": "comparisonLines"
+        }
+      ]
+    },
+    {
+      "id": "ccc_oas",
+      "status": "ok",
+      "lines": [
+        {
+          "key": "BAMLH0A3HYC",
+          "current": {
+            "date": "2026-12-02",
+            "value": 13.46
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 14.17
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 14.17
+          },
+          "delta": -0.7099999999999991,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 10.53
+              },
+              "change": 2.9300000000000015,
+              "pct": 27.825261158594515
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 9.47
+              },
+              "change": 3.99,
+              "pct": 42.13305174234425
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 8.97
+              },
+              "change": 4.49,
+              "pct": 50.055741360089186
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 7.32
+              },
+              "change": 6.140000000000001,
+              "pct": 83.87978142076504
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-26",
+              "value": 14.17
+            },
+            {
+              "date": "2026-11-27",
+              "value": 14.09
+            },
+            {
+              "date": "2026-11-30",
+              "value": 13.71
+            },
+            {
+              "date": "2026-12-01",
+              "value": 13.53
+            },
+            {
+              "date": "2026-12-02",
+              "value": 13.46
+            }
+          ],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "BAMLH0A3HYCEY",
+          "current": {
+            "date": "2026-12-02",
+            "value": 18.29
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 18.72
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 18.72
+          },
+          "delta": -0.4299999999999997,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 14.95
+              },
+              "change": 3.34,
+              "pct": 22.341137123745813
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 13.64
+              },
+              "change": 4.649999999999999,
+              "pct": 34.09090909090908
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 12.59
+              },
+              "change": 5.699999999999999,
+              "pct": 45.27402700555996
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 11.45
+              },
+              "change": 6.84,
+              "pct": 59.73799126637556
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-26",
+              "value": 18.72
+            },
+            {
+              "date": "2026-11-27",
+              "value": 18.7
+            },
+            {
+              "date": "2026-11-30",
+              "value": 18.4
+            },
+            {
+              "date": "2026-12-01",
+              "value": 18.33
+            },
+            {
+              "date": "2026-12-02",
+              "value": 18.29
+            }
+          ],
+          "missingValues": [],
+          "group": "comparisonLines"
+        }
+      ]
+    },
+    {
+      "id": "bdc_price_to_nav",
+      "status": "ok",
+      "lines": [
+        {
+          "key": "price:ARCC",
+          "current": {
+            "date": "2026-12-02",
+            "value": 0.9865354343376773,
+            "publishedAt": "2026-10-27",
+            "effectiveAt": "2026-10-28",
+            "basis": "2026-09-30"
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 0.9813568494531049,
+            "publishedAt": "2026-10-27",
+            "effectiveAt": "2026-10-28",
+            "basis": "2026-09-30"
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 0.9813568494531049,
+            "publishedAt": "2026-10-27",
+            "effectiveAt": "2026-10-28",
+            "basis": "2026-09-30"
+          },
+          "delta": 0.005178584884572457,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 1.0346253466544533,
+                "publishedAt": "2026-07-29",
+                "effectiveAt": "2026-07-30",
+                "basis": "2026-06-30"
+              },
+              "change": -0.04808991231677595,
+              "pct": -4.64805085940323
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 0.9535477440110148,
+                "publishedAt": "2026-04-28",
+                "effectiveAt": "2026-04-29",
+                "basis": "2026-03-31"
+              },
+              "change": 0.03298769032666249,
+              "pct": 3.459469180630914
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 1.0314842273687375,
+                "publishedAt": "2026-10-27",
+                "effectiveAt": "2026-10-28",
+                "basis": "2025-09-30"
+              },
+              "change": -0.04494879303106014,
+              "pct": -4.3576810811467475
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 1.117855355663618,
+                "publishedAt": "2025-10-28",
+                "effectiveAt": "2025-10-29",
+                "basis": "2024-09-30"
+              },
+              "change": -0.13131992132594061,
+              "pct": -11.747487781903788
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-27",
+              "value": 0.989642703798631,
+              "publishedAt": "2026-10-27",
+              "effectiveAt": "2026-10-28",
+              "basis": "2026-09-30"
+            },
+            {
+              "date": "2026-11-30",
+              "value": 0.9854997766258679,
+              "publishedAt": "2026-10-27",
+              "effectiveAt": "2026-10-28",
+              "basis": "2026-09-30"
+            },
+            {
+              "date": "2026-12-01",
+              "value": 0.9792853364791357,
+              "publishedAt": "2026-10-27",
+              "effectiveAt": "2026-10-28",
+              "basis": "2026-09-30"
+            },
+            {
+              "date": "2026-12-02",
+              "value": 0.9865354343376773,
+              "publishedAt": "2026-10-27",
+              "effectiveAt": "2026-10-28",
+              "basis": "2026-09-30"
+            }
+          ],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "price:OBDC",
+          "current": {
+            "date": "2026-12-02",
+            "value": 0.7604748843102481,
+            "publishedAt": "2026-11-04",
+            "effectiveAt": "2026-11-05",
+            "basis": "2026-09-30"
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 0.7674580845752907,
+            "publishedAt": "2026-11-04",
+            "effectiveAt": "2026-11-05",
+            "basis": "2026-09-30"
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 0.7674580845752907,
+            "publishedAt": "2026-11-04",
+            "effectiveAt": "2026-11-05",
+            "basis": "2026-09-30"
+          },
+          "delta": -0.006983200265042622,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 0.7966339170180398,
+                "publishedAt": "2026-08-05",
+                "effectiveAt": "2026-08-06",
+                "basis": "2026-06-30"
+              },
+              "change": -0.03615903270779164,
+              "pct": -4.53897730630678
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 0.7598889527595515,
+                "publishedAt": "2026-05-06",
+                "effectiveAt": "2026-05-07",
+                "basis": "2026-03-31"
+              },
+              "change": 0.0005859315506966389,
+              "pct": 0.07710752322018788
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 0.8878442086654673,
+                "publishedAt": "2026-11-04",
+                "effectiveAt": "2026-11-05",
+                "basis": "2025-09-30"
+              },
+              "change": -0.1273693243552192,
+              "pct": -14.345909238589282
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 1.0006544477652506,
+                "publishedAt": "2025-11-05",
+                "effectiveAt": "2025-11-06",
+                "basis": "2024-09-30"
+              },
+              "change": -0.24017956345500246,
+              "pct": -24.00224812785199
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-27",
+              "value": 0.7730446714262722,
+              "publishedAt": "2026-11-04",
+              "effectiveAt": "2026-11-05",
+              "basis": "2026-09-30"
+            },
+            {
+              "date": "2026-11-30",
+              "value": 0.7618714977243093,
+              "publishedAt": "2026-11-04",
+              "effectiveAt": "2026-11-05",
+              "basis": "2026-09-30"
+            },
+            {
+              "date": "2026-12-01",
+              "value": 0.7646647911498,
+              "publishedAt": "2026-11-04",
+              "effectiveAt": "2026-11-05",
+              "basis": "2026-09-30"
+            },
+            {
+              "date": "2026-12-02",
+              "value": 0.7604748843102481,
+              "publishedAt": "2026-11-04",
+              "effectiveAt": "2026-11-05",
+              "basis": "2026-09-30"
+            }
+          ],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "price:FSK",
+          "current": {
+            "date": "2026-12-02",
+            "value": 0.6247264811976994,
+            "publishedAt": "2026-11-05",
+            "effectiveAt": "2026-11-06",
+            "basis": "2026-09-30"
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 0.6219912410043261,
+            "publishedAt": "2026-11-05",
+            "effectiveAt": "2026-11-06",
+            "basis": "2026-09-30"
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 0.6219912410043261,
+            "publishedAt": "2026-11-05",
+            "effectiveAt": "2026-11-06",
+            "basis": "2026-09-30"
+          },
+          "delta": 0.002735240193373234,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 0.6693989071038251,
+                "publishedAt": "2026-08-06",
+                "effectiveAt": "2026-08-07",
+                "basis": "2026-06-30"
+              },
+              "change": -0.044672425906125746,
+              "pct": -6.673513421078381
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 0.5735528513401414,
+                "publishedAt": "2026-05-11",
+                "effectiveAt": "2026-05-12",
+                "basis": "2026-03-31"
+              },
+              "change": 0.05117362985755791,
+              "pct": 8.922216974074427
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 0.7194179033571724,
+                "publishedAt": "2026-11-05",
+                "effectiveAt": "2026-11-06",
+                "basis": "2025-09-30"
+              },
+              "change": -0.09469142215947302,
+              "pct": -13.162227645099511
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 0.9227539690275537,
+                "publishedAt": "2025-11-05",
+                "effectiveAt": "2025-11-06",
+                "basis": "2024-09-30"
+              },
+              "change": -0.29802748782985433,
+              "pct": -32.297611046195904
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-27",
+              "value": 0.6345733250256962,
+              "publishedAt": "2026-11-05",
+              "effectiveAt": "2026-11-06",
+              "basis": "2026-09-30"
+            },
+            {
+              "date": "2026-11-30",
+              "value": 0.6329321496074517,
+              "publishedAt": "2026-11-05",
+              "effectiveAt": "2026-11-06",
+              "basis": "2026-09-30"
+            },
+            {
+              "date": "2026-12-01",
+              "value": 0.6236323642522031,
+              "publishedAt": "2026-11-05",
+              "effectiveAt": "2026-11-06",
+              "basis": "2026-09-30"
+            },
+            {
+              "date": "2026-12-02",
+              "value": 0.6247264811976994,
+              "publishedAt": "2026-11-05",
+              "effectiveAt": "2026-11-06",
+              "basis": "2026-09-30"
+            }
+          ],
+          "missingValues": [],
+          "group": "lines"
+        }
+      ]
+    },
+    {
+      "id": "ig_oas",
+      "status": "ok",
+      "lines": [
+        {
+          "key": "BAMLC0A0CM",
+          "current": {
+            "date": "2026-12-02",
+            "value": 0.94
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 0.99
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 0.99
+          },
+          "delta": -0.050000000000000044,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 0.81
+              },
+              "change": 0.1299999999999999,
+              "pct": 16.049382716049365
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 0.74
+              },
+              "change": 0.19999999999999996,
+              "pct": 27.027027027027017
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 0.81
+              },
+              "change": 0.1299999999999999,
+              "pct": 16.049382716049365
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 0.81
+              },
+              "change": 0.1299999999999999,
+              "pct": 16.049382716049365
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-26",
+              "value": 0.99
+            },
+            {
+              "date": "2026-11-27",
+              "value": 0.97
+            },
+            {
+              "date": "2026-11-30",
+              "value": 0.96
+            },
+            {
+              "date": "2026-12-01",
+              "value": 0.95
+            },
+            {
+              "date": "2026-12-02",
+              "value": 0.94
+            }
+          ],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "BAMLC0A0CMEY",
+          "current": {
+            "date": "2026-12-02",
+            "value": 5.99
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 5.81
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 5.81
+          },
+          "delta": 0.1800000000000006,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 5.52
+              },
+              "change": 0.47000000000000064,
+              "pct": 8.514492753623193
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 5.17
+              },
+              "change": 0.8200000000000003,
+              "pct": 15.860735009671178
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 4.81
+              },
+              "change": 1.1800000000000006,
+              "pct": 24.532224532224546
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 5.07
+              },
+              "change": 0.9199999999999999,
+              "pct": 18.145956607495073
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-26",
+              "value": 5.81
+            },
+            {
+              "date": "2026-11-27",
+              "value": 5.86
+            },
+            {
+              "date": "2026-11-30",
+              "value": 5.88
+            },
+            {
+              "date": "2026-12-01",
+              "value": 5.98
+            },
+            {
+              "date": "2026-12-02",
+              "value": 5.99
+            }
+          ],
+          "missingValues": [],
+          "group": "comparisonLines"
+        }
+      ]
+    },
+    {
+      "id": "corporate_bond_issuance",
+      "status": "partial",
+      "lines": [
+        {
+          "key": "sifma:issuance:total",
+          "current": {
+            "date": "2026-11-30",
+            "value": 228.87796,
+            "basis": "gross_issuance_all_corporates",
+            "sourceUrl": "https://www.sifma.org/wp-content/uploads/2021/02/US-Fixed-Income-Securities-Statistics-SIFMA.xlsx"
+          },
+          "previous": {
+            "date": "2026-10-31",
+            "value": 142.53131,
+            "basis": "gross_issuance_all_corporates",
+            "sourceUrl": "https://www.sifma.org/wp-content/uploads/2021/02/US-Fixed-Income-Securities-Statistics-SIFMA.xlsx"
+          },
+          "previousFrozen": {
+            "date": "2026-10-31",
+            "value": 142.53131,
+            "basis": "gross_issuance_all_corporates",
+            "sourceUrl": "https://www.sifma.org/wp-content/uploads/2021/02/US-Fixed-Income-Securities-Statistics-SIFMA.xlsx"
+          },
+          "delta": 86.34665000000001,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-08-31",
+                "value": 220.96954999999997,
+                "basis": "gross_issuance_all_corporates",
+                "sourceUrl": "https://www.sifma.org/wp-content/uploads/2021/02/US-Fixed-Income-Securities-Statistics-SIFMA.xlsx"
+              },
+              "change": 7.908410000000032,
+              "pct": 3.5789591823850886
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-05-31",
+                "value": 219.36979,
+                "basis": "gross_issuance_all_corporates",
+                "sourceUrl": "https://www.sifma.org/wp-content/uploads/2021/02/US-Fixed-Income-Securities-Statistics-SIFMA.xlsx"
+              },
+              "change": 9.508170000000007,
+              "pct": 4.334311483819175
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-11-30",
+                "value": 187.88371999999998,
+                "basis": "gross_issuance_all_corporates",
+                "sourceUrl": "https://www.sifma.org/wp-content/uploads/2021/02/US-Fixed-Income-Securities-Statistics-SIFMA.xlsx"
+              },
+              "change": 40.99424000000002,
+              "pct": 21.81894205628887
+            },
+            {
+              "days": 730,
+              "change": null,
+              "pct": null
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-30",
+              "value": 228.87796,
+              "basis": "gross_issuance_all_corporates",
+              "sourceUrl": "https://www.sifma.org/wp-content/uploads/2021/02/US-Fixed-Income-Securities-Statistics-SIFMA.xlsx"
+            }
+          ],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "manual:issuance:IG",
+          "delta": null,
+          "newObservation": false,
+          "long": [
+            {
+              "days": 91,
+              "change": null,
+              "pct": null
+            },
+            {
+              "days": 182,
+              "change": null,
+              "pct": null
+            },
+            {
+              "days": 365,
+              "change": null,
+              "pct": null
+            },
+            {
+              "days": 730,
+              "change": null,
+              "pct": null
+            }
+          ],
+          "newPoints": [],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "manual:issuance:HY",
+          "delta": null,
+          "newObservation": false,
+          "long": [
+            {
+              "days": 91,
+              "change": null,
+              "pct": null
+            },
+            {
+              "days": 182,
+              "change": null,
+              "pct": null
+            },
+            {
+              "days": 365,
+              "change": null,
+              "pct": null
+            },
+            {
+              "days": 730,
+              "change": null,
+              "pct": null
+            }
+          ],
+          "newPoints": [],
+          "missingValues": [],
+          "group": "lines"
+        }
+      ]
+    },
+    {
+      "id": "cp_outstanding",
+      "status": "ok",
+      "lines": [
+        {
+          "key": "COMPOUT",
+          "current": {
+            "date": "2026-12-02",
+            "value": 1476.452445313
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 1497.045617188
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 1497.045617188
+          },
+          "delta": -20.593171875000053,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 1441.3786875
+              },
+              "change": 35.07375781299993,
+              "pct": 2.4333478854077883
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 1401.219657951
+              },
+              "change": 75.23278736199995,
+              "pct": 5.3690930565456485
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-11-26",
+                "value": 1301.444606674
+              },
+              "change": 175.00783863900006,
+              "pct": 13.447198424084593
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-11-27",
+                "value": 1185.164990723
+              },
+              "change": 291.2874545899999,
+              "pct": 24.577797764031352
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-12-02",
+              "value": 1476.452445313
+            }
+          ],
+          "missingValues": [],
+          "group": "lines"
+        }
+      ]
+    },
+    {
+      "id": "bdc_credit_quality",
+      "status": "ok",
+      "lines": [
+        {
+          "key": "manual:ARCC:nonaccrual_fv",
+          "current": {
+            "date": "2026-09-30",
+            "value": 1.4,
+            "publishedAt": "2026-10-27",
+            "basis": "fair_value",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm"
+          },
+          "previous": {
+            "date": "2026-09-30",
+            "value": 1.4,
+            "publishedAt": "2026-10-27",
+            "basis": "fair_value",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm"
+          },
+          "previousFrozen": {
+            "date": "2026-09-30",
+            "value": 1.4,
+            "publishedAt": "2026-10-27",
+            "basis": "fair_value",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm"
+          },
+          "delta": 0,
+          "newObservation": false,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-06-30",
+                "value": 1.4,
+                "publishedAt": "2026-07-29",
+                "basis": "fair_value",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026050307/arcc-20260630.htm"
+              },
+              "change": 0,
+              "pct": 0
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-03-31",
+                "value": 1.2,
+                "publishedAt": "2026-04-28",
+                "basis": "fair_value",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026027688/arcc-20260331.htm"
+              },
+              "change": 0.19999999999999996,
+              "pct": 16.666666666666675
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-09-30",
+                "value": 1,
+                "publishedAt": "2025-10-28",
+                "basis": "fair_value",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000128775025000046/arcc-20250930.htm"
+              },
+              "change": 0.3999999999999999,
+              "pct": 39.99999999999999
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-09-30",
+                "value": 0.6,
+                "publishedAt": "2024-10-30",
+                "basis": "fair_value",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000128775024000054/arcc-20240930.htm"
+              },
+              "change": 0.7999999999999999,
+              "pct": 133.33333333333334
+            }
+          ],
+          "newPoints": [],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "manual:ARCC:nonaccrual_cost",
+          "current": {
+            "date": "2026-09-30",
+            "value": 2.4,
+            "publishedAt": "2026-10-27",
+            "basis": "amortized_cost",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm"
+          },
+          "previous": {
+            "date": "2026-09-30",
+            "value": 2.4,
+            "publishedAt": "2026-10-27",
+            "basis": "amortized_cost",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm"
+          },
+          "previousFrozen": {
+            "date": "2026-09-30",
+            "value": 2.4,
+            "publishedAt": "2026-10-27",
+            "basis": "amortized_cost",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm"
+          },
+          "delta": 0,
+          "newObservation": false,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-06-30",
+                "value": 2.4,
+                "publishedAt": "2026-07-29",
+                "basis": "amortized_cost",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026050307/arcc-20260630.htm"
+              },
+              "change": 0,
+              "pct": 0
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-03-31",
+                "value": 2.1,
+                "publishedAt": "2026-04-28",
+                "basis": "amortized_cost",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026027688/arcc-20260331.htm"
+              },
+              "change": 0.2999999999999998,
+              "pct": 14.28571428571428
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-09-30",
+                "value": 1.8000000000000003,
+                "publishedAt": "2025-10-28",
+                "basis": "amortized_cost",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000128775025000046/arcc-20250930.htm"
+              },
+              "change": 0.5999999999999996,
+              "pct": 33.3333333333333
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-09-30",
+                "value": 1.3,
+                "publishedAt": "2024-10-30",
+                "basis": "amortized_cost",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000128775024000054/arcc-20240930.htm"
+              },
+              "change": 1.0999999999999999,
+              "pct": 84.6153846153846
+            }
+          ],
+          "newPoints": [],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "manual:ARCC:pik",
+          "current": {
+            "date": "2026-09-30",
+            "value": 16.382699868938403,
+            "publishedAt": "2026-10-27",
+            "basis": "pik_income_over_total_investment_income",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm",
+            "components": {
+              "numerator": 125000000,
+              "denominator": 763000000
+            }
+          },
+          "previous": {
+            "date": "2026-09-30",
+            "value": 16.382699868938403,
+            "publishedAt": "2026-10-27",
+            "basis": "pik_income_over_total_investment_income",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm",
+            "components": {
+              "numerator": 125000000,
+              "denominator": 763000000
+            }
+          },
+          "previousFrozen": {
+            "date": "2026-09-30",
+            "value": 16.382699868938403,
+            "publishedAt": "2026-10-27",
+            "basis": "pik_income_over_total_investment_income",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm",
+            "components": {
+              "numerator": 125000000,
+              "denominator": 763000000
+            }
+          },
+          "delta": 0,
+          "newObservation": false,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-06-30",
+                "value": 15.755208333333334,
+                "publishedAt": "2026-07-29",
+                "basis": "pik_income_over_total_investment_income",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026050307/arcc-20260630.htm",
+                "components": {
+                  "numerator": 121000000,
+                  "denominator": 768000000
+                }
+              },
+              "change": 0.6274915356050688,
+              "pct": 3.982756192931336
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-03-31",
+                "value": 15.203145478374836,
+                "publishedAt": "2026-04-28",
+                "basis": "pik_income_over_total_investment_income",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026027688/arcc-20260331.htm",
+                "components": {
+                  "numerator": 116000000,
+                  "denominator": 763000000
+                }
+              },
+              "change": 1.1795543905635668,
+              "pct": 7.758620689655182
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-09-30",
+                "value": 15.473145780051151,
+                "publishedAt": "2025-10-28",
+                "basis": "pik_income_over_total_investment_income",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000128775025000046/arcc-20250930.htm",
+                "components": {
+                  "numerator": 121000000,
+                  "denominator": 782000000
+                }
+              },
+              "change": 0.9095540888872513,
+              "pct": 5.878275186031656
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-09-30",
+                "value": 15.354838709677418,
+                "publishedAt": "2024-10-30",
+                "basis": "pik_income_over_total_investment_income",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000128775024000054/arcc-20240930.htm",
+                "components": {
+                  "numerator": 119000000,
+                  "denominator": 775000000
+                }
+              },
+              "change": 1.0278611592609845,
+              "pct": 6.694053768296326
+            }
+          ],
+          "newPoints": [],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "manual:OBDC:nonaccrual_fv",
+          "current": {
+            "date": "2026-09-30",
+            "value": 0.8,
+            "publishedAt": "2026-11-04",
+            "basis": "fair_value",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm"
+          },
+          "previous": {
+            "date": "2026-09-30",
+            "value": 0.8,
+            "publishedAt": "2026-11-04",
+            "basis": "fair_value",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm"
+          },
+          "previousFrozen": {
+            "date": "2026-09-30",
+            "value": 0.8,
+            "publishedAt": "2026-11-04",
+            "basis": "fair_value",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm"
+          },
+          "delta": 0,
+          "newObservation": false,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-06-30",
+                "value": 0.8,
+                "publishedAt": "2026-08-05",
+                "basis": "fair_value",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000056/obdc-20260630.htm"
+              },
+              "change": 0,
+              "pct": 0
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-03-31",
+                "value": 1,
+                "publishedAt": "2026-05-06",
+                "basis": "fair_value",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000033/obdc-20260331.htm"
+              },
+              "change": -0.19999999999999996,
+              "pct": -19.999999999999996
+            },
+            {
+              "days": 365,
+              "change": null,
+              "pct": null
+            },
+            {
+              "days": 730,
+              "change": null,
+              "pct": null
+            }
+          ],
+          "newPoints": [],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "manual:OBDC:nonaccrual_cost",
+          "current": {
+            "date": "2026-09-30",
+            "value": 2.9,
+            "publishedAt": "2026-11-04",
+            "basis": "amortized_cost",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm"
+          },
+          "previous": {
+            "date": "2026-09-30",
+            "value": 2.9,
+            "publishedAt": "2026-11-04",
+            "basis": "amortized_cost",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm"
+          },
+          "previousFrozen": {
+            "date": "2026-09-30",
+            "value": 2.9,
+            "publishedAt": "2026-11-04",
+            "basis": "amortized_cost",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm"
+          },
+          "delta": 0,
+          "newObservation": false,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-06-30",
+                "value": 2.8,
+                "publishedAt": "2026-08-05",
+                "basis": "amortized_cost",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000056/obdc-20260630.htm"
+              },
+              "change": 0.10000000000000009,
+              "pct": 3.571428571428581
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-03-31",
+                "value": 2,
+                "publishedAt": "2026-05-06",
+                "basis": "amortized_cost",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000033/obdc-20260331.htm"
+              },
+              "change": 0.8999999999999999,
+              "pct": 44.99999999999999
+            },
+            {
+              "days": 365,
+              "change": null,
+              "pct": null
+            },
+            {
+              "days": 730,
+              "change": null,
+              "pct": null
+            }
+          ],
+          "newPoints": [],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "manual:OBDC:pik",
+          "current": {
+            "date": "2026-09-30",
+            "value": 9.851143714163282,
+            "publishedAt": "2026-11-04",
+            "basis": "pik_income_over_total_investment_income",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm",
+            "components": {
+              "numerator": 38622000,
+              "denominator": 392056000
+            }
+          },
+          "previous": {
+            "date": "2026-09-30",
+            "value": 9.851143714163282,
+            "publishedAt": "2026-11-04",
+            "basis": "pik_income_over_total_investment_income",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm",
+            "components": {
+              "numerator": 38622000,
+              "denominator": 392056000
+            }
+          },
+          "previousFrozen": {
+            "date": "2026-09-30",
+            "value": 9.851143714163282,
+            "publishedAt": "2026-11-04",
+            "basis": "pik_income_over_total_investment_income",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm",
+            "components": {
+              "numerator": 38622000,
+              "denominator": 392056000
+            }
+          },
+          "delta": 0,
+          "newObservation": false,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-06-30",
+                "value": 10.673689770818903,
+                "publishedAt": "2026-08-05",
+                "basis": "pik_income_over_total_investment_income",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000056/obdc-20260630.htm",
+                "components": {
+                  "numerator": 42838000,
+                  "denominator": 401342000
+                }
+              },
+              "change": -0.8225460566556215,
+              "pct": -7.706295332888569
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-03-31",
+                "value": 11.69078619062741,
+                "publishedAt": "2026-05-06",
+                "basis": "pik_income_over_total_investment_income",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000033/obdc-20260331.htm",
+                "components": {
+                  "numerator": 46386000,
+                  "denominator": 396774000
+                }
+              },
+              "change": -1.8396424764641282,
+              "pct": -15.735832017345274
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-09-30",
+                "value": 9.53196561199828,
+                "publishedAt": "2025-11-05",
+                "basis": "pik_income_over_total_investment_income",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588825000024/obdc-20250930.htm",
+                "components": {
+                  "numerator": 43186000,
+                  "denominator": 453065000
+                }
+              },
+              "change": 0.31917810216500264,
+              "pct": 3.348502451196844
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-09-30",
+                "value": 13.512827901455315,
+                "publishedAt": "2024-11-06",
+                "basis": "pik_income_over_total_investment_income",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588824000023/obdc-20240930.htm",
+                "components": {
+                  "numerator": 54866000,
+                  "denominator": 406029000
+                }
+              },
+              "change": -3.6616841872920336,
+              "pct": -27.097837802682847
+            }
+          ],
+          "newPoints": [],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "manual:FSK:nonaccrual_fv",
+          "current": {
+            "date": "2026-09-30",
+            "value": 3.4,
+            "publishedAt": "2026-11-05",
+            "basis": "fair_value",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000110465926123011/tm2628917d1_ex99-1.htm"
+          },
+          "previous": {
+            "date": "2026-09-30",
+            "value": 3.4,
+            "publishedAt": "2026-11-05",
+            "basis": "fair_value",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000110465926123011/tm2628917d1_ex99-1.htm"
+          },
+          "previousFrozen": {
+            "date": "2026-09-30",
+            "value": 3.4,
+            "publishedAt": "2026-11-05",
+            "basis": "fair_value",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000110465926123011/tm2628917d1_ex99-1.htm"
+          },
+          "delta": 0,
+          "newObservation": false,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-06-30",
+                "value": 3.8,
+                "publishedAt": "2026-08-06",
+                "basis": "fair_value",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000110465926091572/tm2622260d1_ex99-1.htm"
+              },
+              "change": -0.3999999999999999,
+              "pct": -10.526315789473683
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-03-31",
+                "value": 4.2,
+                "publishedAt": "2026-05-11",
+                "basis": "fair_value",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000110465926058250/tm2614112d1_ex99-1.htm"
+              },
+              "change": -0.8000000000000003,
+              "pct": -19.047619047619058
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-09-30",
+                "value": 2.9,
+                "publishedAt": "2025-11-05",
+                "basis": "fair_value",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000110465925107029/tm2530215d1_ex99-1.htm"
+              },
+              "change": 0.5,
+              "pct": 17.24137931034482
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-09-30",
+                "value": 1.7,
+                "publishedAt": "2024-11-06",
+                "basis": "fair_value",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000119312524252159/d812314dex991.htm"
+              },
+              "change": 1.7,
+              "pct": 100
+            }
+          ],
+          "newPoints": [],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "manual:FSK:nonaccrual_cost",
+          "current": {
+            "date": "2026-09-30",
+            "value": 6.4,
+            "publishedAt": "2026-11-05",
+            "basis": "amortized_cost",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000110465926123011/tm2628917d1_ex99-1.htm"
+          },
+          "previous": {
+            "date": "2026-09-30",
+            "value": 6.4,
+            "publishedAt": "2026-11-05",
+            "basis": "amortized_cost",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000110465926123011/tm2628917d1_ex99-1.htm"
+          },
+          "previousFrozen": {
+            "date": "2026-09-30",
+            "value": 6.4,
+            "publishedAt": "2026-11-05",
+            "basis": "amortized_cost",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000110465926123011/tm2628917d1_ex99-1.htm"
+          },
+          "delta": 0,
+          "newObservation": false,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-06-30",
+                "value": 7.1,
+                "publishedAt": "2026-08-06",
+                "basis": "amortized_cost",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000110465926091572/tm2622260d1_ex99-1.htm"
+              },
+              "change": -0.6999999999999993,
+              "pct": -9.859154929577452
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-03-31",
+                "value": 8.1,
+                "publishedAt": "2026-05-11",
+                "basis": "amortized_cost",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000110465926058250/tm2614112d1_ex99-1.htm"
+              },
+              "change": -1.6999999999999993,
+              "pct": -20.987654320987648
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-09-30",
+                "value": 5,
+                "publishedAt": "2025-11-05",
+                "basis": "amortized_cost",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000110465925107029/tm2530215d1_ex99-1.htm"
+              },
+              "change": 1.4000000000000004,
+              "pct": 28.000000000000004
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-09-30",
+                "value": 3.8,
+                "publishedAt": "2024-11-06",
+                "basis": "amortized_cost",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000119312524252159/d812314dex991.htm"
+              },
+              "change": 2.6000000000000005,
+              "pct": 68.42105263157896
+            }
+          ],
+          "newPoints": [],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "manual:FSK:pik",
+          "current": {
+            "date": "2026-09-30",
+            "value": 15.646258503401361,
+            "publishedAt": "2026-11-05",
+            "basis": "pik_income_over_total_investment_income",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000162828026070499/fsk-20260930.htm",
+            "components": {
+              "numerator": 46000000,
+              "denominator": 294000000
+            }
+          },
+          "previous": {
+            "date": "2026-09-30",
+            "value": 15.646258503401361,
+            "publishedAt": "2026-11-05",
+            "basis": "pik_income_over_total_investment_income",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000162828026070499/fsk-20260930.htm",
+            "components": {
+              "numerator": 46000000,
+              "denominator": 294000000
+            }
+          },
+          "previousFrozen": {
+            "date": "2026-09-30",
+            "value": 15.646258503401361,
+            "publishedAt": "2026-11-05",
+            "basis": "pik_income_over_total_investment_income",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000162828026070499/fsk-20260930.htm",
+            "components": {
+              "numerator": 46000000,
+              "denominator": 294000000
+            }
+          },
+          "delta": 0,
+          "newObservation": false,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-06-30",
+                "value": 14.482758620689657,
+                "publishedAt": "2026-08-06",
+                "basis": "pik_income_over_total_investment_income",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000162828026053783/fsk-20260630.htm",
+                "components": {
+                  "numerator": 42000000,
+                  "denominator": 290000000
+                }
+              },
+              "change": 1.1634998827117045,
+              "pct": 8.033689666342724
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-03-31",
+                "value": 12.5,
+                "publishedAt": "2026-05-11",
+                "basis": "pik_income_over_total_investment_income",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000162828026033118/fsk-20260331.htm",
+                "components": {
+                  "numerator": 38000000,
+                  "denominator": 304000000
+                }
+              },
+              "change": 3.146258503401361,
+              "pct": 25.17006802721089
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-09-30",
+                "value": 14.209115281501342,
+                "publishedAt": "2025-11-05",
+                "basis": "pik_income_over_total_investment_income",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000162828025049617/fsk-20250930.htm",
+                "components": {
+                  "numerator": 53000000,
+                  "denominator": 373000000
+                }
+              },
+              "change": 1.437143221900019,
+              "pct": 10.11423437299448
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-09-30",
+                "value": 9.977324263038549,
+                "publishedAt": "2024-11-06",
+                "basis": "pik_income_over_total_investment_income",
+                "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000162828024045744/fsk-20240930.htm",
+                "components": {
+                  "numerator": 44000000,
+                  "denominator": 441000000
+                }
+              },
+              "change": 5.6689342403628125,
+              "pct": 56.818181818181834
+            }
+          ],
+          "newPoints": [],
+          "missingValues": [],
+          "group": "lines"
+        }
+      ]
+    },
+    {
+      "id": "leveraged_loans",
+      "status": "ok",
+      "lines": [
+        {
+          "key": "price:BKLN",
+          "current": {
+            "date": "2026-12-02",
+            "value": 20.5
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 20.389999389648438
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 20.389999389648438
+          },
+          "delta": 0.1100006103515625,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 20.210290908813477
+              },
+              "change": 0.28970909118652344,
+              "pct": 1.433473137490493
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 19.845382690429688
+              },
+              "change": 0.6546173095703125,
+              "pct": 3.29858748395917
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 19.603055953979492
+              },
+              "change": 0.8969440460205078,
+              "pct": 4.575531734063243
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 18.474782943725586
+              },
+              "change": 2.025217056274414,
+              "pct": 10.96206143500169
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-27",
+              "value": 20.43000030517578
+            },
+            {
+              "date": "2026-11-30",
+              "value": 20.420000076293945
+            },
+            {
+              "date": "2026-12-01",
+              "value": 20.479999542236328
+            },
+            {
+              "date": "2026-12-02",
+              "value": 20.5
+            }
+          ],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "price:SRLN",
+          "current": {
+            "date": "2026-12-02",
+            "value": 39.97999954223633
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 40.08000183105469
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 40.08000183105469
+          },
+          "delta": -0.10000228881835938,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 39.99052429199219
+              },
+              "change": -0.010524749755859375,
+              "pct": -0.026318108957545938
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 39.15186309814453
+              },
+              "change": 0.8281364440917969,
+              "pct": 2.115190385744481
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 38.56214141845703
+              },
+              "change": 1.4178581237792969,
+              "pct": 3.6768137650692534
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 36.30442428588867
+              },
+              "change": 3.6755752563476562,
+              "pct": 10.124317706854068
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-27",
+              "value": 40.15999984741211
+            },
+            {
+              "date": "2026-11-30",
+              "value": 40.20000076293945
+            },
+            {
+              "date": "2026-12-01",
+              "value": 40.029998779296875
+            },
+            {
+              "date": "2026-12-02",
+              "value": 39.97999954223633
+            }
+          ],
+          "missingValues": [],
+          "group": "lines"
+        }
+      ]
+    },
+    {
+      "id": "cp_credit_spread",
+      "status": "ok",
+      "lines": [
+        {
+          "key": "cp_credit_spread",
+          "current": {
+            "date": "2026-12-02",
+            "value": 0.2600000000000007
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 0.17999999999999972
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 0.17999999999999972
+          },
+          "delta": 0.08000000000000096,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 0.25
+              },
+              "change": 0.010000000000000675,
+              "pct": 4.00000000000027
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 0.31000000000000005
+              },
+              "change": -0.04999999999999938,
+              "pct": -16.129032258064314
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 0.2400000000000002
+              },
+              "change": 0.020000000000000462,
+              "pct": 8.333333333333526
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 0.10999999999999943
+              },
+              "change": 0.15000000000000124,
+              "pct": 136.3636363636382
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-30",
+              "value": 0.16999999999999993
+            },
+            {
+              "date": "2026-12-01",
+              "value": 0.29000000000000004
+            },
+            {
+              "date": "2026-12-02",
+              "value": 0.2600000000000007
+            }
+          ],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "RIFSPPNA2P2D30NB",
+          "current": {
+            "date": "2026-12-02",
+            "value": 4.4
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 4.3
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 4.3
+          },
+          "delta": 0.10000000000000053,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 3.93
+              },
+              "change": 0.4700000000000002,
+              "pct": 11.959287531806616
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 3.98
+              },
+              "change": 0.4200000000000004,
+              "pct": 10.552763819095489
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 4.11
+              },
+              "change": 0.29000000000000004,
+              "pct": 7.055961070559613
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 4.68
+              },
+              "change": -0.27999999999999936,
+              "pct": -5.982905982905972
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-30",
+              "value": 4.35
+            },
+            {
+              "date": "2026-12-01",
+              "value": 4.37
+            },
+            {
+              "date": "2026-12-02",
+              "value": 4.4
+            }
+          ],
+          "missingValues": [],
+          "group": "comparisonLines"
+        },
+        {
+          "key": "DCPN30",
+          "current": {
+            "date": "2026-12-02",
+            "value": 4.14
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 4.12
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 4.12
+          },
+          "delta": 0.019999999999999574,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 3.68
+              },
+              "change": 0.4599999999999995,
+              "pct": 12.499999999999979
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 3.67
+              },
+              "change": 0.46999999999999975,
+              "pct": 12.806539509536785
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 3.87
+              },
+              "change": 0.2699999999999996,
+              "pct": 6.976744186046502
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 4.57
+              },
+              "change": -0.4300000000000006,
+              "pct": -9.409190371991262
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-30",
+              "value": 4.18
+            },
+            {
+              "date": "2026-12-01",
+              "value": 4.08
+            },
+            {
+              "date": "2026-12-02",
+              "value": 4.14
+            }
+          ],
+          "missingValues": [],
+          "group": "comparisonLines"
+        },
+        {
+          "key": "RIFSPPNA2P2D30NB",
+          "current": {
+            "date": "2026-12-02",
+            "value": 4.4
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 4.3
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 4.3
+          },
+          "delta": 0.10000000000000053,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 3.93
+              },
+              "change": 0.4700000000000002,
+              "pct": 11.959287531806616
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 3.98
+              },
+              "change": 0.4200000000000004,
+              "pct": 10.552763819095489
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 4.11
+              },
+              "change": 0.29000000000000004,
+              "pct": 7.055961070559613
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 4.68
+              },
+              "change": -0.27999999999999936,
+              "pct": -5.982905982905972
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-27",
+              "value": 4.33
+            },
+            {
+              "date": "2026-11-30",
+              "value": 4.35
+            },
+            {
+              "date": "2026-12-01",
+              "value": 4.37
+            },
+            {
+              "date": "2026-12-02",
+              "value": 4.4
+            }
+          ],
+          "missingValues": [],
+          "group": "rawRateLines"
+        },
+        {
+          "key": "DCPN30",
+          "current": {
+            "date": "2026-12-02",
+            "value": 4.14
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 4.12
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 4.12
+          },
+          "delta": 0.019999999999999574,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 3.68
+              },
+              "change": 0.4599999999999995,
+              "pct": 12.499999999999979
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 3.67
+              },
+              "change": 0.46999999999999975,
+              "pct": 12.806539509536785
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 3.87
+              },
+              "change": 0.2699999999999996,
+              "pct": 6.976744186046502
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 4.57
+              },
+              "change": -0.4300000000000006,
+              "pct": -9.409190371991262
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-30",
+              "value": 4.18
+            },
+            {
+              "date": "2026-12-01",
+              "value": 4.08
+            },
+            {
+              "date": "2026-12-02",
+              "value": 4.14
+            }
+          ],
+          "missingValues": [],
+          "group": "rawRateLines"
+        }
+      ]
+    },
+    {
+      "id": "cp_treasury_spread",
+      "status": "ok",
+      "lines": [
+        {
+          "key": "cp_treasury_spread",
+          "current": {
+            "date": "2026-12-02",
+            "value": 0.009999999999999787
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 0
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 0
+          },
+          "delta": 0.009999999999999787,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 0.020000000000000018
+              },
+              "change": -0.010000000000000231,
+              "pct": -50.00000000000111
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 0.04999999999999982
+              },
+              "change": -0.040000000000000036,
+              "pct": -80.00000000000036
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 0.0900000000000003
+              },
+              "change": -0.08000000000000052,
+              "pct": -88.88888888888916
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 0.020000000000000462
+              },
+              "change": -0.010000000000000675,
+              "pct": -50.00000000000222
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-30",
+              "value": 0.05999999999999961
+            },
+            {
+              "date": "2026-12-01",
+              "value": -0.04999999999999982
+            },
+            {
+              "date": "2026-12-02",
+              "value": 0.009999999999999787
+            }
+          ],
+          "missingValues": [],
+          "group": "lines"
+        },
+        {
+          "key": "DCPN30",
+          "current": {
+            "date": "2026-12-02",
+            "value": 4.14
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 4.12
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 4.12
+          },
+          "delta": 0.019999999999999574,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 3.68
+              },
+              "change": 0.4599999999999995,
+              "pct": 12.499999999999979
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 3.67
+              },
+              "change": 0.46999999999999975,
+              "pct": 12.806539509536785
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 3.87
+              },
+              "change": 0.2699999999999996,
+              "pct": 6.976744186046502
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 4.57
+              },
+              "change": -0.4300000000000006,
+              "pct": -9.409190371991262
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-30",
+              "value": 4.18
+            },
+            {
+              "date": "2026-12-01",
+              "value": 4.08
+            },
+            {
+              "date": "2026-12-02",
+              "value": 4.14
+            }
+          ],
+          "missingValues": [],
+          "group": "comparisonLines"
+        },
+        {
+          "key": "DTB4WK",
+          "current": {
+            "date": "2026-12-02",
+            "value": 4.13
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 4.12
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 4.12
+          },
+          "delta": 0.009999999999999787,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 3.66
+              },
+              "change": 0.46999999999999975,
+              "pct": 12.841530054644812
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 3.62
+              },
+              "change": 0.5099999999999998,
+              "pct": 14.08839779005524
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 3.78
+              },
+              "change": 0.3500000000000001,
+              "pct": 9.259259259259256
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 4.55
+              },
+              "change": -0.41999999999999993,
+              "pct": -9.230769230769232
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-30",
+              "value": 4.12
+            },
+            {
+              "date": "2026-12-01",
+              "value": 4.13
+            },
+            {
+              "date": "2026-12-02",
+              "value": 4.13
+            }
+          ],
+          "missingValues": [],
+          "group": "comparisonLines"
+        },
+        {
+          "key": "DCPN30",
+          "current": {
+            "date": "2026-12-02",
+            "value": 4.14
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 4.12
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 4.12
+          },
+          "delta": 0.019999999999999574,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 3.68
+              },
+              "change": 0.4599999999999995,
+              "pct": 12.499999999999979
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 3.67
+              },
+              "change": 0.46999999999999975,
+              "pct": 12.806539509536785
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 3.87
+              },
+              "change": 0.2699999999999996,
+              "pct": 6.976744186046502
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 4.57
+              },
+              "change": -0.4300000000000006,
+              "pct": -9.409190371991262
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-30",
+              "value": 4.18
+            },
+            {
+              "date": "2026-12-01",
+              "value": 4.08
+            },
+            {
+              "date": "2026-12-02",
+              "value": 4.14
+            }
+          ],
+          "missingValues": [],
+          "group": "rawRateLines"
+        },
+        {
+          "key": "DTB4WK",
+          "current": {
+            "date": "2026-12-02",
+            "value": 4.13
+          },
+          "previous": {
+            "date": "2026-11-25",
+            "value": 4.12
+          },
+          "previousFrozen": {
+            "date": "2026-11-25",
+            "value": 4.12
+          },
+          "delta": 0.009999999999999787,
+          "newObservation": true,
+          "long": [
+            {
+              "days": 91,
+              "previous": {
+                "date": "2026-09-02",
+                "value": 3.66
+              },
+              "change": 0.46999999999999975,
+              "pct": 12.841530054644812
+            },
+            {
+              "days": 182,
+              "previous": {
+                "date": "2026-06-03",
+                "value": 3.62
+              },
+              "change": 0.5099999999999998,
+              "pct": 14.08839779005524
+            },
+            {
+              "days": 365,
+              "previous": {
+                "date": "2025-12-02",
+                "value": 3.78
+              },
+              "change": 0.3500000000000001,
+              "pct": 9.259259259259256
+            },
+            {
+              "days": 730,
+              "previous": {
+                "date": "2024-12-02",
+                "value": 4.55
+              },
+              "change": -0.41999999999999993,
+              "pct": -9.230769230769232
+            }
+          ],
+          "newPoints": [
+            {
+              "date": "2026-11-27",
+              "value": 4.12
+            },
+            {
+              "date": "2026-11-30",
+              "value": 4.12
+            },
+            {
+              "date": "2026-12-01",
+              "value": 4.13
+            },
+            {
+              "date": "2026-12-02",
+              "value": 4.13
+            }
+          ],
+          "missingValues": [],
+          "group": "rawRateLines"
+        }
+      ]
+    }
+  ],
+  "debt": {
+    "currentFlow1": {
+      "from": "2026-11-25",
+      "start": "2026-11-26",
+      "end": "2026-12-02",
+      "weeks": 1,
+      "baselineDate": "2026-11-25",
+      "observedThrough": "2026-12-02",
+      "issues": 915491,
+      "redemptions": 784410,
+      "inflation": 2830,
+      "billsNet": 21600,
+      "net": 133911
+    },
+    "currentFlow4": {
+      "from": "2026-11-04",
+      "start": "2026-11-05",
+      "end": "2026-12-02",
+      "weeks": 4,
+      "baselineDate": "2026-11-04",
+      "observedThrough": "2026-12-02",
+      "issues": 2931550,
+      "redemptions": 2619675,
+      "inflation": 11667,
+      "billsNet": 186492,
+      "net": 323542
+    },
+    "currentFlow13": {
+      "from": "2026-09-02",
+      "start": "2026-09-03",
+      "end": "2026-12-02",
+      "weeks": 13,
+      "baselineDate": "2026-09-02",
+      "observedThrough": "2026-12-02",
+      "issues": 9038291,
+      "redemptions": 8391359,
+      "inflation": 19586,
+      "billsNet": 356343,
+      "net": 666518
+    },
+    "previousFlow1": {
+      "from": "2026-11-18",
+      "start": "2026-11-19",
+      "end": "2026-11-25",
+      "weeks": 1,
+      "baselineDate": "2026-11-18",
+      "observedThrough": "2026-11-25",
+      "issues": 634290,
+      "redemptions": 569018,
+      "inflation": 2945,
+      "billsNet": 65526,
+      "net": 68217
+    },
+    "previousFlow4": {
+      "from": "2026-10-28",
+      "start": "2026-10-29",
+      "end": "2026-11-25",
+      "weeks": 4,
+      "baselineDate": "2026-10-28",
+      "observedThrough": "2026-11-25",
+      "issues": 2948967,
+      "redemptions": 2674508,
+      "inflation": 11016,
+      "billsNet": 249981,
+      "net": 285475
+    },
+    "previousFlow13": {
+      "from": "2026-08-26",
+      "start": "2026-08-27",
+      "end": "2026-11-25",
+      "weeks": 13,
+      "baselineDate": "2026-08-26",
+      "observedThrough": "2026-11-25",
+      "issues": 8946688,
+      "redemptions": 8312270,
+      "inflation": 15569,
+      "billsNet": 350688,
+      "net": 649987
+    }
+  },
+  "dts": {
+    "Deposits:Public Debt Cash Issues (Table IIIB)": 917789,
+    "Withdrawals:Public Debt Cash Redemp. (Table IIIB)": 801253,
+    "Treasury General Account Total Deposits": 1019006,
+    "Treasury General Account Total Withdrawals": 997905
+  },
+  "auctions": {
+    "count": 35,
+    "skipped": 0,
+    "lastIncludedAuction": "2026-12-02",
+    "matrix": {
+      "bills": {
+        "soma": 167957.44009999998,
+        "dealer": 749396.0800000001,
+        "direct": 142940.337,
+        "indirect": 1360552.4311999998,
+        "noncomp": 84123.7452
+      },
+      "notes": {
+        "soma": 39148.4957,
+        "dealer": 26624.4635,
+        "direct": 98125.36399999999,
+        "indirect": 155621.0688,
+        "noncomp": 2629.4105999999997
+      },
+      "bonds": {
+        "soma": 6720.4625,
+        "dealer": 4911.3225,
+        "direct": 9347.684799999999,
+        "indirect": 26520.4897,
+        "noncomp": 220.51940000000002
+      },
+      "tips": {
+        "soma": 1958.5399,
+        "dealer": 1140.3332,
+        "direct": 4808.4982,
+        "indirect": 12974.292,
+        "noncomp": 76.8876
+      },
+      "frn": {
+        "soma": 0,
+        "dealer": 10803.975,
+        "direct": 200,
+        "indirect": 16981.55,
+        "noncomp": 14.5476
+      }
+    },
+    "previous": {
+      "bills": {
+        "soma": 177247.67479999998,
+        "dealer": 824175.062,
+        "direct": 158472.037,
+        "indirect": 1494615.336,
+        "noncomp": 94751.63029999999
+      },
+      "notes": {
+        "soma": 44037.704699999995,
+        "dealer": 30731.919500000004,
+        "direct": 112446.36399999999,
+        "indirect": 180832.9468,
+        "noncomp": 2989.1322
+      },
+      "bonds": {
+        "soma": 6720.4625,
+        "dealer": 4911.3225,
+        "direct": 9347.684799999999,
+        "indirect": 26520.4897,
+        "noncomp": 220.51940000000002
+      },
+      "tips": {
+        "soma": 1958.5399,
+        "dealer": 1140.3332,
+        "direct": 4808.4982,
+        "indirect": 12974.292,
+        "noncomp": 76.8876
+      },
+      "frn": {
+        "soma": 0,
+        "dealer": 10803.975,
+        "direct": 200,
+        "indirect": 16981.55,
+        "noncomp": 14.5476
+      }
+    }
+  },
+  "previousTextStatus": "2026-11-25 previous packet; no human approval inferred"
+}
