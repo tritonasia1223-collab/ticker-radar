@@ -492,7 +492,7 @@ export default function LiquidityRead() {
           <p data-funding-definition="spread" className="rounded-xl bg-[#EAF0EE] px-5 py-5 md:px-6" style={{ fontSize: 15, lineHeight: 1.8, color: C.body }}>{FUNDING_DEFINITIONS.spread}</p>
         </Section>
         <Row id="s5-spread" continuation aside={<div className="flex flex-col gap-3">
-          <ReadingOpinion id="s5-rate-context" title="9월 금리 인상" paragraphs={fundingReading.rateContext} />
+          <ReadingOpinion id="s5-rate-context" title="기준금리 변화" paragraphs={fundingReading.rateContext} />
           <ReadingOpinion id="s5-spread" title="SOFR·IORB" paragraphs={fundingReading.spread} note={weeklyEditorialNote('spread', selDate)} />
         </div>}>
           <FundingRateChart sofr={ctx.sofr ?? []} iorb={ctx.iorb ?? []} asOf={selDate} weeks={cmp} showNotes={false} showSources={false} />

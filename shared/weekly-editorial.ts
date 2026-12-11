@@ -6,10 +6,12 @@ import november11 from './editorials/2026-11-11.json';
 import november18 from './editorials/2026-11-18.json';
 import november25 from './editorials/2026-11-25.json';
 import december2 from './editorials/2026-12-02.json';
+import december9 from './editorials/2026-12-09.json';
 import { octoberWeekTwoEditorial, octoberWeekTwoNote } from './october-week-two-editorial.js';
 
 interface EditorialBlock { id: string; paragraphs: string[]; emphasis?: string[]; note?: string }
 const editions: Record<string, { blocks: EditorialBlock[] }> = { [october21.asOf]: october21, [october28.asOf]: october28, [november4.asOf]: november4, [november11.asOf]: november11, [november18.asOf]: november18, [november25.asOf]: november25, [december2.asOf]: december2 };
+editions[december9.asOf] = december9;
 export const hasWeeklyEditorial = (asOf: string) => Object.hasOwn(editions, asOf);
 export function weeklyEditorial(id: string, asOf: string, weeks = 4): ChapterParagraph[] {
   if (!hasWeeklyEditorial(asOf)) return octoberWeekTwoEditorial(id, asOf, weeks);

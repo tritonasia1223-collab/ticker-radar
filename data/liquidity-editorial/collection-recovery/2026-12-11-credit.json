@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-11T02:03:47.910Z",
+  "workflow": "credit-monitor.yml",
+  "asOf": "2026-12-09",
+  "status": "requested",
+  "reason": "수집시각은 당일이나 ICE 원자료 12/9 관측이 공식 발표 후에도 캐시에 없음. 기존 prepared 입력을 보존하고 1회 추가 수집.",
+  "evidence": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2",
+  "source": {
+    "date": "2026-12-09",
+    "value": 3.65,
+    "publishedAt": "2026-12-10T17:19:00Z"
+  },
+  "cached": {
+    "date": "2026-12-08",
+    "value": 3.6,
+    "collectedAt": "2026-12-10T15:23:36.805Z"
+  }
+}

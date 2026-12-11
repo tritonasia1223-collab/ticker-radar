@@ -1,0 +1,1433 @@
+{
+  "fed": [
+    {
+      "weeks": 1,
+      "from": "2026-12-02",
+      "net": 1312.36,
+      "levels": {
+        "current": 5590205,
+        "previous": 5458969
+      },
+      "delta": {
+        "total": 53.34,
+        "treast": 54.16,
+        "mbs": 0,
+        "agency": 0,
+        "soma": 54.16,
+        "discount": -2.66,
+        "repo": -25.92,
+        "swap": 0.03,
+        "reserves": 1316.77,
+        "rrp": -42.62,
+        "tga": -1216.4,
+        "currency": 20.3,
+        "liabResidual": -24.71
+      }
+    },
+    {
+      "weeks": 4,
+      "from": "2026-11-11",
+      "net": 797.25,
+      "levels": {
+        "current": 5590205,
+        "previous": 5510480
+      },
+      "delta": {
+        "total": -157.6,
+        "treast": 156.79,
+        "mbs": -139.32,
+        "agency": 0,
+        "soma": 17.47,
+        "discount": -4.09,
+        "repo": 0.07,
+        "swap": -0.5,
+        "reserves": 729.33,
+        "rrp": -63.76,
+        "tga": -891.09,
+        "currency": 247.57,
+        "liabResidual": -179.65
+      }
+    },
+    {
+      "weeks": 13,
+      "from": "2026-09-09",
+      "net": 429.54,
+      "levels": {
+        "current": 5590205,
+        "previous": 5547251
+      },
+      "delta": {
+        "total": 24.88,
+        "treast": 499.49,
+        "mbs": -439.95,
+        "agency": 0,
+        "soma": 59.54,
+        "discount": 30.21,
+        "repo": 0.06,
+        "swap": 0.2,
+        "reserves": 64.02,
+        "rrp": -197.86,
+        "tga": -206.8,
+        "currency": 342.78,
+        "liabResidual": 22.74
+      }
+    },
+    {
+      "weeks": 26,
+      "from": "2026-06-10",
+      "net": -168.1,
+      "levels": {
+        "current": 5590205,
+        "previous": 5607015
+      },
+      "delta": {
+        "total": 177.1,
+        "treast": 1223.67,
+        "mbs": -951.96,
+        "agency": 0,
+        "soma": 271.71,
+        "discount": 22.53,
+        "repo": 0.07,
+        "swap": 0.93,
+        "reserves": -685.44,
+        "rrp": 125.79,
+        "tga": 219.41,
+        "currency": 530.27,
+        "liabResidual": -12.93
+      }
+    },
+    {
+      "weeks": 52,
+      "from": "2025-12-10",
+      "net": 1882.88,
+      "levels": {
+        "current": 5590205,
+        "previous": 5401917
+      },
+      "delta": {
+        "total": 2038.04,
+        "treast": 4133.11,
+        "mbs": -1840.75,
+        "agency": 0,
+        "soma": 2292.36,
+        "discount": 5.2,
+        "repo": 0.1,
+        "swap": 0.97,
+        "reserves": 691.43,
+        "rrp": -16.82,
+        "tga": 171.98,
+        "currency": 943.18,
+        "liabResidual": 248.27
+      }
+    },
+    {
+      "weeks": 104,
+      "from": "2024-12-11",
+      "net": 3.58,
+      "levels": {
+        "current": 5590205,
+        "previous": 5589847
+      },
+      "delta": {
+        "total": -1543.78,
+        "treast": 2866.21,
+        "mbs": -3793.92,
+        "agency": 0,
+        "soma": -927.71,
+        "discount": 62.52,
+        "repo": 0.05,
+        "swap": 0.24,
+        "reserves": -2308.96,
+        "rrp": -2664.07,
+        "tga": 1116.71,
+        "currency": 1607.86,
+        "liabResidual": 704.68
+      }
+    }
+  ],
+  "roll": [
+    {
+      "weeks": 4,
+      "removedWeek": {
+        "from": "2026-11-04",
+        "to": "2026-11-11",
+        "net": 330.86,
+        "tgaEffect": 241.14
+      },
+      "addedWeek": {
+        "from": "2026-12-02",
+        "to": "2026-12-09",
+        "net": 1312.36,
+        "tgaEffect": 1216.4
+      }
+    },
+    {
+      "weeks": 13,
+      "removedWeek": {
+        "from": "2026-09-02",
+        "to": "2026-09-09",
+        "net": 1121.53,
+        "tgaEffect": 1006.59
+      },
+      "addedWeek": {
+        "from": "2026-12-02",
+        "to": "2026-12-09",
+        "net": 1312.36,
+        "tgaEffect": 1216.4
+      }
+    }
+  ],
+  "context": [
+    {
+      "key": "m2",
+      "current": {
+        "date": "2026-10-01",
+        "value": 23532800
+      },
+      "previous": {
+        "date": "2026-10-01",
+        "value": 23532800
+      },
+      "old": {
+        "date": "2026-10-01",
+        "value": 23532800
+      },
+      "new": []
+    },
+    {
+      "key": "iorb",
+      "current": {
+        "date": "2026-12-09",
+        "value": 3.9
+      },
+      "previous": {
+        "date": "2026-12-02",
+        "value": 3.9
+      },
+      "old": {
+        "date": "2026-12-02",
+        "value": 3.9
+      },
+      "new": [
+        {
+          "date": "2026-12-03",
+          "value": 3.9
+        },
+        {
+          "date": "2026-12-04",
+          "value": 3.9
+        },
+        {
+          "date": "2026-12-05",
+          "value": 3.9
+        },
+        {
+          "date": "2026-12-06",
+          "value": 3.9
+        },
+        {
+          "date": "2026-12-07",
+          "value": 3.9
+        },
+        {
+          "date": "2026-12-08",
+          "value": 3.9
+        },
+        {
+          "date": "2026-12-09",
+          "value": 3.9
+        }
+      ]
+    },
+    {
+      "key": "sofr",
+      "current": {
+        "date": "2026-12-09",
+        "value": 3.91
+      },
+      "previous": {
+        "date": "2026-12-02",
+        "value": 3.99
+      },
+      "old": {
+        "date": "2026-12-02",
+        "value": 3.99
+      },
+      "new": [
+        {
+          "date": "2026-12-03",
+          "value": 3.93
+        },
+        {
+          "date": "2026-12-04",
+          "value": 3.91
+        },
+        {
+          "date": "2026-12-07",
+          "value": 3.91
+        },
+        {
+          "date": "2026-12-08",
+          "value": 3.91
+        },
+        {
+          "date": "2026-12-09",
+          "value": 3.91
+        }
+      ]
+    },
+    {
+      "key": "nfci",
+      "current": {
+        "date": "2026-12-04",
+        "value": -0.422
+      },
+      "previous": {
+        "date": "2026-11-27",
+        "value": -0.423
+      },
+      "old": {
+        "date": "2026-11-27",
+        "value": -0.407
+      },
+      "new": [
+        {
+          "date": "2026-12-04",
+          "value": -0.422
+        }
+      ]
+    }
+  ],
+  "credit": [
+    {
+      "id": "sloos_ci_standards",
+      "lines": [
+        {
+          "key": "DRTSCILM",
+          "current": {
+            "date": "2026-10-01",
+            "value": 1.7
+          },
+          "prev": {
+            "date": "2026-10-01",
+            "value": 1.7
+          },
+          "old": {
+            "date": "2026-10-01",
+            "value": 1.7
+          },
+          "delta": 0,
+          "year": -73.84615384615385
+        }
+      ]
+    },
+    {
+      "id": "h8_ci_loans",
+      "lines": [
+        {
+          "key": "TOTCI",
+          "current": {
+            "date": "2026-11-25",
+            "value": 3018.2649
+          },
+          "prev": {
+            "date": "2026-11-25",
+            "value": 3018.2649
+          },
+          "old": {
+            "date": "2026-11-18",
+            "value": 3007.4514
+          },
+          "delta": 0,
+          "year": 11.867930779472037
+        }
+      ]
+    },
+    {
+      "id": "sloos_ci_demand",
+      "lines": [
+        {
+          "key": "DRSDCILM",
+          "current": {
+            "date": "2026-10-01",
+            "value": -11.7
+          },
+          "prev": {
+            "date": "2026-10-01",
+            "value": -11.7
+          },
+          "old": {
+            "date": "2026-10-01",
+            "value": -11.7
+          },
+          "delta": 0,
+          "year": -201.7391304347826
+        }
+      ]
+    },
+    {
+      "id": "h8_loans_to_nondepository",
+      "lines": [
+        {
+          "key": "LNFACBW027SBOG",
+          "current": {
+            "date": "2026-11-25",
+            "value": 2131.6144
+          },
+          "prev": {
+            "date": "2026-11-25",
+            "value": 2131.6144
+          },
+          "old": {
+            "date": "2026-11-18",
+            "value": 2137.5731
+          },
+          "delta": 0,
+          "year": 18.756510295884766
+        }
+      ]
+    },
+    {
+      "id": "h8_large_vs_small_banks",
+      "lines": [
+        {
+          "key": "DPSLCBW027SBOG",
+          "current": {
+            "date": "2026-11-25",
+            "value": 12567.8919
+          },
+          "prev": {
+            "date": "2026-11-25",
+            "value": 12567.8919
+          },
+          "old": {
+            "date": "2026-11-18",
+            "value": 12580.8786
+          },
+          "delta": 0,
+          "year": 8.290043797702463
+        },
+        {
+          "key": "DPSSCBW027SBOG",
+          "current": {
+            "date": "2026-11-25",
+            "value": 5715.637
+          },
+          "prev": {
+            "date": "2026-11-25",
+            "value": 5715.637
+          },
+          "old": {
+            "date": "2026-11-18",
+            "value": 5710.4985
+          },
+          "delta": 0,
+          "year": 4.352321361296396
+        },
+        {
+          "key": "LLBLCBW027SBOG",
+          "current": {
+            "date": "2026-11-25",
+            "value": 8032.8906
+          },
+          "prev": {
+            "date": "2026-11-25",
+            "value": 8032.8906
+          },
+          "old": {
+            "date": "2026-11-18",
+            "value": 8024.5165
+          },
+          "delta": 0,
+          "year": 7.833101564405354
+        },
+        {
+          "key": "LLBSCBW027SBOG",
+          "current": {
+            "date": "2026-11-25",
+            "value": 4780.2236
+          },
+          "prev": {
+            "date": "2026-11-25",
+            "value": 4780.2236
+          },
+          "old": {
+            "date": "2026-11-18",
+            "value": 4777.5682
+          },
+          "delta": 0,
+          "year": 5.154954085621122
+        }
+      ]
+    },
+    {
+      "id": "hy_oas",
+      "lines": [
+        {
+          "key": "BAMLH0A0HYM2",
+          "current": {
+            "date": "2026-12-09",
+            "value": 3.65
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 3.48
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 3.48
+          },
+          "delta": 0.16999999999999993,
+          "year": 26.29757785467126
+        },
+        {
+          "key": "BAMLH0A0HYM2EY",
+          "current": {
+            "date": "2026-12-09",
+            "value": 8.47
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 8.4
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 8.4
+          },
+          "delta": 0.07000000000000028,
+          "year": 26.796407185628766
+        }
+      ]
+    },
+    {
+      "id": "cp_spread",
+      "lines": [
+        {
+          "key": "cp_spread",
+          "current": {
+            "date": "2026-12-08",
+            "value": 0.3700000000000001
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 0.2600000000000007
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 0.2600000000000007
+          },
+          "delta": 0.10999999999999943,
+          "year": 5.714285714285716
+        },
+        {
+          "key": "RIFSPPNA2P2D90NB",
+          "current": {
+            "date": "2026-12-08",
+            "value": 4.63
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 4.48
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 4.48
+          },
+          "delta": 0.14999999999999947,
+          "year": 16.040100250626566
+        },
+        {
+          "key": "DTB3",
+          "current": {
+            "date": "2026-12-08",
+            "value": 4.26
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 4.22
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 4.22
+          },
+          "delta": 0.040000000000000036,
+          "year": 17.032967032967015
+        }
+      ]
+    },
+    {
+      "id": "ccc_oas",
+      "lines": [
+        {
+          "key": "BAMLH0A3HYC",
+          "current": {
+            "date": "2026-12-09",
+            "value": 13.69
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 13.46
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 13.46
+          },
+          "delta": 0.22999999999999865,
+          "year": 56.27853881278539
+        },
+        {
+          "key": "BAMLH0A3HYCEY",
+          "current": {
+            "date": "2026-12-09",
+            "value": 18.43
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 18.29
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 18.29
+          },
+          "delta": 0.14000000000000057,
+          "year": 47.55804643714971
+        }
+      ]
+    },
+    {
+      "id": "bdc_price_to_nav",
+      "lines": [
+        {
+          "key": "price:ARCC",
+          "current": {
+            "date": "2026-12-09",
+            "value": 0.9616778713010989,
+            "publishedAt": "2026-10-27",
+            "effectiveAt": "2026-10-28",
+            "basis": "2026-09-30"
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 0.9865354343376773,
+            "publishedAt": "2026-10-27",
+            "effectiveAt": "2026-10-28",
+            "basis": "2026-09-30"
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 0.9865354343376773,
+            "publishedAt": "2026-10-27",
+            "effectiveAt": "2026-10-28",
+            "basis": "2026-09-30"
+          },
+          "delta": -0.02485756303657838,
+          "year": -8.36583712030956
+        },
+        {
+          "key": "price:OBDC",
+          "current": {
+            "date": "2026-12-09",
+            "value": 0.7269552966069909,
+            "publishedAt": "2026-11-04",
+            "effectiveAt": "2026-11-05",
+            "basis": "2026-09-30"
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 0.7604748843102481,
+            "publishedAt": "2026-11-04",
+            "effectiveAt": "2026-11-05",
+            "basis": "2026-09-30"
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 0.7604748843102481,
+            "publishedAt": "2026-11-04",
+            "effectiveAt": "2026-11-05",
+            "basis": "2026-09-30"
+          },
+          "delta": -0.03351958770325725,
+          "year": -18.857839260382438
+        },
+        {
+          "key": "price:FSK",
+          "current": {
+            "date": "2026-12-09",
+            "value": 0.6006564301004556,
+            "publishedAt": "2026-11-05",
+            "effectiveAt": "2026-11-06",
+            "basis": "2026-09-30"
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 0.6247264811976994,
+            "publishedAt": "2026-11-05",
+            "effectiveAt": "2026-11-06",
+            "basis": "2026-09-30"
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 0.6247264811976994,
+            "publishedAt": "2026-11-05",
+            "effectiveAt": "2026-11-06",
+            "basis": "2026-09-30"
+          },
+          "delta": -0.024070051097243805,
+          "year": -14.894107549451297
+        }
+      ]
+    },
+    {
+      "id": "ig_oas",
+      "lines": [
+        {
+          "key": "BAMLC0A0CM",
+          "current": {
+            "date": "2026-12-09",
+            "value": 0.95
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 0.94
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 0.94
+          },
+          "delta": 0.010000000000000009,
+          "year": 20.253164556962023
+        },
+        {
+          "key": "BAMLC0A0CMEY",
+          "current": {
+            "date": "2026-12-09",
+            "value": 5.91
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 5.99
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 5.99
+          },
+          "delta": -0.08000000000000007,
+          "year": 21.106557377049185
+        }
+      ]
+    },
+    {
+      "id": "corporate_bond_issuance",
+      "lines": [
+        {
+          "key": "sifma:issuance:total",
+          "current": {
+            "date": "2026-11-30",
+            "value": 228.87796,
+            "basis": "gross_issuance_all_corporates",
+            "sourceUrl": "https://www.sifma.org/wp-content/uploads/2021/02/US-Fixed-Income-Securities-Statistics-SIFMA.xlsx"
+          },
+          "prev": {
+            "date": "2026-11-30",
+            "value": 228.87796,
+            "basis": "gross_issuance_all_corporates",
+            "sourceUrl": "https://www.sifma.org/wp-content/uploads/2021/02/US-Fixed-Income-Securities-Statistics-SIFMA.xlsx"
+          },
+          "old": {
+            "date": "2026-11-30",
+            "value": 228.87796,
+            "basis": "gross_issuance_all_corporates",
+            "sourceUrl": "https://www.sifma.org/wp-content/uploads/2021/02/US-Fixed-Income-Securities-Statistics-SIFMA.xlsx"
+          },
+          "delta": 0,
+          "year": 21.81894205628887
+        },
+        {
+          "key": "manual:issuance:IG",
+          "delta": null,
+          "year": null
+        },
+        {
+          "key": "manual:issuance:HY",
+          "delta": null,
+          "year": null
+        }
+      ]
+    },
+    {
+      "id": "cp_outstanding",
+      "lines": [
+        {
+          "key": "COMPOUT",
+          "current": {
+            "date": "2026-12-09",
+            "value": 1479.7266875
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 1476.452445313
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 1476.452445313
+          },
+          "delta": 3.274242187000027,
+          "year": 13.3471323250278
+        }
+      ]
+    },
+    {
+      "id": "bdc_credit_quality",
+      "lines": [
+        {
+          "key": "manual:ARCC:nonaccrual_fv",
+          "current": {
+            "date": "2026-09-30",
+            "value": 1.4,
+            "publishedAt": "2026-10-27",
+            "basis": "fair_value",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm"
+          },
+          "prev": {
+            "date": "2026-09-30",
+            "value": 1.4,
+            "publishedAt": "2026-10-27",
+            "basis": "fair_value",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm"
+          },
+          "old": {
+            "date": "2026-09-30",
+            "value": 1.4,
+            "publishedAt": "2026-10-27",
+            "basis": "fair_value",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm"
+          },
+          "delta": 0,
+          "year": 39.99999999999999
+        },
+        {
+          "key": "manual:ARCC:nonaccrual_cost",
+          "current": {
+            "date": "2026-09-30",
+            "value": 2.4,
+            "publishedAt": "2026-10-27",
+            "basis": "amortized_cost",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm"
+          },
+          "prev": {
+            "date": "2026-09-30",
+            "value": 2.4,
+            "publishedAt": "2026-10-27",
+            "basis": "amortized_cost",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm"
+          },
+          "old": {
+            "date": "2026-09-30",
+            "value": 2.4,
+            "publishedAt": "2026-10-27",
+            "basis": "amortized_cost",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm"
+          },
+          "delta": 0,
+          "year": 33.3333333333333
+        },
+        {
+          "key": "manual:ARCC:pik",
+          "current": {
+            "date": "2026-09-30",
+            "value": 16.382699868938403,
+            "publishedAt": "2026-10-27",
+            "basis": "pik_income_over_total_investment_income",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm",
+            "components": {
+              "numerator": 125000000,
+              "denominator": 763000000
+            }
+          },
+          "prev": {
+            "date": "2026-09-30",
+            "value": 16.382699868938403,
+            "publishedAt": "2026-10-27",
+            "basis": "pik_income_over_total_investment_income",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm",
+            "components": {
+              "numerator": 125000000,
+              "denominator": 763000000
+            }
+          },
+          "old": {
+            "date": "2026-09-30",
+            "value": 16.382699868938403,
+            "publishedAt": "2026-10-27",
+            "basis": "pik_income_over_total_investment_income",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1287750/000162828026067383/arcc-20260930.htm",
+            "components": {
+              "numerator": 125000000,
+              "denominator": 763000000
+            }
+          },
+          "delta": 0,
+          "year": 5.878275186031656
+        },
+        {
+          "key": "manual:OBDC:nonaccrual_fv",
+          "current": {
+            "date": "2026-09-30",
+            "value": 0.8,
+            "publishedAt": "2026-11-04",
+            "basis": "fair_value",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm"
+          },
+          "prev": {
+            "date": "2026-09-30",
+            "value": 0.8,
+            "publishedAt": "2026-11-04",
+            "basis": "fair_value",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm"
+          },
+          "old": {
+            "date": "2026-09-30",
+            "value": 0.8,
+            "publishedAt": "2026-11-04",
+            "basis": "fair_value",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm"
+          },
+          "delta": 0,
+          "year": null
+        },
+        {
+          "key": "manual:OBDC:nonaccrual_cost",
+          "current": {
+            "date": "2026-09-30",
+            "value": 2.9,
+            "publishedAt": "2026-11-04",
+            "basis": "amortized_cost",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm"
+          },
+          "prev": {
+            "date": "2026-09-30",
+            "value": 2.9,
+            "publishedAt": "2026-11-04",
+            "basis": "amortized_cost",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm"
+          },
+          "old": {
+            "date": "2026-09-30",
+            "value": 2.9,
+            "publishedAt": "2026-11-04",
+            "basis": "amortized_cost",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm"
+          },
+          "delta": 0,
+          "year": null
+        },
+        {
+          "key": "manual:OBDC:pik",
+          "current": {
+            "date": "2026-09-30",
+            "value": 9.851143714163282,
+            "publishedAt": "2026-11-04",
+            "basis": "pik_income_over_total_investment_income",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm",
+            "components": {
+              "numerator": 38622000,
+              "denominator": 392056000
+            }
+          },
+          "prev": {
+            "date": "2026-09-30",
+            "value": 9.851143714163282,
+            "publishedAt": "2026-11-04",
+            "basis": "pik_income_over_total_investment_income",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm",
+            "components": {
+              "numerator": 38622000,
+              "denominator": 392056000
+            }
+          },
+          "old": {
+            "date": "2026-09-30",
+            "value": 9.851143714163282,
+            "publishedAt": "2026-11-04",
+            "basis": "pik_income_over_total_investment_income",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1655888/000165588826000069/obdc-20260930.htm",
+            "components": {
+              "numerator": 38622000,
+              "denominator": 392056000
+            }
+          },
+          "delta": 0,
+          "year": 3.348502451196844
+        },
+        {
+          "key": "manual:FSK:nonaccrual_fv",
+          "current": {
+            "date": "2026-09-30",
+            "value": 3.4,
+            "publishedAt": "2026-11-05",
+            "basis": "fair_value",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000110465926123011/tm2628917d1_ex99-1.htm"
+          },
+          "prev": {
+            "date": "2026-09-30",
+            "value": 3.4,
+            "publishedAt": "2026-11-05",
+            "basis": "fair_value",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000110465926123011/tm2628917d1_ex99-1.htm"
+          },
+          "old": {
+            "date": "2026-09-30",
+            "value": 3.4,
+            "publishedAt": "2026-11-05",
+            "basis": "fair_value",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000110465926123011/tm2628917d1_ex99-1.htm"
+          },
+          "delta": 0,
+          "year": 17.24137931034482
+        },
+        {
+          "key": "manual:FSK:nonaccrual_cost",
+          "current": {
+            "date": "2026-09-30",
+            "value": 6.4,
+            "publishedAt": "2026-11-05",
+            "basis": "amortized_cost",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000110465926123011/tm2628917d1_ex99-1.htm"
+          },
+          "prev": {
+            "date": "2026-09-30",
+            "value": 6.4,
+            "publishedAt": "2026-11-05",
+            "basis": "amortized_cost",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000110465926123011/tm2628917d1_ex99-1.htm"
+          },
+          "old": {
+            "date": "2026-09-30",
+            "value": 6.4,
+            "publishedAt": "2026-11-05",
+            "basis": "amortized_cost",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000110465926123011/tm2628917d1_ex99-1.htm"
+          },
+          "delta": 0,
+          "year": 28.000000000000004
+        },
+        {
+          "key": "manual:FSK:pik",
+          "current": {
+            "date": "2026-09-30",
+            "value": 15.646258503401361,
+            "publishedAt": "2026-11-05",
+            "basis": "pik_income_over_total_investment_income",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000162828026070499/fsk-20260930.htm",
+            "components": {
+              "numerator": 46000000,
+              "denominator": 294000000
+            }
+          },
+          "prev": {
+            "date": "2026-09-30",
+            "value": 15.646258503401361,
+            "publishedAt": "2026-11-05",
+            "basis": "pik_income_over_total_investment_income",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000162828026070499/fsk-20260930.htm",
+            "components": {
+              "numerator": 46000000,
+              "denominator": 294000000
+            }
+          },
+          "old": {
+            "date": "2026-09-30",
+            "value": 15.646258503401361,
+            "publishedAt": "2026-11-05",
+            "basis": "pik_income_over_total_investment_income",
+            "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1422183/000162828026070499/fsk-20260930.htm",
+            "components": {
+              "numerator": 46000000,
+              "denominator": 294000000
+            }
+          },
+          "delta": 0,
+          "year": 10.11423437299448
+        }
+      ]
+    },
+    {
+      "id": "leveraged_loans",
+      "lines": [
+        {
+          "key": "price:BKLN",
+          "current": {
+            "date": "2026-12-09",
+            "value": 20.510000228881836
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 20.5
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 20.5
+          },
+          "delta": 0.010000228881835938,
+          "year": 4.128105353387723
+        },
+        {
+          "key": "price:SRLN",
+          "current": {
+            "date": "2026-12-09",
+            "value": 39.939998626708984
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 39.97999954223633
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 39.97999954223633
+          },
+          "delta": -0.04000091552734375,
+          "year": 3.746855647230829
+        }
+      ]
+    },
+    {
+      "id": "cp_credit_spread",
+      "lines": [
+        {
+          "key": "cp_credit_spread",
+          "current": {
+            "date": "2026-12-08",
+            "value": 0.27000000000000046
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 0.2600000000000007
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 0.2600000000000007
+          },
+          "delta": 0.009999999999999787,
+          "year": 35.00000000000041
+        },
+        {
+          "key": "RIFSPPNA2P2D30NB",
+          "current": {
+            "date": "2026-12-08",
+            "value": 4.45
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 4.4
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 4.4
+          },
+          "delta": 0.04999999999999982,
+          "year": 9.605911330049267
+        },
+        {
+          "key": "DCPN30",
+          "current": {
+            "date": "2026-12-08",
+            "value": 4.18
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 4.14
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 4.14
+          },
+          "delta": 0.040000000000000036,
+          "year": 8.290155440414493
+        },
+        {
+          "key": "RIFSPPNA2P2D30NB",
+          "current": {
+            "date": "2026-12-09",
+            "value": 4.46
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 4.4
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 4.4
+          },
+          "delta": 0.05999999999999961,
+          "year": 10.66997518610422
+        },
+        {
+          "key": "DCPN30",
+          "current": {
+            "date": "2026-12-08",
+            "value": 4.18
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 4.14
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 4.14
+          },
+          "delta": 0.040000000000000036,
+          "year": 8.290155440414493
+        }
+      ]
+    },
+    {
+      "id": "cp_treasury_spread",
+      "lines": [
+        {
+          "key": "cp_treasury_spread",
+          "current": {
+            "date": "2026-12-08",
+            "value": 0.08000000000000007
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 0.009999999999999787
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 0.009999999999999787
+          },
+          "delta": 0.07000000000000028,
+          "year": -57.89473684210522
+        },
+        {
+          "key": "DCPN30",
+          "current": {
+            "date": "2026-12-08",
+            "value": 4.18
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 4.14
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 4.14
+          },
+          "delta": 0.040000000000000036,
+          "year": 8.290155440414493
+        },
+        {
+          "key": "DTB4WK",
+          "current": {
+            "date": "2026-12-08",
+            "value": 4.1
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 4.13
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 4.13
+          },
+          "delta": -0.03000000000000025,
+          "year": 11.716621253405979
+        },
+        {
+          "key": "DCPN30",
+          "current": {
+            "date": "2026-12-08",
+            "value": 4.18
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 4.14
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 4.14
+          },
+          "delta": 0.040000000000000036,
+          "year": 8.290155440414493
+        },
+        {
+          "key": "DTB4WK",
+          "current": {
+            "date": "2026-12-09",
+            "value": 4.1
+          },
+          "prev": {
+            "date": "2026-12-02",
+            "value": 4.13
+          },
+          "old": {
+            "date": "2026-12-02",
+            "value": 4.13
+          },
+          "delta": -0.03000000000000025,
+          "year": 12.021857923497258
+        }
+      ]
+    }
+  ],
+  "debt": {
+    "currentFlow1": {
+      "from": "2026-12-02",
+      "start": "2026-12-03",
+      "end": "2026-12-09",
+      "weeks": 1,
+      "baselineDate": "2026-12-02",
+      "observedThrough": "2026-12-09",
+      "issues": 581848,
+      "redemptions": 628098,
+      "inflation": 840,
+      "billsNet": -26840,
+      "net": -45410
+    },
+    "currentFlow4": {
+      "from": "2026-11-11",
+      "start": "2026-11-12",
+      "end": "2026-12-09",
+      "weeks": 4,
+      "baselineDate": "2026-11-10",
+      "observedThrough": "2026-12-09",
+      "issues": 2897515,
+      "redemptions": 2664083,
+      "inflation": 9982,
+      "billsNet": 117459,
+      "net": 243414
+    },
+    "currentFlow13": {
+      "from": "2026-09-09",
+      "start": "2026-09-10",
+      "end": "2026-12-09",
+      "weeks": 13,
+      "baselineDate": "2026-09-09",
+      "observedThrough": "2026-12-09",
+      "issues": 9031821,
+      "redemptions": 8395337,
+      "inflation": 20475,
+      "billsNet": 352805,
+      "net": 656959
+    },
+    "previousFlow1": {
+      "from": "2026-11-25",
+      "start": "2026-11-26",
+      "end": "2026-12-02",
+      "weeks": 1,
+      "baselineDate": "2026-11-25",
+      "observedThrough": "2026-12-02",
+      "issues": 915491,
+      "redemptions": 784410,
+      "inflation": 2830,
+      "billsNet": 21600,
+      "net": 133911
+    },
+    "previousFlow4": {
+      "from": "2026-11-04",
+      "start": "2026-11-05",
+      "end": "2026-12-02",
+      "weeks": 4,
+      "baselineDate": "2026-11-04",
+      "observedThrough": "2026-12-02",
+      "issues": 2931550,
+      "redemptions": 2619675,
+      "inflation": 11667,
+      "billsNet": 186492,
+      "net": 323542
+    },
+    "previousFlow13": {
+      "from": "2026-09-02",
+      "start": "2026-09-03",
+      "end": "2026-12-02",
+      "weeks": 13,
+      "baselineDate": "2026-09-02",
+      "observedThrough": "2026-12-02",
+      "issues": 9038291,
+      "redemptions": 8391359,
+      "inflation": 19586,
+      "billsNet": 356343,
+      "net": 666518
+    }
+  },
+  "auctions": {
+    "count": 36,
+    "skipped": 0,
+    "lastIncludedAuction": "2026-12-09",
+    "matrix": {
+      "bills": {
+        "soma": 181086.24359999996,
+        "dealer": 736149.9950000001,
+        "direct": 146772.31650000002,
+        "indirect": 1404572.3772999998,
+        "noncomp": 84516.98720000003
+      },
+      "notes": {
+        "soma": 18863.8325,
+        "dealer": 23159.731,
+        "direct": 87128.8282,
+        "indirect": 166806.1182,
+        "noncomp": 2905.6719
+      },
+      "bonds": {
+        "soma": 6720.4625,
+        "dealer": 4911.3225,
+        "direct": 9347.684799999999,
+        "indirect": 26520.4897,
+        "noncomp": 220.51940000000002
+      },
+      "tips": {
+        "soma": 1958.5399,
+        "dealer": 1140.3332,
+        "direct": 4808.4982,
+        "indirect": 12974.292,
+        "noncomp": 76.8876
+      },
+      "frn": {
+        "soma": 0,
+        "dealer": 10803.975,
+        "direct": 200,
+        "indirect": 16981.55,
+        "noncomp": 14.5476
+      }
+    },
+    "previous": {
+      "bills": {
+        "soma": 167957.44009999998,
+        "dealer": 749396.0800000001,
+        "direct": 142940.337,
+        "indirect": 1360552.4311999998,
+        "noncomp": 84123.7452
+      },
+      "notes": {
+        "soma": 39148.4957,
+        "dealer": 26624.4635,
+        "direct": 98125.36399999999,
+        "indirect": 155621.0688,
+        "noncomp": 2629.4105999999997
+      },
+      "bonds": {
+        "soma": 6720.4625,
+        "dealer": 4911.3225,
+        "direct": 9347.684799999999,
+        "indirect": 26520.4897,
+        "noncomp": 220.51940000000002
+      },
+      "tips": {
+        "soma": 1958.5399,
+        "dealer": 1140.3332,
+        "direct": 4808.4982,
+        "indirect": 12974.292,
+        "noncomp": 76.8876
+      },
+      "frn": {
+        "soma": 0,
+        "dealer": 10803.975,
+        "direct": 200,
+        "indirect": 16981.55,
+        "noncomp": 14.5476
+      }
+    }
+  }
+}
