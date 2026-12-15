@@ -331,7 +331,8 @@ export function InsightsCollection({
   const apply = (next: CapMetaCard[]) => { latest.current = next; onSaveMetaCards(next); };
   const updateCard = (next: CapMetaCard) => apply(upsertCardById(latest.current, next));
   const items = useMemo(() => [
-    ...metaCards.map(card => ({ key: `meta:${card.id}`, title: metaInsightTitle(card), date: "", card, flow: undefined as FlowDTO | undefined })),
+    // 2026-12-15: 수정 완료 후 재공개. 표시 목록만 제외하고 latest/저장 원본에는 카드를 유지한다.
+    ...metaCards.filter(card => card.id !== "meta-soviet-china-20261126").map(card => ({ key: `meta:${card.id}`, title: metaInsightTitle(card), date: "", card, flow: undefined as FlowDTO | undefined })),
     ...flows.filter(f => !!f.insight && (!!f.insight.text.trim() || f.insight.charts.length > 0 || !!f.insight.tables?.length || !!f.insight.blocks?.length))
       .slice().sort((a, b) => a.date.localeCompare(b.date))
       .map(flow => ({ key: `flow:${flow.slug}`, title: flow.title, date: flow.endDate ? `${flow.date} ~ ${flow.endDate}` : flow.date, card: undefined as CapMetaCard | undefined, flow })),
