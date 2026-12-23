@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "CHANGE-20261223-collapse-html-source",
+  "title": "인사이트의 HTML 코드 입력칸을 기본으로 접기",
+  "baseRef": "bc376e5f80c77bfe8669bd3bf04204b0bb3adbaf",
+  "requirement": "사용자 확인: 코드 입력칸만 숨기기 — 구조도·표는 유지. 모든 인사이트의 공통 HTML 편집 UI에서 소스 입력칸을 기본으로 접고 필요하면 펼쳐 편집할 수 있게 한다.",
+  "acceptanceCriteria": [
+    "메타/사건 인사이트가 공유하는 HTML 블록 편집 UI의 소스 입력칸은 초기에는 보이지 않는다.",
+    "HTML 코드 편집을 누르면 기존 소스와 입력 기능이 보이며 다시 접을 수 있다.",
+    "HTML 미리보기와 높이 조절은 유지하고 기존 저장 콜백과 원본 블록 데이터는 변경하지 않는다."
+  ],
+  "requiredChecks": ["npm.cmd run check", "npm.cmd test", "npm.cmd run build"],
+  "requiresEvaluationDatabase": false,
+  "notes": "기본 details/summary를 쓰는 표시 변경이다. 저장 로직·스키마·협업 API는 변경하지 않는다. 합성 HTML 블록으로 브라우저에서 접기/펼치기/미리보기 유지 여부를 확인한다. 실제 연구 카드에 테스트 문장을 저장하지 않는다."
+}

@@ -318,10 +318,13 @@ export function BlockStack({
                 className="w-16 rounded border border-border bg-background px-1 py-0.5 text-[11px] tabular-nums text-foreground" />
             </label>
           </div>
-          <textarea value={h.src} onChange={(e) => patch({ src: e.target.value }, false)} onBlur={() => onChange(blocks, true)}
-            rows={6} spellCheck={false} data-testid={`block-html-src-${i}`}
-            placeholder="<div>…</div> + <script>…</script>  (D3 등 외부 CDN 스크립트 가능)"
-            className="w-full resize-y rounded border border-border bg-background px-2 py-1 font-mono text-[11px] leading-snug text-foreground" />
+          <details>
+            <summary className="cursor-pointer text-[11px] text-muted-foreground hover:text-foreground">HTML 코드 편집</summary>
+            <textarea value={h.src} onChange={(e) => patch({ src: e.target.value }, false)} onBlur={() => onChange(blocks, true)}
+              rows={6} spellCheck={false} data-testid={`block-html-src-${i}`}
+              placeholder="<div>…</div> + <script>…</script>  (D3 등 외부 CDN 스크립트 가능)"
+              className="mt-1 w-full resize-y rounded border border-border bg-background px-2 py-1 font-mono text-[11px] leading-snug text-foreground" />
+          </details>
           {h.src.trim() ? <HtmlBlockView html={h} /> : <div className="py-3 text-center text-[11px] text-muted-foreground">미리보기 — HTML을 입력하세요</div>}
         </div>
       );
