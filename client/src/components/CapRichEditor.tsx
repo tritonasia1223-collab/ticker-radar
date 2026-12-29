@@ -250,14 +250,13 @@ export interface CapRichEditorProps {
   changeDelayMs?: number;
   onPendingChange?: () => void;
   allowDivider?: boolean;
-  showClearAll?: boolean;
   // 내부 링크 기능용 카드 목록. 없거나 빈 배열이면 링크 버튼 미노출.
   linkTargets?: LinkTarget[];
   // 본문 정렬 — 노드 카드는 가운데(기본), 인사이트 등 긴 글은 왼쪽.
   align?: "left" | "center";
 }
 export const CapRichEditor = forwardRef<CapRichEditorHandle, CapRichEditorProps>(function CapRichEditor({
-  value, ariaLabel, inline = false, spellCheck, className, onChange, placeholder, rows = 2, autoFocus = false, onBlur, commitOnUnmount = false, changeDelayMs = 0, onPendingChange, allowDivider = false, showClearAll = true, linkTargets, align = "center",
+  value, ariaLabel, inline = false, spellCheck, className, onChange, placeholder, rows = 2, autoFocus = false, onBlur, commitOnUnmount = false, changeDelayMs = 0, onPendingChange, allowDivider = false, linkTargets, align = "center",
 }, forwardedRef) {
   const ref = useRef<HTMLDivElement>(null);
   const committed = useRef(value);
@@ -978,17 +977,6 @@ export const CapRichEditor = forwardRef<CapRichEditorHandle, CapRichEditorProps>
     queueChange();
   }
 
-  // 에디터 전체 표식 초기화(평문화). 선택 없이도 동작.
-  function clearAllMarks() {
-    const el = ref.current;
-    if (!el) return;
-    const plain = parseRich(serializeEl(el)).map((s) => s.text).join("");
-    renderToEl(el, plain);
-    window.getSelection()?.removeAllRanges();
-    setToolbar(null);
-    queueChange();
-  }
-
   // 링크 버튼 클릭 → 현재 선택 구간을 보관하고 카드 선택 패널 열기.
   function openLinkPanel() {
     const el = ref.current;
@@ -1117,15 +1105,6 @@ export const CapRichEditor = forwardRef<CapRichEditorHandle, CapRichEditorProps>
           >
             지움
           </button>
-          {showClearAll && <button
-            type="button"
-            title="이 칸 전체 표식 초기화"
-            className="h-5 px-1 rounded-sm text-[10px] text-muted-foreground hover:text-destructive hover:bg-muted"
-            onClick={() => clearAllMarks()}
-            data-testid="mark-clear-all"
-          >
-            전체초기화
-          </button>}
         </div>
       ) : null}
 

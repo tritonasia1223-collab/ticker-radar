@@ -121,7 +121,7 @@ export function CapConflictWizard({ items, title, restoreRequired = false, onRes
         <button type="button" className="text-xs underline underline-offset-4" aria-expanded={!!expanded[item.id]} onClick={() => setExpanded(old => ({ ...old, [item.id]: !old[item.id] }))}>직접 표현을 써서 합치기</button>
         {expanded[item.id] && <div className="mt-3 space-y-3">
           <CapRichEditor ref={editor} value={manual[item.id] ?? (typeof selected === "object" ? selected.text : item.local as string)} ariaLabel="직접 합칠 문장" align="left" rows={3}
-            onChange={text => setManual(old => ({ ...old, [item.id]: text }))} showClearAll={false} />
+            onChange={text => setManual(old => ({ ...old, [item.id]: text }))} />
           <button type="button" className="rounded border px-3 py-2" onClick={() => choose({ text: editor.current?.getValue() ?? manual[item.id] ?? item.local as string })}>이 문장으로 선택</button>
         </div>}
       </div>}

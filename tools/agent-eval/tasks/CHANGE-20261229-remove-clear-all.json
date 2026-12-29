@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "CHANGE-20261229-remove-clear-all",
+  "title": "Remove the rich editor clear-all-formatting action",
+  "baseRef": "e56ddee7b75d1af58a63016070ee52712abe805b",
+  "requirement": "User accidentally clicked 전체초기화 and lost formatting, then explicitly requested removal of that button. Remove the action from all shared rich editor surfaces.",
+  "acceptanceCriteria": [
+    "The selection toolbar does not expose 전체초기화.",
+    "The clear-all handler and obsolete showClearAll prop are removed.",
+    "Selection-only formatting removal and color/highlight controls remain available.",
+    "Existing research content and storage behavior are unchanged."
+  ],
+  "requiredChecks": ["npm.cmd run check", "npm.cmd test", "npm.cmd run build"],
+  "requiresEvaluationDatabase": false,
+  "notes": "UI action removal only. This does not alter collaboration, storage or recovery code. Formatting recovery was separately performed via content API with existing text preserved."
+}
