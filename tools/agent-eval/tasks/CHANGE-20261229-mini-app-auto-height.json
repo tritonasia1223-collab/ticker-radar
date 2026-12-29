@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "CHANGE-20261229-mini-app-auto-height",
+  "title": "Automatically fit HTML mini-app height",
+  "baseRef": "a7c116a16becbd1852676cce19d0e147e7ae944f",
+  "requirement": "Remove the mini-app height input. Display each mini-app at the minimum height needed for its content, updating after toggles/content changes without an inner vertical scrollbar.",
+  "acceptanceCriteria": [
+    "No height number input appears in HTML block editing.",
+    "A short mini-app shrinks below its old stored height.",
+    "Expanding and collapsing content grows and shrinks the iframe.",
+    "Asynchronous content and width changes update the height.",
+    "Measurement does not call onChange, rewrite stored content or change the sandbox."
+  ],
+  "requiredChecks": ["npm.cmd run check", "npm.cmd test", "npm.cmd run build", "Browser verification with synthetic HTML blocks"],
+  "requiresEvaluationDatabase": false,
+  "notes": "Presentation-only sizing. Existing height values remain as a loading fallback. Production research cards are not used for mutation tests."
+}

@@ -1,7 +1,7 @@
 // 인사이트/메타카드 본문을 '블록 스택'으로 — 텍스트·표·이미지·그래프 블록을 순서대로 섞어
 // 배치한다. 블록 사이/끝에 삽입, 각 블록 ↑↓ 재배치·삭제, 이미지 붙여넣기(Ctrl+V) 지원.
 // 사건 인사이트와 메타카드가 공유(allow 로 허용 블록 타입만 노출).
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUp, ArrowDown, X, Plus, Type as TypeIcon, Table as TableIcon, ImagePlus, LineChart as ChartIcon, Code2, Minus } from "lucide-react";
 import { CapRichEditor, type CapRichEditorHandle } from "@/components/CapRichEditor";
 import { CapRichText } from "@/components/CapRichText";
@@ -11,6 +11,7 @@ import { PANELS, toFracYear } from "@/lib/capitalism-config";
 import { plainText } from "@/lib/capitalism-richtext";
 import type { CapBlock, CapInsight, CapInsightChart, CapMetaCard, CapTableData, CapImageData, CapHtmlData, FlowNodeDTO } from "@/lib/capitalism-types";
 import { useCapSeries, type SeriesMap } from "@/lib/capitalism-series";
+import { attachMiniAppAutoHeight } from "@/lib/mini-app-auto-height";
 
 // Keep the text content box and typography identical when toggling edit/read mode.
 const insightTextLayout = "w-full min-w-0 rounded-md border px-2.5 py-2 text-[13.5px] leading-relaxed whitespace-pre-wrap break-words text-left text-foreground";
@@ -102,8 +103,10 @@ interface AllowBlocks { text?: boolean; table?: boolean; image?: boolean; chart?
 //   fetch 가 브라우저에 막혀 데이터가 안 온다(스크립트 로드는 되지만 fetch 는 실패 → 지도 빈 화면).
 //   allow-same-origin 을 주면 스크립트가 부모(앱)에도 접근 가능해지므로, '신뢰된 편집자(대시보드 소유자)'가
 //   직접 넣는 미니앱에 한해 사용한다. 제3자 UGC 를 붙이는 용도가 아님.
-//   src 에 <html> 이 있으면 그대로, 없으면 최소 문서 셸로 감싼다(폭 100% 반응형, 높이 픽셀 고정).
+//   src 에 <html> 이 있으면 그대로, 없으면 최소 문서 셸로 감싼다. 높이는 실제 내용에 맞춘다.
 function HtmlBlockView({ html }: { html: CapHtmlData }) {
+  const detach = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => () => detach.current?.(), []);
   // 배경 transparent — 카드 배경이 그대로 비쳐 자연스럽게 어우러진다(테마도 자동 추종). 테두리 없음.
   //   흰 배경/테두리가 필요한 블록은 자체 HTML 에서 지정하면 됨.
   const doc = /<html[\s>]/i.test(html.src)
@@ -111,6 +114,8 @@ function HtmlBlockView({ html }: { html: CapHtmlData }) {
     : `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;padding:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:transparent;color:inherit}</style></head><body>${html.src}</body></html>`;
   return (
     <iframe title="mini-app" srcDoc={doc} sandbox="allow-scripts allow-same-origin" loading="lazy"
+      onLoad={event => { detach.current?.(); detach.current = attachMiniAppAutoHeight(event.currentTarget); }}
+      data-testid="mini-app-frame" data-auto-height="true"
       className="block w-full rounded-md bg-transparent"
       style={{ height: html.height ?? 560 }} />
   );
@@ -312,11 +317,6 @@ export function BlockStack({
         <div className="space-y-1.5 rounded-md border border-border/60 bg-background/40 p-2">
           <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
             <Code2 className="h-3.5 w-3.5" /> HTML 미니앱 <span className="text-[10px]">(sandbox 격리·외부 CDN 허용)</span>
-            <label className="ml-auto flex items-center gap-1">높이
-              <input type="number" value={h.height ?? 560} min={120} max={2000}
-                onChange={(e) => patch({ height: Number(e.target.value) || 560 }, false)} onBlur={() => onChange(blocks, true)}
-                className="w-16 rounded border border-border bg-background px-1 py-0.5 text-[11px] tabular-nums text-foreground" />
-            </label>
           </div>
           <details>
             <summary className="cursor-pointer text-[11px] text-muted-foreground hover:text-foreground">HTML 코드 편집</summary>
