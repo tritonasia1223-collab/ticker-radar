@@ -26,6 +26,8 @@ const GraphCompare = lazy(() => import("@/pages/GraphCompare"));
 const Fed = lazy(() => import("@/pages/Fed"));
 const LiquidityBeta = lazy(() => import("@/pages/LiquidityBeta")); // 미국 유동성 A안(구 베타) — Recharts Sankey 포함, 코드 스플릿
 const LiquidityRead = lazy(() => import("@/pages/LiquidityRead")); // 미국 유동성 B안(문장 중심 재설계) — A안과 나란히
+const Meetings = lazy(() => import("@/pages/Meetings"));
+const MeetingDetail = lazy(() => import("@/pages/MeetingDetail"));
 const World = lazy(() => import("@/pages/World"));
 // 블록체인 구조 — 작업 일시 중단(paused). 재개 시 아래 줄과 라우트 주석 해제.
 // const BlockchainLearn = lazy(() => import("@/pages/BlockchainLearn"));
@@ -73,6 +75,10 @@ function AppRouter() {
         <Route path="/fed" component={Fed} />
         <Route path="/liquidity" component={LiquidityBeta} />
         <Route path="/liquidity-read" component={LiquidityRead} />
+        <Route path="/meetings" component={Meetings} />
+        <Route path="/meetings/page/:page" component={Meetings} />
+        <Route path="/meetings/:id/from/:page" component={MeetingDetail} />
+        <Route path="/meetings/:id" component={MeetingDetail} />
         <Route path="/world" component={World} />
         {/* <Route path="/learn/blockchain" component={BlockchainLearn} /> */}
         {/* <Route path="/clo" component={Clo} /> */}

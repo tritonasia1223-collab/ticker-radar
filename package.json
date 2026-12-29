@@ -142,7 +142,8 @@
     "wouter": "^3.3.5",
     "ws": "^8.18.0",
     "zod": "^3.24.2",
-    "zod-validation-error": "^3.4.0"
+    "zod-validation-error": "^3.4.0",
+    "@vercel/blob": "^3.0.1"
   },
   "devDependencies": {
     "@tailwindcss/typography": "^0.5.15",
@@ -182,5 +183,8 @@
     "drizzle-kit": {
       "@esbuild-kit/esm-loader": "npm:tsx@^4.20.4"
     }
+  },
+  "engines": {
+    "node": "24.x"
   }
 }

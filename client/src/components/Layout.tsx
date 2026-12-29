@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { Radar, Users, Landmark, UserSearch, Star, History, Layers, Building2, Blocks, Presentation, Pencil, Globe } from "lucide-react";
+import { Radar, Users, Landmark, UserSearch, Star, History, Layers, Building2, Blocks, Presentation, Pencil, Globe, Mic } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEditMode } from "@/components/EditModeProvider";
 import GlobalTooltip from "@/components/GlobalTooltip";
@@ -18,6 +18,7 @@ const NAV_GROUPS: { group: string; items: { href: string; label: string; icon: t
     { href: "/liquidity-read", label: "B안", icon: Building2, sub: true },
     { href: "/world", label: "세계 현황판", icon: Globe },
   ] },
+  { group: "연구 자료", items: [{ href: "/meetings", label: "회의 기록", icon: Mic }] },
   { group: "종목 트래킹", items: [
     { href: "/", label: "종목 발견", icon: Radar },
     { href: "/accounts", label: "추적 계정", icon: Users },
@@ -83,7 +84,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               {g.items.map((n, index) => {
                 const nextMainIndex = g.items.findIndex((item, itemIndex) => itemIndex > index && !item.sub);
                 const children = n.sub ? [] : g.items.slice(index + 1, nextMainIndex < 0 ? undefined : nextMainIndex);
-                const active = location === n.href || children.some((child) => location === child.href);
+                const active = location === n.href || children.some((child) => location === child.href) || (n.href === "/meetings" && location.startsWith("/meetings/"));
                 const Icon = n.icon;
                 return (
                   <Link key={`${n.href}-${n.sub ? "sub" : "main"}`} href={n.href} aria-current={location === n.href && (n.sub || n.href !== "/capitalism") ? "page" : undefined} data-testid={`link-${n.href.replace("/", "") || "discover"}${n.sub && n.href === "/capitalism" ? "-timeline" : ""}`}>
