@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { zipSync, strToU8 } from "fflate";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { archiveJson, checkedArchiveUrl } from "@/lib/archive-api";
+import { archiveJson, checkedArchiveUrl, ArchiveRequestError } from "@/lib/archive-api";
 import { researchToMarkdown, transcriptMarkdown, type ArchivePage, type PublicMeeting, type ResearchSummary, type ResearchDocument, type TranscriptPage } from "@shared/archive";
 
 type Download = { name:string;url:string;kind:"ZIP"|"Markdown"|"목록" };
@@ -39,6 +39,11 @@ export default function ArchiveExportDialog({onClose}:{onClose:()=>void}) {
     };
     const addMarkdown=(text:string)=>{const data=strToU8(text+"\n\n---\n\n");if(markdownBytes&&markdownBytes+data.length>MAX_PART){markdown.push([]);markdownBytes=0;}markdown.at(-1)!.push(data);markdownBytes+=data.length;};
     const readText=async(url:string)=>{const response=await fetch(checkedArchiveUrl(url),{signal:abort.signal});if(!response.ok)throw new Error("전사문을 모두 받지 못했습니다. 완료본으로 저장하지 않았습니다.");return response.text();};
+    const readBatch=async(items:ResearchSummary[]):Promise<ResearchDocument[]>=>{
+      const query=new URLSearchParams({documents:JSON.stringify(items.map(({resource_id,version})=>({resource_id,version})))});
+      try{const result=(await archiveJson<{items:ResearchDocument[]}>(`/api/v1/research/batch?${query}`,abort.signal)).items;if(result.length!==items.length||result.some((doc,index)=>doc.resource_id!==items[index].resource_id||doc.version!==items[index].version))throw new Error('묶음의 자료 ID·버전·개수가 일치하지 않습니다.');return result;}
+      catch(cause){if(cause instanceof ArchiveRequestError&&cause.status===413){if(items.length===1)return [await archiveJson<ResearchDocument>(items[0].api_url,abort.signal)];const half=Math.ceil(items.length/2);return [...await readBatch(items.slice(0,half)),...await readBatch(items.slice(half))];}throw cause;}
+    };
     try {
       if(meetings) {
         let next:string|null="/api/v1/meetings?limit=50";
@@ -66,13 +71,14 @@ export default function ArchiveExportDialog({onClose}:{onClose:()=>void}) {
         }
       }
       if(research) {
-        let next:string|null="/api/v1/research?limit=50";
+        let next:string|null="/api/v1/research?limit=100";
         while(next) {
           const page:ArchivePage<ResearchSummary>=await archiveJson(next,abort.signal);
-          for(let start=0;start<page.items.length;start+=4) {
-            setProgress(`경제 연구 자료 ${collection.research+1}–${collection.research+Math.min(4,page.items.length-start)}건 / ${page.total}건을 수집하는 중입니다.`);
-            const batch=page.items.slice(start,start+4);
-            const docs=await Promise.all(batch.map(item=>archiveJson<ResearchDocument>(item.api_url,abort.signal)));
+          for(let start=0;start<page.items.length;start+=40) {
+            setProgress(`경제 연구 자료 ${collection.research+1}–${collection.research+Math.min(40,page.items.length-start)}건 / ${page.total}건을 수집하는 중입니다.`);
+            const batch=page.items.slice(start,start+40),groups:ResearchSummary[][]=[];
+            for(let offset=0;offset<batch.length;offset+=10)groups.push(batch.slice(offset,offset+10));
+            const docs=(await Promise.all(groups.map(readBatch))).flat();
             for(let position=0;position<batch.length;position++) {
             const item=batch[position],doc=docs[position];collection.research++;
             const prefix=`research/${String(collection.research).padStart(4,"0")}-${item.kind}`;

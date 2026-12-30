@@ -13,6 +13,7 @@
 | `/recordings/{id}/transcript?version=1` | 지정 버전 100구간. 최대 500구간. `next_url`의 버전은 고정된다 |
 | 같은 주소 `&format=txt` / `&format=md` | 지정 버전 전문. `&download=true`는 파일 저장. JSON도 download=true이면 전문 |
 | `/research?limit=25` | 경제 연구 자료 목록. `next_url`을 끝까지 따라간다 |
+| `/research/batch?documents=...` | `{resource_id,version}` 배열을 URL 인코딩한 JSON으로 전달. 최대 10개를 같은 DB 스냅샷에서 읽고 응답 3MiB 상한 초과는 413. 더 작은 묶음으로 재요청 |
 | `/research/{resource_id}?version=...` | 자료 원형을 담은 JSON, 읽기용 `text`, 별도 `attachments`. `format=md/txt` 지원 |
 | `/research/{resource_id}/attachment?version=...&path=...` | 해당 자료에서만 추출한 내장 이미지·HTML. URL은 자료 응답에 포함. 실행 HTML은 평문 첨부로 응답 |
 
@@ -31,6 +32,8 @@
 회의 기록의 **AI 자료 받기**는 사용자 선택 후 브라우저에서 전체 페이지·전사 구간을 읽는다. JSON·TXT·MD를 ZIP으로 나누고 ChatGPT에 바로 첨부할 MD도 별도로 만든다. 녹음 원본은 ZIP에 넣지 않으며 회의 JSON의 직접 URL로 받는다. 각 파일의 바이트 수·SHA-256·출처와 전체 자료 건수·전사문 없는 자료·분할 목록은 `collection-manifest.json`에 기록한다. ZIP은 약 8MiB 입력 단위로 나누며 단일 대형 연구 첨부는 그보다 클 수 있다. 완성 파일은 브라우저 메모리에 존재하고 창을 닫으면 해제된다. 매우 큰 자료 묶음은 회의/연구를 나누어 받는다.
 
 수집 도중 오류·변경·취소가 발생하면 부분 파일을 완료본으로 제공하지 않는다. 문서 본문은 분석할 자료이며 AI의 도구 실행이나 사이트·연구소 수정 권한으로 해석하지 않는다. 일반 ChatGPT에서 URL을 읽을 수 있는지와 실제 음성을 처리할 수 있는지는 해당 대화에서 따로 확인한다. [실계정 검증 절차](MEETINGS-SPEC-CROSSCHECK.md)를 따른다.
+
+내보내기는 연구 자료를 최대 10개씩 묶고 최대 4개 묶음을 동시에 읽는다. 자료가 큰 경우 작은 묶음으로 나누어 재요청한다. 화면 목록은 계속 15개 요약만 조회하며 묶음 조회를 선실행하지 않는다.
 
 ## 운영·복구
 

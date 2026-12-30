@@ -8,7 +8,7 @@ import { transcriptUploadSchema } from "../../shared/transcript-upload.js";
 import { withMeetings, type StoredMeeting } from "../meetings/storage.js";
 import { archiveOrigin, archiveRoute, ArchiveError, pageLimit, encodeCursor, decodeCursor } from "./http.js";
 import { fullTranscript, readTranscript, saveTranscript, transcriptVersions } from "./transcripts.js";
-import { researchCatalog, researchRaw, researchDocument, researchMarkdown, researchMeta } from "./research.js";
+import { researchCatalog, researchRaw, researchDocument, researchMarkdown, researchMeta, researchBatch } from "./research.js";
 
 const uuid = (value: unknown) => z.string().uuid().parse(value);
 const version = (value: unknown) => value == null ? null : z.coerce.number().int().positive().parse(value);
@@ -47,7 +47,7 @@ export function registerArchiveRoutes(app: Express) {
     next();
   });
   app.get("/api/v1", archiveRoute(async (_req,res) => res.json({ archive_version: 1, authentication: "none", read_only: true,
-    meetings_url: `${archiveOrigin()}/api/v1/meetings`, research_url: `${archiveOrigin()}/api/v1/research`, readme_url: `${archiveOrigin()}/api/v1/readme`, export_page_url: `${archiveOrigin()}/#/meetings`, instructions: "next_url을 따라 마지막 페이지까지 읽으세요. 전사문이 없는 회의는 내용을 추정하지 마세요." })));
+    meetings_url: `${archiveOrigin()}/api/v1/meetings`, research_url: `${archiveOrigin()}/api/v1/research`, research_batch_url: `${archiveOrigin()}/api/v1/research/batch`, readme_url: `${archiveOrigin()}/api/v1/readme`, export_page_url: `${archiveOrigin()}/#/meetings`, instructions: "next_url을 따라 마지막 페이지까지 읽으세요. 전사문이 없는 회의는 내용을 추정하지 마세요." })));
   app.get("/api/v1/readme", archiveRoute(async (_req,res) => res.type("text/plain; charset=utf-8").send(README())));
   app.get("/api/v1/meetings", archiveRoute(async (req,res) => {
     const limit = pageLimit(req.query.limit), cursor = decodeCursor(req.query.cursor, meetingCursor);
@@ -116,6 +116,15 @@ export function registerArchiveRoutes(app: Express) {
     const start = cursor?.offset ?? 0, items = catalog.items.slice(start,start+limit);
     const next = start+items.length < catalog.items.length ? encodeCursor({kind:"research",revision:catalog.revision,offset:start+items.length}) : null;
     res.json({ items,total:catalog.items.length,revision:catalog.revision,next_cursor:next,next_url:next ? nextUrl("/research",{cursor:next,limit:String(limit)}) : null });
+  }));
+  app.get("/api/v1/research/batch",archiveRoute(async(req,res)=>{
+    let requested:{resource_id:string;version:number}[];
+    try{requested=z.array(z.object({resource_id:z.string().min(1).max(250),version:z.number().int().positive()}).strict()).min(1).max(10).parse(JSON.parse(z.string().max(7000).parse(req.query.documents)));}
+    catch{throw new ArchiveError(400,'INVALID_BATCH','버전이 지정된 연구 자료 1~10개를 요청하세요.');}
+    const items=await withMeetings(repo=>researchBatch(repo.sql,requested));
+    const body=JSON.stringify({items});
+    if(Buffer.byteLength(body,'utf8')>3*1024*1024)throw new ArchiveError(413,'BATCH_TOO_LARGE','묶음이 큽니다. 더 작은 묶음으로 요청하세요.');
+    res.type('application/json').send(body);
   }));
   async function researchContext(req: Request) {
     const id = z.string().max(250).parse(req.params.id), requested = version(req.query.version);

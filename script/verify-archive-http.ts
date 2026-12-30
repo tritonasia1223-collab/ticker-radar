@@ -45,6 +45,12 @@ export async function checkArchive(origin:string, id:string) {
   while(next){const page=await json(next);all.push(...page.items);next=page.next_url;}
   assert.ok(['flow:test-flow','meta:card-1','intl:event-1','note:note-1'].every(id=>all.some(item=>item.resource_id===id)));
   assert.ok(!JSON.stringify(all).includes('private-secret-key'));
+  const selected=all.filter(item=>['flow','meta','intl','note','weekly'].includes(item.kind)).filter((item,index,array)=>array.findIndex(prior=>prior.kind===item.kind)===index);
+  const query=new URLSearchParams({documents:JSON.stringify(selected.map(({resource_id,version}:any)=>({resource_id,version})))});
+  const bundled=await json('/api/v1/research/batch?'+query);assert.equal(bundled.items.length,selected.length);
+  for(let i=0;i<selected.length;i++)assert.deepEqual(bundled.items[i],await json(selected[i].api_url));
+  const badBatch=new URLSearchParams({documents:JSON.stringify([{resource_id:'flow:test-flow',version:1}])});assert.equal((await get('/api/v1/research/batch?'+badBatch)).status,409);
+  assert.equal((await get('/api/v1/research/batch?documents=invalid')).status,400);
   await withMeetings(repo=>repo.sql.unsafe(`INSERT INTO cap_settings VALUES('comparison_insight:null-tombstone','null',1000)`));
   assert.ok(!(await json('/api/v1/research?limit=100')).items.some((item:any)=>item.resource_id.includes('null-tombstone')));
   const flow=await json('/api/v1/research/flow%3Atest-flow?version=1000');assert.match(flow.text,/본문 보존/);assert.match(flow.text,/123/);
@@ -54,5 +60,10 @@ export async function checkArchive(origin:string, id:string) {
   const bad=Buffer.from(JSON.stringify(['__proto__'])).toString('base64url');assert.equal((await get(`/api/v1/research/intl%3Aevent-1/attachment?path=${bad}`)).status,404);
   const publicResponse=await get('/api/v1/research');assert.equal(publicResponse.headers.get('access-control-allow-origin'),'*');assert.match(publicResponse.headers.get('x-robots-tag')??'',/noindex/);
   const stale=research.next_url;await withMeetings(repo=>repo.sql.unsafe(`UPDATE cap_flows SET updated_at=1001 WHERE id=1`));assert.equal((await get(stale)).status,409);
+  const large=JSON.stringify({title:'큰 자료 검증',text:'한'.repeat(600000)});
+  await withMeetings(repo=>repo.sql.unsafe(`INSERT INTO cap_settings VALUES('comparison_insight:large-fixture',$1,1000)`,[large]));
+  const largeQuery=new URLSearchParams({documents:JSON.stringify([{resource_id:'note:large-fixture',version:1000}])});
+  assert.equal((await get('/api/v1/research/batch?'+largeQuery)).status,413);
+  assert.equal((await json('/api/v1/research/note%3Alarge-fixture?version=1000')).content.text.length,600000);
   console.log('PASS: public API full cursor walk + snapshot + exact byte range + immutable transcript versions/conflicts + complete transcript pages + research allowlist/attachments + changed-revision rejection');
 }

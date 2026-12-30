@@ -53,7 +53,7 @@ export async function researchRaw(sql: postgres.TransactionSql, id: string) {
     const row = rows[0];
     if (!row) throw new ArchiveError(404, "RESEARCH_NOT_FOUND", "연구 자료를 찾을 수 없습니다.");
     const nodes = await sql.unsafe(`SELECT node_key AS id,kind,in_label AS label,text,ref,ref_blue AS ref_blue,table_data FROM cap_nodes WHERE flow_id=$1 ORDER BY pos`, [row.id]);
-    const edges = await sql.unsafe(`SELECT from_key AS "from",to_key AS "to" FROM cap_edges WHERE flow_id=$1`, [row.id]);
+    const edges = await sql.unsafe(`SELECT from_key AS "from",to_key AS "to" FROM cap_edges WHERE flow_id=$1 ORDER BY from_key,to_key`, [row.id]);
     return { version: Number(row.version), doc: { title: row.title, date: row.date, end_date: row.end_date, category: row.category, layout: row.layout, insight: json(row.insight), nodes: nodes.map(node => { const {table_data,...rest}=node; return {...rest,table:json(table_data)}; }), edges } };
   }
   if (kind === "meta") {
@@ -73,6 +73,42 @@ function textValue(value: string) {
   let text = value.replace(/\[\[[^|\]]+\|([^\]]*)\]\]/g, "$1");
   if (/<(?:p|div|table|html|span|br)\b/i.test(text)) { const $ = load(text); $("script,style,noscript").remove(); $("br").replaceWith("\n"); $("p,div,tr,h1,h2,h3,li").append("\n"); text = $.root().text(); }
   return text;
+}
+// Bounded bulk reads avoid one network connection per exported document.
+// The public projection/version checks remain shared with single-document reads.
+export async function researchBatch(sql: postgres.TransactionSql, requested: {resource_id:string;version:number}[]) {
+  const parsed=requested.map(item=>{const split=item.resource_id.indexOf(":");return {...item,kind:item.resource_id.slice(0,split),key:item.resource_id.slice(split+1)};});
+  if(parsed.some(item=>!item.key||item.key.length>240||!["flow","meta","intl","note","weekly"].includes(item.kind)))throw new ArchiveError(404,"RESEARCH_NOT_FOUND","연구 자료를 찾을 수 없습니다.");
+  const slugs=parsed.filter(item=>item.kind==='flow').map(item=>item.key);
+  const keys=parsed.flatMap(item=>item.kind==='meta'?['insight_overview_v2','insight_overview']:settingPrefix[item.kind]?[settingPrefix[item.kind]+item.key]:[]);
+  const [flows,settings]=await Promise.all([
+    slugs.length?sql.unsafe(`SELECT id,slug,title,date,end_date,category,layout,insight,updated_at::float8 AS version FROM cap_flows WHERE slug=ANY($1::text[])`,[sql.array(slugs)]):[],
+    keys.length?sql.unsafe(`SELECT key,value,updated_at::float8 AS version FROM cap_settings WHERE key=ANY($1::text[])`,[sql.array([...new Set(keys)])]):[],
+  ]);
+  const ids=flows.map(row=>Number(row.id));
+  const [nodes,edges]=await Promise.all([
+    ids.length?sql.unsafe(`SELECT flow_id,node_key AS id,kind,in_label AS label,text,ref,ref_blue AS ref_blue,table_data FROM cap_nodes WHERE flow_id=ANY($1::int[]) ORDER BY flow_id,pos`,[sql.array(ids,23)]):[],
+    ids.length?sql.unsafe(`SELECT flow_id,from_key AS "from",to_key AS "to" FROM cap_edges WHERE flow_id=ANY($1::int[]) ORDER BY flow_id,from_key,to_key`,[sql.array(ids,23)]):[],
+  ]);
+  return parsed.map(item=>{
+    let raw:{version:number;doc:any}|undefined;
+    if(item.kind==='flow'){
+      const row=flows.find(row=>row.slug===item.key);
+      if(row)raw={version:Number(row.version),doc:{title:row.title,date:row.date,end_date:row.end_date,category:row.category,layout:row.layout,insight:json(row.insight),nodes:nodes.filter(node=>Number(node.flow_id)===Number(row.id)).map(node=>{const {flow_id,table_data,...rest}=node;return {...rest,table:json(table_data)};}),edges:edges.filter(edge=>Number(edge.flow_id)===Number(row.id)).map(({flow_id,...edge})=>edge)}};
+    }else if(item.kind==='meta'){
+      const current=settings.find(row=>row.key==='insight_overview_v2'&&row.value),legacy=settings.find(row=>row.key==='insight_overview');
+      const doc=current?json(current.value)?.cards?.find((card:any)=>card.id===item.key&&!card.deletedAt):item.key==='meta-legacy'&&legacy?.value?{title:'경제 연구 인사이트',text:legacy.value}:null;
+      if(doc)raw={version:Number(current?.version??legacy?.version??0),doc:{id:doc.id??item.key,title:doc.title??'',text:doc.text??'',tables:doc.tables??[],images:doc.images??[],blocks:doc.blocks??null}};
+    }else if(item.kind==='weekly'){
+      const edition=weeklySources().find(edition=>edition.asOf===item.key);
+      if(edition)raw={version:edition.version,doc:{title:`${edition.asOf} 미국 유동성 주간 해설`,...edition}};
+    }else{
+      const row=settings.find(row=>row.key===settingPrefix[item.kind]+item.key),doc=json(row?.value);
+      if(row&&doc&&!doc.deletedAt)raw={version:Number(row.version),doc};
+    }
+    if(!raw)throw new ArchiveError(409,'ARCHIVE_CHANGED','연구 자료가 변경됐습니다. 목록부터 다시 읽어주세요.');
+    return researchDocument(researchMeta(item.resource_id,String(raw.doc.title||'경제 연구 자료'),item.version),raw);
+  });
 }
 export function researchText(value: unknown, key = ""): string {
   if (value == null) return "";
