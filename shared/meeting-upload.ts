@@ -27,4 +27,8 @@ export const meetingUploadSchema = z.object({
   meetingDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(validDate, "올바른 회의 날짜를 입력하세요.").nullable(),
   originalName: z.string().min(1).max(255).refine(name => !!recordingType(name), "지원하는 녹음파일을 선택하세요."),
   byteSize: z.number().int().positive().max(MAX_RECORDING_BYTES, "파일은 1GB 이하로 올려주세요."),
+  researchEnabled:z.boolean().default(true),
+  meetingId:z.string().uuid().optional(),batchId:z.string().uuid().optional(),fingerprint:z.string().max(400).optional(),
 }).strict();
+
+export function inferRecordingPart(name:string){const stem=name.replace(/\.[^.]+$/,'');const match=/^(.*?)[ _-]+(\d{1,3})$/.exec(stem);return match&&Number(match[2])>0?{groupCandidate:match[1],partNo:Number(match[2])}:null;}

@@ -7,8 +7,8 @@ import { researchToMarkdown, transcriptMarkdown, type ArchivePage, type PublicMe
 
 type Download = { name:string;url:string;kind:"ZIP"|"Markdown"|"목록" };
 const MAX_PART = 8 * 1024 * 1024;
-export default function ArchiveExportDialog({onClose}:{onClose:()=>void}) {
-  const [meetings,setMeetings] = useState(true), [research,setResearch] = useState(true), [attachments,setAttachments] = useState(false);
+export default function ArchiveExportDialog({onClose,meetingIds=[]}:{onClose:()=>void;meetingIds?:string[]}) {
+  const [meetings,setMeetings] = useState(true), [research,setResearch] = useState(!meetingIds.length), [attachments,setAttachments] = useState(false);
   const [busy,setBusy] = useState(false), [progress,setProgress] = useState(""), [error,setError] = useState(""), [downloads,setDownloads] = useState<Download[]>([]);
   const urls = useRef<string[]>([]), controller = useRef<AbortController|null>(null);
   const release = () => {urls.current.forEach(URL.revokeObjectURL);urls.current=[];};
@@ -50,17 +50,18 @@ export default function ArchiveExportDialog({onClose}:{onClose:()=>void}) {
         while(next) {
           const page:ArchivePage<PublicMeeting>=await archiveJson(next,abort.signal);
           for(const meeting of page.items) {
+            if(meetingIds.length&&!meetingIds.includes(meeting.meeting_id))continue;
             setProgress(`회의 ${++collection.meetings}건을 수집하는 중입니다.`);
             await add(`meetings/${meeting.meeting_id}/meeting.json`,strToU8(JSON.stringify(meeting,null,2)),meeting.api_url);
             addMarkdown(`# ${meeting.title}\n\n회의일: ${meeting.held_on??"미상"}\n회의 정보: ${meeting.api_url}\n상세: ${meeting.detail_url}`);
             for(const recording of meeting.recordings) {
-              if(!recording.transcript_url){collection.missing_transcripts.push(recording.recording_id);addMarkdown(`전사문 없음 · 원본 ${recording.audio_url}`);continue;}
+              if(!recording.transcript_url){collection.missing_transcripts.push(recording.recording_id);addMarkdown(`전사문 없음 · ${recording.audio_url?'원본 '+recording.audio_url:'원본 없음'}`);continue;}
               const segments:TranscriptPage["segments"]=[];let transcriptUrl:string|null=recording.transcript_url, pinned:TranscriptPage|null=null;
               while(transcriptUrl){const part:TranscriptPage=await archiveJson(transcriptUrl,abort.signal);if(pinned&&pinned.version!==part.version)throw new Error("전사 버전이 바뀌어 수집을 중단했습니다.");pinned=part;segments.push(...part.segments);transcriptUrl=part.next_url;}
               if(!pinned)throw new Error("전사문을 끝까지 받지 못했습니다.");
               const raw=await readText(recording.transcript_url+"&format=txt");
-              const md=transcriptMarkdown({title:meeting.title,heldOn:meeting.held_on,id:recording.recording_id,version:pinned.version,origin:window.location.origin},segments);
-              const folder=`meetings/${meeting.meeting_id}/v${pinned.version}`;
+              const md=transcriptMarkdown({title:meeting.title,heldOn:meeting.held_on,id:recording.recording_id,meetingId:meeting.meeting_id,partNo:recording.part_no,source:pinned.source,reviewStatus:pinned.review_status,version:pinned.version,origin:window.location.origin},segments);
+              const folder=`meetings/${meeting.meeting_id}/recordings/${recording.recording_id}/v${pinned.version}`;
               await add(folder+".txt",strToU8(raw),recording.transcript_url+"&format=txt");
               await add(folder+".md",strToU8(md),recording.transcript_url+"&format=md");
               await add(folder+".json",strToU8(JSON.stringify({...pinned,segments,next_cursor:null,next_url:null},null,2)),recording.transcript_url);
@@ -104,7 +105,7 @@ export default function ArchiveExportDialog({onClose}:{onClose:()=>void}) {
     finally{setBusy(false);controller.current=null;}
   }
   return <Dialog open onOpenChange={open=>{if(!open&&!busy)onClose();}}><DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto" onPointerDownOutside={event=>event.preventDefault()} onEscapeKeyDown={event=>{if(busy)event.preventDefault();}}><DialogHeader><DialogTitle>AI 자료 받기</DialogTitle><DialogDescription>전체 페이지를 읽어 JSON·Markdown으로 모읍니다. 일반 ChatGPT에서 URL을 읽지 못하면 Markdown 파일을 대화에 첨부하세요.</DialogDescription></DialogHeader>
-    <div className="space-y-3 text-sm"><label className="flex items-center gap-2"><input type="checkbox" checked={meetings} disabled={busy} onChange={event=>setMeetings(event.target.checked)}/>전체 회의 목록과 보관된 전사문</label><label className="flex items-center gap-2"><input type="checkbox" checked={research} disabled={busy} onChange={event=>setResearch(event.target.checked)}/>기존 경제 연구 자료</label><label className="flex items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={attachments} disabled={busy||!research} onChange={event=>setAttachments(event.target.checked)}/>연구 자료의 이미지·내장 HTML 원본도 포함</label></div>
+    <div className="space-y-3 text-sm"><label className="flex items-center gap-2"><input type="checkbox" checked={meetings} disabled={busy} onChange={event=>setMeetings(event.target.checked)}/>{meetingIds.length?`선택한 회의 ${meetingIds.length}개와 보관된 전사문`:'전체 회의 목록과 보관된 전사문'}</label><label className="flex items-center gap-2"><input type="checkbox" checked={research} disabled={busy} onChange={event=>setResearch(event.target.checked)}/>기존 경제 연구 자료</label><label className="flex items-center gap-2 text-xs text-muted-foreground"><input type="checkbox" checked={attachments} disabled={busy||!research} onChange={event=>setAttachments(event.target.checked)}/>연구 자료의 이미지·내장 HTML 원본도 포함</label></div>
     <p className="text-xs leading-6 text-muted-foreground">녹음 원본은 묶음에 넣지 않고 직접 받을 수 있는 주소를 제공합니다. 전사문이 없는 회의는 누락 목록에 표시합니다. 자료가 많으면 ZIP과 ChatGPT용 Markdown을 여러 파일로 나눕니다.</p>
     <div className="flex flex-wrap gap-3 text-xs"><a href="/api/v1" target="_blank" rel="noreferrer" className="text-primary underline underline-offset-2">AI 읽기 API</a><a href="/api/v1/readme" target="_blank" rel="noreferrer" className="text-primary underline underline-offset-2">수집 방법과 주소</a></div>
     {progress&&<p role="status" className="text-sm">{progress}</p>}{error&&<p role="alert" className="text-sm leading-6 text-destructive">{error}</p>}

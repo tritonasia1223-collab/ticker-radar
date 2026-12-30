@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "CHANGE-20261230-meeting-workflow",
+  "title": "회의 기록 전체 운영 흐름 완성",
+  "baseRef": "master",
+  "requirement": "FISCUS-meeting-spec v1.0의 미구현 항목을 구현한다. 공개 업로드·최신 업로드순 15개 목록은 유지한다. 회의/녹음 분리·관리 편집/휴지통·전사 교정/검색/검수·복구·원본 검증/중복·비동기 전사/분석·원본 묶음/백업·변경 피드·읽기 MCP를 제공한다. 외부 키가 없는 서비스의 실제 처리는 완료로 표시하지 않는다.",
+  "acceptanceCriteria": [
+    "기존 ID와 과거 전사 버전·출처·원본 바이트를 보존하고 전용 추가 DDL만 적용한다.",
+    "목록은 해당 페이지 요약 15개만 읽고 본문 검색·필터·선택 묶기·상세 파일 전환을 제공한다.",
+    "녹음 없는 전사문부터 등록하고 동일 자료 ID로 나중에 원본을 연결할 수 있다.",
+    "관리 세션은 수정·삭제·비용 작업만 보호하고 공개 업로드와 공개 읽기는 로그인 없이 유지한다.",
+    "메타데이터 편집은 기기 저널·필드 비교·멱등 요청·충돌·이력·복구를 제공한다.",
+    "작업자는 웹 요청과 분리되어 원본 검사·해시·중복·장시간 음성 분할·실패 재시도·묶음 파일을 처리한다.",
+    "전사문은 화자/시각 JSON·교정 새 버전·검수·전문 검색·출처·플레이어 동기화를 지원한다.",
+    "변경 피드는 최초 전체와 이후 변경/제외/삭제를 같은 순서로 제공하며 빈 응답에도 체크포인트를 보존한다.",
+    "MCP는 읽기 전용이며 유료 작업·수정·게시를 노출하지 않는다.",
+    "격리 실제 DB·파일·두 클라이언트·브라우저·네이티브 Node·MCP로 검증하고 미설정/미검증을 구분한다."
+  ],
+  "requiredChecks": [
+    "npm.cmd run check",
+    "npm.cmd test",
+    "npm.cmd run build",
+    "node script/test-archive-native.mjs",
+    "npx.cmd tsx script/test-meetings-db.ts",
+    "node script/test-meeting-native.mjs",
+    "npx.cmd tsx script/test-meeting-media.ts"
+  ],
+  "requiresEvaluationDatabase": true,
+  "notes": "연구소 자동 게시는 구현하지 않는다. 데이터 보관 위치 차이·공개 업로드·15개 목록·직접 파일 URL 차이는 최종 명세 대조에 기록한다."
+}

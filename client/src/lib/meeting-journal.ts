@@ -1,0 +1,4 @@
+let opened:Promise<IDBDatabase>|undefined;
+const open=()=>opened??=new Promise((ok,fail)=>{const req=indexedDB.open('fiscus-meeting-work',1);req.onupgradeneeded=()=>req.result.createObjectStore('work',{keyPath:'id'});req.onsuccess=()=>ok(req.result);req.onerror=()=>fail(req.error);});
+async function operation<T>(mode:IDBTransactionMode,act:(store:IDBObjectStore)=>IDBRequest<T>){const db=await open();return new Promise<T>((ok,fail)=>{const transaction=db.transaction('work',mode),request=act(transaction.objectStore('work'));transaction.oncomplete=()=>ok(request.result);transaction.onerror=transaction.onabort=()=>fail(transaction.error);});}
+export const meetingJournal={all:()=>operation<any[]>('readonly',s=>s.getAll()),get:(id:string)=>operation<any>('readonly',s=>s.get(id)),put:(value:any)=>operation('readwrite',s=>s.put(value)),remove:(id:string)=>operation('readwrite',s=>s.delete(id))};

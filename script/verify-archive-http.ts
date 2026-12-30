@@ -32,7 +32,7 @@ export async function checkArchive(origin:string, id:string) {
   assert.equal(segments.length,3);assert.ok(segments.every(segment=>segment.speaker===null&&segment.start_ms===null));
   assert.equal(await (await get(`/api/v1/recordings/${id}/transcript?version=1&format=txt`)).text(),input.text);
   const md=await (await get(`/api/v1/recordings/${id}/transcript?version=1&format=md`)).text();assert.match(md,/transcript\/1\/seg_3/);assert.match(md,/시각 미지정/);
-  assert.equal((await json(`/api/v1/meetings/${id}`)).recordings[0].transcript_version,2);
+  assert.equal((await json(`/api/v1/meetings/${id}`)).recordings[0].transcript_version,1);
   const audio=await fetch(`${origin}/api/v1/recordings/${id}/audio?download=true`,{headers:{Range:"bytes=0-43"}});assert.equal(audio.status,206);assert.equal((await audio.arrayBuffer()).byteLength,44);
   await withMeetings(async repo=>{
     await repo.sql.unsafe(`CREATE TABLE cap_flows(id int PRIMARY KEY,slug text,title text,date text,end_date text,category text,layout text,insight text,updated_at bigint); CREATE TABLE cap_nodes(flow_id int,node_key text,kind text,in_label text,text text,ref text,ref_blue text,table_data text,pos int); CREATE TABLE cap_edges(flow_id int,from_key text,to_key text); CREATE TABLE cap_settings(key text PRIMARY KEY,value text,updated_at bigint)`);

@@ -1,57 +1,32 @@
-import { lazy, Suspense, useState } from "react";
-import { Link, useLocation, useParams } from "wouter";
-import { useQuery } from "@tanstack/react-query";
-import { ChevronLeft, ChevronRight, Loader2, Mic, Plus, RefreshCw } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { meetingRequest, meetingQueryOptions } from "@/lib/meetings-api";
-import { meetingPageNumber, recordingSize, visibleMeetingPages, type MeetingPage } from "@shared/meetings";
-
-const MeetingUploadDialog = lazy(() => import("@/components/meetings/MeetingUploadDialog"));
-const ArchiveExportDialog = lazy(() => import("@/components/meetings/ArchiveExportDialog"));
-const pageHref = (page: number) => page === 1 ? "/meetings" : `/meetings/page/${page}`;
-const uploadDate = (value: string) => new Intl.DateTimeFormat("ko-KR", { month: "2-digit", day: "2-digit", year: "numeric", timeZone: "Asia/Seoul" }).format(new Date(value));
-
-export default function Meetings() {
-  const params = useParams<{ page?: string }>();
-  const requestedPage = meetingPageNumber(params.page);
-  const [, navigate] = useLocation();
-  const [uploadOpen, setUploadOpen] = useState(false);
-  const [uploaded, setUploaded] = useState(false);
-  const [exportOpen, setExportOpen] = useState(false);
-  const query = useQuery({
-    queryKey: ["meetings", "list", requestedPage],
-    queryFn: ({ signal }) => meetingRequest<MeetingPage>(`?page=${requestedPage}`, { signal }),
-    ...meetingQueryOptions,
-  });
-  const data = query.data;
-  const openUpload = () => setUploadOpen(true);
-  return <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-8" data-testid="meetings-list-page">
-    <header className="flex flex-wrap items-center justify-between gap-4">
-      <div><h1 className="text-xl font-semibold tracking-tight">회의 기록</h1><p className="mt-1.5 text-sm text-muted-foreground">함께 나눈 대화와 녹음을 모아둡니다.</p></div>
-      <div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => setExportOpen(true)}>AI 자료 받기</Button><Button onClick={openUpload} disabled={data?.uploadEnabled === false} data-testid="meeting-upload"><Plus /> 녹음 업로드</Button></div>
-    </header>
-    <section className="overflow-hidden rounded-xl border bg-card" aria-label="회의 목록" aria-busy={query.isFetching}>
-      <div className="flex items-center justify-between gap-3 border-b px-4 py-3 text-xs text-muted-foreground md:px-5">
-        <span>{data ? `전체 ${data.total.toLocaleString()}개` : "회의 목록"}</span><span>최신 업로드순 · 페이지당 15개</span>
-      </div>
-      {query.isPending ? <div role="status" className="flex items-center justify-center gap-2 py-20 text-sm text-muted-foreground"><Loader2 size={16} className="animate-spin" /> 목록을 불러오는 중입니다.</div>
-        : query.isError ? <div role="alert" className="space-y-4 p-8 text-center"><p className="text-sm text-muted-foreground">{query.error.message}</p><Button variant="outline" onClick={() => query.refetch()}><RefreshCw /> 다시 불러오기</Button></div>
-        : data && data.total === 0 ? <div className="space-y-3 px-6 py-20 text-center"><Mic className="mx-auto h-8 w-8 text-muted-foreground/50" /><h2 className="text-base font-medium">아직 회의 기록이 없습니다.</h2><p className="text-sm text-muted-foreground">첫 녹음파일을 올려 회의 기록을 시작하세요.</p><Button variant="outline" className="mt-2" onClick={openUpload} disabled={!data.uploadEnabled}><Plus /> 녹음 업로드</Button></div>
-        : data && <ol className="divide-y" data-testid="meeting-rows">{data.items.map(item => <li key={item.id}>
-          <Link href={`/meetings/${item.id}/from/${data.page}`} className="group flex items-center gap-3 px-4 py-4 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:gap-4 md:px-5" data-testid="meeting-row">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"><Mic size={18} /></span>
-            <div className="min-w-0 flex-1"><h2 className="truncate text-sm font-medium group-hover:text-primary">{item.title}</h2><div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground"><span>{item.meetingDate ? `회의 ${item.meetingDate}` : "회의 날짜 미지정"}</span><span>{recordingSize(item.byteSize)}</span><span className="hidden sm:inline">업로드 {uploadDate(item.uploadedAt)}</span></div></div>
-            <ChevronRight size={16} className="shrink-0 text-muted-foreground" />
-          </Link>
-        </li>)}</ol>}
-    </section>
-    {data && !query.isError && data.total > 0 && <nav className="flex flex-wrap items-center justify-center gap-1.5" aria-label="회의 목록 페이지">
-      {data.page > 1 ? <Link href={pageHref(data.page - 1)} className="inline-flex h-9 items-center gap-1 rounded-md border px-3 text-sm hover:bg-muted" aria-label="이전 페이지"><ChevronLeft size={14} /> 이전</Link> : <Button variant="outline" size="sm" disabled aria-label="이전 페이지"><ChevronLeft /> 이전</Button>}
-      {visibleMeetingPages(data.page, data.totalPages).map((page, index) => page === "gap" ? <span key={`gap-${index}`} className="px-1 text-muted-foreground" aria-hidden="true">…</span> : <Link key={page} href={pageHref(page)} aria-label={`${page}페이지`} aria-current={page === data.page ? "page" : undefined} className={`inline-flex h-9 min-w-9 items-center justify-center rounded-md border px-2 text-sm ${page === data.page ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted"}`}>{page}</Link>)}
-      {data.page < data.totalPages ? <Link href={pageHref(data.page + 1)} className="inline-flex h-9 items-center gap-1 rounded-md border px-3 text-sm hover:bg-muted" aria-label="다음 페이지">다음 <ChevronRight size={14} /></Link> : <Button variant="outline" size="sm" disabled aria-label="다음 페이지">다음 <ChevronRight /></Button>}
-    </nav>}
-    {data?.uploadEnabled === false && <p role="status" className="text-center text-sm text-muted-foreground">녹음파일 저장소를 연결한 뒤 업로드할 수 있습니다.</p>}
-    {exportOpen && <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">내보내기 창을 여는 중입니다.</p>}><ArchiveExportDialog onClose={() => setExportOpen(false)} /></Suspense>}
-    {uploadOpen && <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">업로드 창을 여는 중입니다.</p>}><MeetingUploadDialog onClose={() => { setUploadOpen(false); if (uploaded && requestedPage !== 1) navigate("/meetings"); }} onUploaded={() => { setUploaded(true); void query.refetch(); }} /></Suspense>}
-  </div>;
+import {lazy,Suspense,useEffect,useState} from 'react';
+import {Link,useLocation,useParams} from 'wouter';
+import {useQuery,useQueryClient} from '@tanstack/react-query';
+import {ChevronLeft,ChevronRight,Mic,Plus,RefreshCw} from 'lucide-react';
+import {Button} from '@/components/ui/button';
+import {meetingRequest,meetingQueryOptions} from '@/lib/meetings-api';
+import {useMeetingAdmin,meetingApi,durationLabel} from '@/lib/meeting-client';
+import {meetingPageNumber,recordingSize,visibleMeetingPages,type MeetingPage} from '@shared/meetings';
+const Upload=lazy(()=>import('@/components/meetings/MeetingUploadDialog'));
+const Export=lazy(()=>import('@/components/meetings/ArchiveExportDialog'));
+const Admin=lazy(()=>import('@/components/meetings/MeetingAdminDialog'));
+const Operations=lazy(()=>import('@/components/meetings/MeetingOperationsDialog'));
+const defaults={q:'',from:'',to:'',topic:'',transcript:'all',review:'all',research:'all',trash:'false'};
+const pageHref=(page:number)=>page===1?'/meetings':'/meetings/page/'+page;
+export default function Meetings(){
+ const requestedPage=meetingPageNumber(useParams<{page?:string}>().page),[,navigate]=useLocation(),admin=useMeetingAdmin(),client=useQueryClient();
+ const [draft,setDraft]=useState(()=>{try{return {...defaults,...JSON.parse(sessionStorage.getItem('meeting-list-filters')??'{}')};}catch{return defaults;}}),[filters,setFilters]=useState(draft),[advanced,setAdvanced]=useState(false),[uploadOpen,setUploadOpen]=useState(false),[exportOpen,setExportOpen]=useState(false),[adminOpen,setAdminOpen]=useState(false),[operation,setOperation]=useState<'text'|'group'|'jobs'|'download'|'restore'|null>(null),[selected,setSelected]=useState<Map<string,any>>(new Map());
+ useEffect(()=>{const timer=setTimeout(()=>{setFilters(draft);try{sessionStorage.setItem('meeting-list-filters',JSON.stringify(draft));}catch{}},350);return()=>clearTimeout(timer);},[draft]);
+ const params=new URLSearchParams({page:String(requestedPage)});for(const [key,value] of Object.entries(filters))if(value&&value!==defaults[key as keyof typeof defaults])params.set(key,String(value));
+ const query=useQuery({queryKey:['meetings','list',requestedPage,filters],queryFn:({signal})=>meetingRequest<MeetingPage&{items:any[]}>('?'+params,{signal}),...meetingQueryOptions}),data=query.data;
+ const patch=(key:string,value:string)=>{setDraft((f:any)=>({...f,[key]:value}));if(requestedPage!==1)navigate('/meetings');};
+ const changed=()=>{void query.refetch();void client.invalidateQueries({queryKey:['meetings','detail']});setSelected(new Map());};
+ return <div className="mx-auto max-w-6xl space-y-5 p-4 pb-28 md:p-8 md:pb-28" data-testid="meetings-list-page"><header className="flex flex-wrap items-start justify-between gap-4"><div><h1 className="text-xl font-semibold tracking-tight">회의 기록</h1><p className="mt-1.5 text-sm text-muted-foreground">회의 녹음·전사문·연구의 근거를 모아둡니다.</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={()=>setAdminOpen(true)}>{admin.data?.admin?'관리 모드':'관리 모드 열기'}</Button>{admin.data?.admin&&<Button size="sm" variant="ghost" onClick={()=>void meetingApi('/admin/session','DELETE').then(()=>client.invalidateQueries({queryKey:['meeting-admin']}))}>관리 종료</Button>}<Button variant="outline" onClick={()=>setExportOpen(true)}>AI 자료 받기</Button><Button data-testid="meeting-upload" onClick={()=>setUploadOpen(true)} disabled={data?.uploadEnabled===false}><Plus/>녹음 업로드</Button></div></header>
+ <div className="flex flex-wrap items-center gap-2"><label className="min-w-0 flex-1"><span className="sr-only">회의 검색</span><input aria-label="회의 검색" placeholder="제목·파일명·주제·전사문 검색" value={draft.q} onChange={e=>patch('q',e.target.value)} className="h-10 w-full min-w-0 rounded-md border bg-background px-3 text-sm"/></label><Button variant="outline" onClick={()=>setAdvanced(v=>!v)}>필터</Button><Button variant="outline" onClick={()=>setOperation('text')}>전사문·확보 대기 등록</Button></div>
+ {advanced&&<div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-3"><label className="space-y-1 text-xs">시작 날짜<input type="date" aria-label="회의 시작 날짜" value={draft.from} onChange={e=>patch('from',e.target.value)} className="block w-full rounded border bg-background p-2 text-sm"/></label><label className="space-y-1 text-xs">종료 날짜<input type="date" aria-label="회의 종료 날짜" value={draft.to} onChange={e=>patch('to',e.target.value)} className="block w-full rounded border bg-background p-2 text-sm"/></label><label className="space-y-1 text-xs">주제<input aria-label="회의 주제 필터" value={draft.topic} onChange={e=>patch('topic',e.target.value)} className="block w-full rounded border bg-background p-2 text-sm"/></label>{[['transcript','전사 상태',[['all','전체'],['none','전사문 없음'],['ready','사용 가능'],['queued','대기'],['running','처리 중'],['failed','실패']]],['review','검수 상태',[['all','전체'],['unreviewed','미검수'],['reviewed','검수 완료']]],['research','연구 대상',[['all','전체'],['yes','연구 대상'],['no','연구 제외']]]].map(([key,label,choices])=><label key={String(key)} className="space-y-1 text-xs">{String(label)}<select aria-label={String(label)} value={(draft as any)[String(key)]} onChange={e=>patch(String(key),e.target.value)} className="block w-full rounded border bg-background p-2 text-sm">{(choices as string[][]).map(([value,text])=><option key={value} value={value}>{text}</option>)}</select></label>)}<Button size="sm" variant="ghost" onClick={()=>{setDraft(defaults);if(requestedPage!==1)navigate('/meetings');}}>필터 초기화</Button>{admin.data?.admin&&<label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.trash==='true'} onChange={e=>patch('trash',e.target.checked?'true':'false')}/>휴지통 보기</label>}</div>}
+ {admin.data?.admin&&<div className="flex flex-wrap items-center gap-2 text-xs"><span>{selected.size}개 선택</span><Button size="sm" variant="outline" disabled={selected.size<2||filters.trash==='true'} onClick={()=>setOperation('group')}>회의 묶기</Button><Button size="sm" variant="outline" disabled={!selected.size} onClick={()=>setExportOpen(true)}>선택 전사문 받기</Button><Button size="sm" variant="outline" onClick={()=>setOperation('download')}>{selected.size?'선택 원본 받기':'전체 원본 받기'}</Button><Button size="sm" variant="outline" onClick={()=>setOperation('jobs')}>작업·실패 확인</Button><Button size="sm" variant="outline" onClick={()=>setOperation('restore')}>백업 복원</Button>{selected.size>0&&<button className="underline" onClick={()=>setSelected(new Map())}>선택 해제</button>}</div>}
+ <section className="overflow-hidden rounded-xl border bg-card" aria-label="회의 목록" aria-busy={query.isFetching}><div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3 text-xs text-muted-foreground"><span>{data?`전체 ${data.total.toLocaleString()}개`:'회의 목록'}</span><span>최신 업로드순 · 페이지당 15개</span></div>{query.isPending?<p role="status" className="py-16 text-center text-sm text-muted-foreground">목록을 불러오는 중입니다.</p>:query.error?<div role="alert" className="space-y-3 p-8 text-center"><p className="text-sm text-muted-foreground">{query.error.message}</p><Button variant="outline" onClick={()=>void query.refetch()}><RefreshCw/>다시 불러오기</Button></div>:data?.total===0?<div className="space-y-3 px-6 py-16 text-center"><Mic className="mx-auto text-muted-foreground"/><h2>{filters.q||filters.trash==='true'?'조건에 맞는 회의가 없습니다.':'아직 회의 기록이 없습니다.'}</h2><p className="text-sm text-muted-foreground">녹음을 올리거나 전사문·확보 대기 자료를 등록하세요.</p></div>:<ol className="divide-y" data-testid="meeting-rows">{data?.items.map((item:any)=><li key={item.id} className="px-4 py-4 md:px-5"><div className="flex items-center gap-3">{admin.data?.admin&&<input aria-label={`${item.title} 선택`} type="checkbox" checked={selected.has(item.id)} onChange={e=>setSelected(old=>{const next=new Map(old);e.target.checked?next.set(item.id,item):next.delete(item.id);return next;})}/>}<Link href={`/meetings/${item.id}/from/${data.page}${filters.trash==='true'?'/trash':''}`} className="group flex min-w-0 flex-1 items-center gap-3" data-testid="meeting-row"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-muted"><Mic size={18}/></span><div className="min-w-0 flex-1"><h2 className="truncate text-sm font-medium group-hover:text-primary">{item.title}</h2><div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground"><span>{item.meetingDate?'회의 '+item.meetingDate:'회의 날짜 미지정'}</span><span>자료 {item.fileCount??1}개</span><span>{recordingSize(item.byteSize)}</span>{item.durationMs!=null&&<span>{durationLabel(item.durationMs)}</span>}<span>{item.transcriptCount?`전사문 ${item.transcriptCount}개`:'전사문 없음'}</span><span>{item.reviewedCount?`검수 ${item.reviewedCount}개`:'미검수'}</span>{['queued','waiting','running','failed','needs_attention'].includes(item.transcriptionJobState)&&<span>{item.transcriptionJobState==='running'?'전사 중':['failed','needs_attention'].includes(item.transcriptionJobState)?'전사 확인 필요':'전사 대기'}</span>}<span>{item.researchEnabled?'연구 대상':'연구 제외'}</span></div>{item.topics?.length>0&&<p className="mt-1 truncate text-xs text-muted-foreground">{item.topics.join(' · ')}</p>}</div><ChevronRight className="shrink-0 text-muted-foreground" size={16}/></Link></div>{item.match&&<Link className="mt-3 block rounded bg-muted/50 p-3 text-xs leading-6 text-muted-foreground" href={`/meetings/${item.id}/recordings/${item.match.recordingId}/transcript/${item.match.version}/${item.match.segmentId}`}><span className="text-primary">전사문 일치 · 파일 {item.match.partNo} · v{item.match.version} · 구간 {item.match.seq}</span><p className="line-clamp-3 whitespace-pre-wrap break-words">{item.match.text}</p></Link>}</li>)}</ol>}</section>
+ {data&&data.total>0&&!query.error&&<nav className="flex flex-wrap items-center justify-center gap-1.5" aria-label="회의 목록 페이지">{data.page>1?<Link href={pageHref(data.page-1)} className="inline-flex h-9 items-center rounded border px-3 text-sm"><ChevronLeft size={14}/>이전</Link>:<Button variant="outline" size="sm" disabled>이전</Button>}{visibleMeetingPages(data.page,data.totalPages).map((page,i)=>page==='gap'?<span key={'gap'+i}>…</span>:<Link key={page} href={pageHref(page)} aria-label={`${page}페이지`} aria-current={page===data.page?'page':undefined} className={`inline-flex h-9 min-w-9 items-center justify-center rounded border px-2 text-sm ${page===data.page?'border-primary bg-primary text-primary-foreground':''}`}>{page}</Link>)}{data.page<data.totalPages?<Link href={pageHref(data.page+1)} className="inline-flex h-9 items-center rounded border px-3 text-sm">다음<ChevronRight size={14}/></Link>:<Button variant="outline" size="sm" disabled>다음</Button>}</nav>}
+ {data?.uploadEnabled===false&&<p role="status" className="text-center text-sm text-muted-foreground">파일 저장소 연결이 필요합니다.</p>}
+ <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">화면을 여는 중입니다.</p>}>{uploadOpen&&<Upload onClose={()=>setUploadOpen(false)} onUploaded={()=>{changed();if(requestedPage!==1)navigate('/meetings');}}/>}{exportOpen&&<Export meetingIds={[...selected.keys()]} onClose={()=>setExportOpen(false)}/>} {adminOpen&&<Admin onClose={()=>setAdminOpen(false)}/>} {operation&&<Operations mode={operation} selection={[...selected.values()]} onClose={()=>setOperation(null)} onChanged={changed}/>}</Suspense>
+ </div>;
 }

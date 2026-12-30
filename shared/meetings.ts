@@ -9,7 +9,7 @@ export function recordingType(name: string) {
   const extension = name.split(".").pop()?.toLowerCase() ?? "";
   return Object.prototype.hasOwnProperty.call(RECORDING_TYPES, extension) ? RECORDING_TYPES[extension] : undefined;
 }
-export type MeetingUpload = { id: string; title: string; meetingDate: string | null; originalName: string; byteSize: number };
+export type MeetingUpload = { id: string; title: string; meetingDate: string | null; originalName: string; byteSize: number; meetingId?:string;batchId?:string;fingerprint?:string;researchEnabled?:boolean };
 export type MeetingSummary = {
   id: string; title: string; meetingDate: string | null; originalName: string;
   byteSize: number; uploadedAt: string;

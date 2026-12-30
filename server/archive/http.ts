@@ -25,9 +25,9 @@ export const archiveRoute = (work: (req: Request, res: Response) => Promise<unkn
   catch (error: any) {
     if (res.headersSent) { res.end(); return; }
     const status = error instanceof MeetingError ? error.status : error instanceof z.ZodError ? 400 : error.code === "23505" ? 409 : 503;
-    const code = error instanceof ArchiveError ? error.code : status === 409 ? "VERSION_CONFLICT" : status === 400 ? "INVALID_REQUEST" : status === 404 ? "NOT_FOUND" : "ARCHIVE_UNAVAILABLE";
+    const code = error instanceof ArchiveError ? error.code : error instanceof MeetingError && error.publicCode ? error.publicCode : status === 409 ? "VERSION_CONFLICT" : status === 400 ? "INVALID_REQUEST" : status === 404 ? "NOT_FOUND" : "ARCHIVE_UNAVAILABLE";
     const message = error instanceof MeetingError ? error.message : error instanceof z.ZodError ? error.issues[0]?.message : status === 409 ? "다른 전사문이 먼저 등록됐습니다. 최신 버전을 확인한 뒤 다시 시도하세요." : "자료를 읽거나 저장하지 못했습니다. 잠시 후 다시 시도하세요.";
     if (status >= 500) console.error("[archive]", req.method, req.path, String(error.code || error.name || "unknown"));
-    res.status(status).json({ code, message, error: message });
+    res.status(status).json({ code, message, error: message,...(error.current?{current:error.current,conflicts:error.conflicts}: {}) });
   }
 };

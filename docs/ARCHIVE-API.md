@@ -8,7 +8,7 @@
 |---|---|
 | `/readme` | 평문 수집 안내 |
 | `/meetings?limit=25` | 전체 회의 요약과 원본/전사문 URL. `next_url`을 끝까지 따라간다. 최대 100개 |
-| `/meetings/{id}` | 회의 상세·전사 버전 목록. 현재 파일 한 개가 회의 한 건이다 |
+| `/meetings/{id}` | 회의 정보·순서가 있는 여러 자료와 사용 중인 전사 버전 |
 | `/recordings/{id}/audio` | 고정된 원본 바이트 주소. `?download=true`로 다운로드. 리다이렉트를 따라간다 |
 | `/recordings/{id}/transcript?version=1` | 지정 버전 100구간. 최대 500구간. `next_url`의 버전은 고정된다 |
 | 같은 주소 `&format=txt` / `&format=md` | 지정 버전 전문. `&download=true`는 파일 저장. JSON도 download=true이면 전문 |
@@ -17,9 +17,11 @@
 | `/research/{resource_id}?version=...` | 자료 원형을 담은 JSON, 읽기용 `text`, 별도 `attachments`. `format=md/txt` 지원 |
 | `/research/{resource_id}/attachment?version=...&path=...` | 해당 자료에서만 추출한 내장 이미지·HTML. URL은 자료 응답에 포함. 실행 HTML은 평문 첨부로 응답 |
 
-회의 목록은 DB 업로드 시각의 마이크로초와 UUID로 정렬하며 첫 요청 시점을 고정한다. 도중에 추가된 회의는 다음 전체 수집 때 읽는다. 전사문 주소는 그 시점에 존재한 버전에 고정한다. 연구 자료는 기존 편집 저장을 변경하지 않고 현재 버전으로 읽는다. 전체 목록의 revision 또는 개별 자료 버전이 달라졌으면 `409 ARCHIVE_CHANGED`를 반환한다. 완료 전에 목록부터 다시 수집하며 부분 수집본을 완료본으로 바꾸지 않는다. `/changes` 증분 API는 제공하지 않는다.
+회의 목록은 최신 업로드 시각과 UUID 순으로 첫 요청의 메타데이터/사용 버전을 24시간 스냅샷으로 고정한다. 삭제/통합된 회의가 있거나 스냅샷이 만료되면 410으로 처음부터 수집한다. 도중에 추가된 회의는 다음 전체 수집 때 읽는다. 전사문 주소는 그 시점에 존재한 버전에 고정한다. 연구 자료는 기존 편집 저장을 변경하지 않고 현재 버전으로 읽는다. 전체 목록의 revision 또는 개별 자료 버전이 달라졌으면 `409 ARCHIVE_CHANGED`를 반환한다. 완료 전에 목록부터 다시 수집하며 부분 수집본을 완료본으로 바꾸지 않는다. `/changes`는 최초 연구 대상 스냅샷을 보낸 뒤 순서가 있는 변경/제외/삭제 이벤트를 반환한다. 빈 응답에도 next_cursor를 보관한다. 유효기간 30일이 지나면 410으로 재수집을 요청한다.
 
-검색 `q`는 현재 회의 제목·원래 파일명만 대상으로 한다. `from`, `to`는 회의일 양끝 포함이다. 주제·전사문 전체 검색과 `research_only`는 아직 지원하지 않는다. 확인하지 않은 원본 길이·SHA-256은 `null`이다. `transcript_url:null`은 전사문 미등록이며 내용을 추정하지 않는다. 입력 TXT는 외부 제공·미검수로 표시하며 화자/시간은 없는 경우 `null`이다. TXT는 UTF-8 최대 1MiB로 제한한다.
+검색 `q`는 제목·파일명·주제·사용 중인 전사문 본문을 대상으로 한다. `from/to`, `topic`, `transcript=none|ready|queued|running|failed`, `review=unreviewed|reviewed`, `research_only=true`를 지원한다. 전사문은 `q`, `at_ms`, `segment_id`로 해당 구간을 찾을 수 있다. 미등록 원본/전사문은 null이며 없는 화자/시각을 추정하지 않는다. 전사문 입력은 TXT 또는 전체 구간 JSON이며 8MiB 제한과 조각 전송을 사용한다.
+
+읽기 전용 MCP는 `https://ticker-radar-five.vercel.app/api/mcp`이다. Stateless Streamable HTTP POST를 사용한다. `list_meetings`, `get_meeting`, `get_transcript`, `get_recording`, `list_changes`, `list_research`, `get_research`, `search`, `fetch`만 제공한다. 결과가 크면 같은 커서에서 limit를 줄인다. 수정·삭제·유료 호출 도구는 없다. ChatGPT 실계정에 연결을 등록하는 절차와 성공 여부는 서버 HTTP/MCP 검사와 별개다.
 
 ## 경제 연구 범위
 
@@ -40,3 +42,5 @@
 기존 `DATABASE_URL`, `BLOB_READ_WRITE_TOKEN`을 사용한다. `ARCHIVE_PUBLIC_ORIGIN`은 외부에 제공할 고정 HTTPS 도메인이며 기본값은 현재 운영 주소다. 로컬 검증은 격리 서버 주소를 넣는다. Host 헤더나 요청 임의 URL을 출처 주소로 사용하지 않는다.
 
 전용 초기화 `script/db-push-meetings.ts`는 `meeting_transcript_versions`, `meeting_transcript_segments`를 추가하고 RLS를 활성화한다. 기존 연구 데이터에는 DDL·UPDATE를 하지 않는다. 이전 앱으로 복귀할 때는 앱 버전을 되돌리고 추가 테이블·Blob 객체를 보존한다. 공유 DB 전체 schema push나 자동 DROP은 하지 않는다. 원본 공개를 중단해야 하면 해당 UUID의 API 노출과 객체를 함께 정리하고 이미 내려받은 사본의 회수는 별도로 취급한다.
+
+원본 ZIP·서명 백업·휴지통 및 작업자 운영은 [회의 기록 운영](MEETINGS.md)을 참고한다. 의도적인 차이와 실제 음성 미검증 항목은 [명세 대조](MEETINGS-SPEC-CROSSCHECK.md)에 구분했다.

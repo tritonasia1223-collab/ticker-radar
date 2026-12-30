@@ -1,88 +1,44 @@
-import { useEffect, useState } from "react";
-import { Check, FileAudio, Loader2, Plus, Trash2, Upload } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { meetingPost, uploadLocalRecording } from "@/lib/meetings-api";
-import { RECORDING_ACCEPT, recordingSize, recordingType, type UploadTicket } from "@shared/meetings";
-import { meetingUploadSchema, inferRecordingDraft } from "@shared/meeting-upload";
-
-type Job = { id: string; file: File; title: string; date: string; inferredDate: boolean; needsDateReview: boolean; state: "waiting" | "uploading" | "done" | "failed"; attempted: boolean; progress: number; error: string };
-export default function MeetingUploadDialog({ onClose, onUploaded }: { onClose: () => void; onUploaded: () => void }) {
-  const [jobs, setJobs] = useState<Job[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [dragging, setDragging] = useState(false);
-  const addFiles = (files: File[]) => setJobs(rows => [...rows, ...files.map(file => ({ id: crypto.randomUUID(), file, ...inferRecordingDraft(file.name), state: "waiting" as const, attempted: false, progress: 0, error: "" }))]);
-  const patch = (id: string, changes: Partial<Job>) => setJobs(rows => rows.map(row => row.id === id ? { ...row, ...changes } : row));
-  const unfinished = jobs.some(row => row.state !== "done");
-  useEffect(() => {
-    if (!busy) return;
-    const unload = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
-    // Keep the upload form and selected files mounted while a batch is running.
-    const navigation = (event: MouseEvent) => {
-      const anchor = (event.target as Element).closest?.('a[href*="#/"]') as HTMLAnchorElement | null;
-      if (anchor && anchor.target !== "_blank") { event.preventDefault(); event.stopPropagation(); }
-    };
-    window.addEventListener("beforeunload", unload);
-    document.addEventListener("click", navigation, true);
-    return () => { window.removeEventListener("beforeunload", unload); document.removeEventListener("click", navigation, true); };
-  }, [busy]);
-  const close = () => { if (!busy && (!unfinished || window.confirm("아직 올리지 않은 파일이 있습니다. 업로드 창을 닫을까요?"))) onClose(); };
-  async function start() {
-    if (busy) return;
-    setBusy(true);
-    let uploaded = false;
-    try {
-      for (const job of jobs.filter(row => row.state !== "done")) {
-        patch(job.id, { state: "uploading", error: "", progress: 0 });
-        try {
-          const input = meetingUploadSchema.parse({ id: job.id, title: job.title, meetingDate: job.date || null, originalName: job.file.name, byteSize: job.file.size });
-          const ticket = await meetingPost<UploadTicket>("/uploads", input);
-          patch(job.id, { attempted: true });
-          let complete = false;
-          if (job.attempted) {
-            // The previous attempt might have saved the file but lost its response.
-            try { await meetingPost(`/${job.id}/complete`); complete = true; } catch { /* File needs (re)upload. */ }
-          }
-          if (!complete) {
-            const progress = (value: number) => patch(job.id, { progress: Math.min(99, Math.round(value)) });
-            try {
-              if (ticket.mode === "blob") {
-                const { upload } = await import("@vercel/blob/client");
-                await upload(ticket.objectPath, job.file, { access: "private", handleUploadUrl: "/api/meetings/blob-upload", clientPayload: JSON.stringify({ id: job.id }), contentType: recordingType(job.file.name), multipart: true, onUploadProgress: event => progress(event.percentage) });
-              } else await uploadLocalRecording(job.id, job.file, recordingType(job.file.name)!, progress);
-            } catch (error) {
-              try { await meetingPost(`/${job.id}/complete`); complete = true; } catch { throw error; }
-            }
-            if (!complete) await meetingPost(`/${job.id}/complete`);
-          }
-          patch(job.id, { state: "done", progress: 100 });
-          uploaded = true;
-        } catch (error: any) {
-          patch(job.id, { state: "failed", error: error?.issues?.[0]?.message || error?.message || "업로드하지 못했습니다. 다시 시도하세요." });
-        }
-      }
-    } finally { setBusy(false); if (uploaded) onUploaded(); }
-  }
-  return <Dialog open onOpenChange={open => { if (!open) close(); }}><DialogContent className="max-h-[88vh] max-w-2xl overflow-y-auto" onEscapeKeyDown={event => { if (busy) event.preventDefault(); }} onPointerDownOutside={event => event.preventDefault()}>
-    <DialogHeader><DialogTitle>녹음 업로드</DialogTitle><DialogDescription>녹음 원본을 보관합니다. 여러 파일을 한 번에 선택할 수 있습니다.</DialogDescription></DialogHeader>
-    <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs leading-5 text-muted-foreground">사이트에 접속할 수 있는 사람은 업로드한 녹음을 재생하고 내려받을 수 있습니다.</p>
-    <label onDragOver={event => { event.preventDefault(); if (!busy) setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={event => { event.preventDefault(); setDragging(false); if (!busy) addFiles(Array.from(event.dataTransfer.files)); }} className={`flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed px-5 py-7 text-center transition-colors hover:bg-muted/50 focus-within:ring-2 focus-within:ring-ring ${dragging ? "border-primary bg-primary/5" : ""} ${busy ? "pointer-events-none opacity-50" : ""}`} data-testid="meeting-file-dropzone">
-      <Plus size={22} className="text-muted-foreground" /><span className="text-sm font-medium">녹음파일 선택</span><span className="text-xs text-muted-foreground">여기로 파일을 끌어 놓아도 됩니다.</span><span className="text-xs text-muted-foreground">MP3, M4A, WAV, OGG, FLAC, WEBM, AAC · 파일당 최대 1GB</span>
-      <input type="file" multiple accept={RECORDING_ACCEPT} className="sr-only" disabled={busy} aria-label="녹음파일 선택" onChange={event => {
-        const files = Array.from(event.target.files ?? []);
-        addFiles(files);
-        event.target.value = "";
-      }} />
-    </label>
-    {jobs.length > 0 && <p className="text-xs text-muted-foreground">선택 {jobs.length}개 · {recordingSize(jobs.reduce((sum, job) => sum + job.file.size, 0))} · 날짜와 제목을 확인한 뒤 올려주세요.</p>}
-    {jobs.length > 0 && <ul className="space-y-3">{jobs.map(job => <li key={job.id} className="space-y-3 rounded-lg border p-3">
-      <div className="flex items-start gap-2"><FileAudio size={16} className="mt-0.5 shrink-0 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="break-all text-xs font-medium">{job.file.name}</p><p className="mt-1 text-xs text-muted-foreground">{recordingSize(job.file.size)}</p></div>{job.state === "done" ? <Check size={17} className="text-emerald-600" aria-label="업로드 완료" /> : <button type="button" disabled={busy || job.attempted} onClick={() => setJobs(rows => rows.filter(row => row.id !== job.id))} aria-label={`${job.file.name} 선택 취소`} className="rounded p-1 text-muted-foreground hover:bg-muted disabled:opacity-40"><Trash2 size={14} /></button>}</div>
-      <div className="grid gap-3 sm:grid-cols-[1fr_150px]"><label className="space-y-1 text-xs text-muted-foreground"><span>회의 제목</span><input aria-label={`${job.file.name} 회의 제목`} value={job.title} onChange={event => patch(job.id, { title: event.target.value })} disabled={busy || job.attempted} maxLength={200} className="h-9 w-full rounded-md border bg-background px-2 text-sm text-foreground disabled:opacity-70" /></label><label className="space-y-1 text-xs text-muted-foreground"><span>회의 날짜 (선택)</span><input type="date" aria-label={`${job.file.name} 회의 날짜`} value={job.date} onChange={event => patch(job.id, { date: event.target.value, inferredDate: false, needsDateReview: false })} disabled={busy || job.attempted} className="h-9 w-full min-w-0 rounded-md border bg-background px-2 text-sm text-foreground disabled:opacity-70" /></label></div>
-      {job.inferredDate && <p className="text-xs text-muted-foreground">파일명에서 날짜를 제안했어요. 회의 날짜가 맞는지 확인해 주세요.</p>}
-      {job.needsDateReview && <p className="text-xs text-muted-foreground">파일명만으로 날짜를 확정할 수 없어요. 날짜를 직접 확인해 주세요.</p>}
-      {job.state === "uploading" && <div role="status" className="space-y-1"><div className="flex justify-between text-xs text-muted-foreground"><span>{job.progress >= 99 ? "저장 확인 중" : "업로드 중"}</span><span>{job.progress}%</span></div><progress className="h-1.5 w-full accent-primary" max={100} value={job.progress} aria-label={`${job.file.name} 업로드 진행률`} /></div>}
-      {job.state === "done" && <div className="flex items-center justify-between gap-2"><p role="status" className="text-xs text-emerald-600">업로드 완료</p><a href={`${window.location.origin}/#/meetings/${job.id}`} target="_blank" rel="noreferrer" className="text-xs text-primary underline underline-offset-2">기록 열기</a></div>}{job.error && <p role="alert" className="text-xs leading-5 text-destructive">{job.error}</p>}
-    </li>)}</ul>}
-    <div className="flex items-center justify-between gap-3"><p className="text-xs text-muted-foreground">{busy ? "업로드가 끝날 때까지 이 창을 열어두세요." : jobs.length ? `${jobs.filter(job => job.state === "done").length} / ${jobs.length}개 완료${jobs.some(job => job.state === "failed") ? ` · 실패 ${jobs.filter(job => job.state === "failed").length}개` : ""}` : "선택한 파일이 없습니다."}</p><Button disabled={busy || !unfinished} onClick={() => void start()}>{busy ? <Loader2 className="animate-spin" /> : <Upload />}{busy ? "업로드 중" : jobs.some(job => job.state === "failed") && !jobs.some(job => job.state === "waiting") ? "실패한 파일 다시 올리기" : "업로드"}</Button></div>
-  </DialogContent></Dialog>;
+import {useEffect,useRef,useState} from 'react';
+import {Button} from '@/components/ui/button';
+import {Dialog,DialogContent,DialogDescription,DialogHeader,DialogTitle} from '@/components/ui/dialog';
+import {meetingApi} from '@/lib/meeting-client';
+import {meetingJournal} from '@/lib/meeting-journal';
+import {uploadLocalRecording} from '@/lib/meetings-api';
+import {RECORDING_ACCEPT,recordingSize,recordingType,type UploadTicket} from '@shared/meetings';
+import {inferRecordingDraft,inferRecordingPart,meetingUploadSchema} from '@shared/meeting-upload';
+type Job={id:string;name:string;size:number;modified:number;fingerprint:string;file?:File;title:string;date:string;inferredDate:boolean;needsDateReview:boolean;state:'waiting'|'uploading'|'validating'|'done'|'failed'|'duplicate'|'skipped'|'needs_file';attempted:boolean;progress:number;error:string;meetingId?:string};
+export default function MeetingUploadDialog({onClose,onUploaded,targetMeetingId,targetRecordingId,initialTitle='',initialDate=''}:{onClose:()=>void;onUploaded:()=>void;targetMeetingId?:string;targetRecordingId?:string;initialTitle?:string;initialDate?:string}){
+ const [jobs,setJobs]=useState<Job[]>([]),[batchId,setBatchId]=useState(crypto.randomUUID()),[group,setGroup]=useState(false),[researchEnabled,setResearchEnabled]=useState(true),[title,setTitle]=useState(initialTitle),[date,setDate]=useState(initialDate),[busy,setBusy]=useState(false),[dragging,setDragging]=useState(false),[error,setError]=useState(''),[recoveries,setRecoveries]=useState<any[]>([]);const ref=useRef(jobs),completed=useRef(new Set<string>());ref.current=jobs;
+ const change=(id:string,patch:Partial<Job>)=>setJobs(rows=>rows.map(row=>row.id===id?{...row,...patch}:row));
+ const snapshot=(rows=ref.current)=>({id:'uploads:'+batchId,kind:'upload',savedAt:Date.now(),batchId,group,researchEnabled,title,date,jobs:rows.map(({file,...job})=>job)});
+ const persist=async(rows=ref.current)=>{await meetingJournal.put(snapshot(rows));};
+ useEffect(()=>{void meetingJournal.all().then(rows=>setRecoveries(rows.filter(r=>r.kind==='upload'&&r.jobs.some((j:Job)=>!['done','skipped'].includes(j.state))))).catch(()=>setError('기기 업로드 대기열을 읽지 못했습니다. 브라우저 저장 공간을 확인하세요.'));},[]);
+ useEffect(()=>{if(!jobs.length)return;const timer=setTimeout(()=>{void persist().catch(()=>setError('기기 복구 대기열을 보관하지 못했습니다.'));},200);return()=>clearTimeout(timer);},[jobs,group,researchEnabled,title,date,batchId]);
+ const add=(files:File[])=>{if(targetRecordingId)files=files.slice(0,1);setJobs(rows=>{const next=[...rows];for(const file of files){const fingerprint=JSON.stringify([file.name,file.size,file.lastModified]),old=next.find(j=>j.fingerprint===fingerprint&&['needs_file','failed','waiting'].includes(j.state));if(old){Object.assign(old,{file,state:'waiting',error:''});continue;}next.push({id:targetRecordingId??crypto.randomUUID(),name:file.name,size:file.size,modified:file.lastModified,fingerprint,file,...inferRecordingDraft(file.name),state:'waiting',attempted:false,progress:0,error:'',...(targetMeetingId?{meetingId:targetMeetingId,title:initialTitle,date:initialDate}: {})});}return targetRecordingId?next.slice(-1):next;});};
+ const poll=async()=>{const known=ref.current.filter(j=>j.attempted&&!['done','skipped'].includes(j.state));if(!known.length)return;try{const data=await meetingApi<any>('/uploads/status?ids='+known.map(j=>j.id).join(','));for(const row of data.items){const current=ref.current.find(j=>j.id===row.id);if(!current)continue;if(row.state==='ready'&&['stored','duplicate'].includes(row.uploadStatus)){change(row.id,{state:'done',progress:100,error:''});if(!completed.current.has(row.id)){completed.current.add(row.id);onUploaded();}}else if(row.uploadStatus==='duplicate')change(row.id,{state:'duplicate',progress:100,error:''});else if(row.uploadStatus==='failed')change(row.id,{state:'failed',error:row.job?.error??'원본 검증에 실패했습니다. 파일을 확인하세요.'});else if(row.uploadStatus==='validating')change(row.id,{state:'validating',progress:Number(row.job?.progress??0),error:''});}}catch(cause:any){setError(cause.message);}};
+ const validating=jobs.some(j=>j.state==='validating');useEffect(()=>{if(!validating)return;const check=()=>{if(!document.hidden&&navigator.onLine)void poll();};check();const timer=setInterval(check,5000);document.addEventListener('visibilitychange',check);return()=>{clearInterval(timer);document.removeEventListener('visibilitychange',check);};},[validating]);
+ useEffect(()=>{if(!busy)return;const guard=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue='';};window.addEventListener('beforeunload',guard);return()=>window.removeEventListener('beforeunload',guard);},[busy]);
+ const recover=async(row:any)=>{setBatchId(row.batchId);setGroup(row.group);setResearchEnabled(row.researchEnabled??true);setTitle(row.title);setDate(row.date);setJobs(row.jobs.map((j:Job)=>({...j,state:['uploading','waiting','failed'].includes(j.state)?'needs_file':j.state})));setRecoveries([]);};
+ async function start(){if(busy)return;setBusy(true);setError('');try{await persist();const destination=targetMeetingId??(group?jobs[0]?.id:undefined);for(const job of jobs.filter(j=>['waiting','failed'].includes(j.state))){if(!job.file){change(job.id,{state:'needs_file',error:'같은 원본 파일을 다시 선택하세요.'});continue;}try{if(job.state==='failed'&&job.attempted){const status=await meetingApi<any>('/uploads/status?ids='+job.id);if(status.items?.[0]?.uploadStatus==='failed')await meetingApi('/'+job.id+'/reset-original','POST',{batchId});}const input=meetingUploadSchema.parse({id:job.id,title:targetMeetingId?initialTitle:group?title||jobs[0].title:job.title,meetingDate:targetMeetingId?initialDate||null:group?date||jobs[0].date||null:job.date||null,originalName:job.name,byteSize:job.size,meetingId:destination??job.id,batchId,researchEnabled,fingerprint:job.fingerprint});change(job.id,{state:'uploading',progress:0,error:'',meetingId:input.meetingId});await persist(ref.current.map(j=>j.id===job.id?{...j,attempted:true,meetingId:input.meetingId}:j));const ticket=await meetingApi<UploadTicket>('/uploads','POST',input);change(job.id,{attempted:true});let result:any;
+ if(job.attempted){try{result=await meetingApi('/'+job.id+'/complete','POST',{});}catch{}}
+ if(!result){const progress=(value:number)=>change(job.id,{progress:Math.min(99,Math.round(value))});try{if(ticket.mode==='blob'){const {upload}=await import('@vercel/blob/client');await upload(ticket.objectPath,job.file,{access:'private',handleUploadUrl:'/api/meetings/blob-upload',clientPayload:JSON.stringify({id:job.id}),contentType:recordingType(job.name),multipart:true,onUploadProgress:event=>progress(event.percentage)});}else await uploadLocalRecording(job.id,job.file,recordingType(job.name)!,progress);}catch(cause){try{result=await meetingApi('/'+job.id+'/complete','POST',{});}catch{throw cause;}}if(!result)result=await meetingApi('/'+job.id+'/complete','POST',{});}
+ change(job.id,{state:result.validation?'validating':'done',progress:result.validation?0:100});if(!result.validation){completed.current.add(job.id);onUploaded();}
+ }catch(cause:any){change(job.id,{state:'failed',error:cause?.issues?.[0]?.message||cause.message});}}
+ }catch(cause:any){setError('대기열 보관 실패: '+cause.message);}finally{setBusy(false);}}
+ const close=()=>{if(busy)return;if(jobs.some(j=>['waiting','needs_file','uploading'].includes(j.state))&&!window.confirm('아직 전송하지 않은 파일이 있습니다. 대기열을 보관하고 닫을까요?'))return;void persist().finally(onClose);};
+ const duplicate=async(job:Job,action:'link'|'skip')=>{try{await meetingApi('/'+job.id+'/duplicate','POST',{action,batchId});change(job.id,{state:action==='link'?'done':'skipped'});onUploaded();}catch(cause:any){setError(cause.message);}};
+ return <Dialog open onOpenChange={open=>{if(!open)close();}}><DialogContent className="max-h-[88vh] max-w-3xl overflow-y-auto" onPointerDownOutside={e=>e.preventDefault()} onEscapeKeyDown={e=>{if(busy)e.preventDefault();}}><DialogHeader><DialogTitle>{targetRecordingId?'이 자료에 녹음 원본 연결':'녹음 업로드'}</DialogTitle><DialogDescription>파일을 보관한 뒤 원본의 오디오·길이·해시를 검사합니다. 자동 전사는 별도 관리 작업입니다.</DialogDescription></DialogHeader><p className="rounded bg-muted p-3 text-xs leading-5">이 화면의 녹음과 전사문은 링크를 가진 외부인도 열 수 있습니다.</p>
+ {!!recoveries.length&&<div className="space-y-2 rounded border p-3 text-sm"><p>중단되었거나 검사 중인 업로드 대기열이 있습니다.</p>{recoveries.map(row=><div className="flex flex-wrap gap-2" key={row.id}><span className="flex-1">{new Date(row.savedAt).toLocaleString('ko-KR')} · {row.jobs.length}개</span><Button size="sm" variant="outline" onClick={()=>void recover(row)}>대기열 복구</Button><Button size="sm" variant="ghost" onClick={()=>void meetingJournal.remove(row.id).then(()=>setRecoveries(rows=>rows.filter(r=>r.id!==row.id)))}>이 기기 기록 지우기</Button></div>)}</div>}
+ <label className={`flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed p-6 text-sm ${dragging?'bg-primary/5 border-primary':''}`} data-testid="meeting-file-dropzone" onDragOver={e=>{e.preventDefault();if(!busy)setDragging(true);}} onDragLeave={()=>setDragging(false)} onDrop={e=>{e.preventDefault();setDragging(false);if(!busy)add(Array.from(e.dataTransfer.files));}}><span>녹음파일 선택 또는 끌어 놓기</span><span className="text-xs text-muted-foreground">MP3·M4A·WAV·OGG·FLAC·WEBM·AAC · 파일당 1GiB</span><input aria-label="녹음파일 선택" type="file" multiple={!targetRecordingId} accept={RECORDING_ACCEPT} className="sr-only" disabled={busy} onChange={e=>{add(Array.from(e.target.files??[]));e.target.value='';}}/></label>
+ {!targetMeetingId&&<label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={researchEnabled} disabled={busy||jobs.some(j=>j.attempted)} onChange={e=>setResearchEnabled(e.target.checked)}/>새 회의를 AI 연구 수집 대상으로 포함</label>}
+ {!targetMeetingId&&<label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={group} disabled={busy||jobs.some(j=>j.attempted)} onChange={e=>setGroup(e.target.checked)}/>선택한 파일을 한 회의로 묶기</label>}{group&&!targetMeetingId&&<div className="grid gap-3 sm:grid-cols-[1fr_160px]"><input aria-label="묶을 회의 제목" placeholder={jobs[0]?.title??'회의 제목'} value={title} onChange={e=>setTitle(e.target.value)} disabled={busy||jobs.some(j=>j.attempted)} className="rounded-md border bg-background p-2 text-sm"/><input aria-label="묶을 회의 날짜" type="date" value={date} onChange={e=>setDate(e.target.value)} disabled={busy||jobs.some(j=>j.attempted)} className="rounded-md border bg-background p-2 text-sm"/></div>}
+ {!!jobs.length&&<p className="text-xs text-muted-foreground">선택 {jobs.length}개 · {recordingSize(jobs.reduce((n,j)=>n+j.size,0))} · 완료 {jobs.filter(j=>j.state==='done').length} · 중복 확인 {jobs.filter(j=>j.state==='duplicate').length} · 실패 {jobs.filter(j=>j.state==='failed').length}</p>}
+ <ul className="space-y-3">{jobs.map(job=><li key={job.id} className="space-y-2 rounded-lg border p-3"><div className="flex items-start gap-2"><div className="min-w-0 flex-1"><p className="break-all text-sm font-medium">{job.name}</p><p className="text-xs text-muted-foreground">{recordingSize(job.size)}</p></div>{!job.attempted&&<button className="text-xs" onClick={()=>setJobs(rows=>rows.filter(j=>j.id!==job.id))}>선택 취소</button>}</div>
+ {!group&&!targetMeetingId&&<div className="grid gap-2 sm:grid-cols-[1fr_160px]"><input aria-label={`${job.name} 회의 제목`} value={job.title} maxLength={200} disabled={busy||job.attempted} onChange={e=>change(job.id,{title:e.target.value})} className="min-w-0 rounded border bg-background p-2 text-sm"/><input type="date" aria-label={`${job.name} 회의 날짜`} value={job.date} disabled={busy||job.attempted} onChange={e=>change(job.id,{date:e.target.value,inferredDate:false,needsDateReview:false})} className="min-w-0 rounded border bg-background p-2 text-sm"/></div>}
+ {inferRecordingPart(job.name)&&<p className="text-xs text-muted-foreground">분할 녹음 후보 · {inferRecordingPart(job.name)!.partNo}번. 같은 주제의 파일끼리 묶어 등록하거나 목록에서 회의를 묶을 수 있습니다.</p>}
+ {(job.inferredDate||job.needsDateReview)&&<p className="text-xs text-muted-foreground">{job.inferredDate?'파일명에서 날짜를 제안했어요. 등록 전에 확인하세요.':'날짜를 확정할 수 없어 직접 확인이 필요합니다.'}</p>}
+ <p role="status" className="text-xs">{{waiting:'전송 대기',uploading:`업로드 ${job.progress}%`,validating:'서버에 보관됨 · 원본 검증 대기/처리 중',done:'업로드·검증 완료',failed:'실패',duplicate:'동일한 원본이 이미 있습니다.',skipped:'건너뜀',needs_file:'복구할 같은 파일을 다시 선택하세요.'}[job.state]}</p>
+ {job.state==='uploading'&&<progress className="w-full" value={job.progress} max={100} aria-label={`${job.name} 업로드 진행률`}/>}{job.error&&<p role="alert" className="text-xs text-destructive">{job.error}</p>}{job.state==='duplicate'&&<div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={()=>void duplicate(job,'link')}>기존 원본에 이 자료 연결</Button><Button size="sm" variant="ghost" onClick={()=>void duplicate(job,'skip')}>이 파일 건너뛰기</Button></div>}{job.state==='done'&&<a className="text-xs text-primary underline" href={`/#/meetings/${job.meetingId??job.id}`} target="_blank" rel="noreferrer">기록 열기</a>}</li>)}</ul>
+ {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}<p className="text-xs leading-5 text-muted-foreground">전송이 끝난 뒤 원본 검사는 창을 닫아도 이어집니다. 전송 도중 새로고침한 경우 파일을 다시 선택해야 하며, 이미 저장한 원본은 다시 전송하지 않습니다.</p><Button disabled={busy||!jobs.some(j=>j.file&&['waiting','failed'].includes(j.state))} onClick={()=>void start()}>{busy?'파일 전송 중':'미완료 파일 업로드'}</Button>
+ </DialogContent></Dialog>;
 }

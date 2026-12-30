@@ -1,5 +1,6 @@
 import { registerMeetingRoutes } from "./meetings/routes.js";
 import { registerArchiveRoutes } from "./archive/routes.js";
+import {registerMeetingMcp} from './meetings/mcp.js';
 import { registerCreditRoutes } from "./credit/routes.js";
 import { registerCompanionChatRoutes } from "./companion-chat.js";
 import type { Express } from "express";
@@ -25,6 +26,7 @@ const COLLECTION_DISABLED = process.env.DEPLOY_TARGET === "vercel";
 export function registerRoutes(app: Express) {
   registerMeetingRoutes(app);
   registerArchiveRoutes(app);
+  registerMeetingMcp(app);
   registerCompanionChatRoutes(app);
   registerCreditRoutes(app);
   registerCollaborationRoutes(app);

@@ -258,10 +258,10 @@ export class CollaborationEngine {
   }
 }
 
-export function indexedDraftStore(): DraftStore {
+export function indexedDraftStore(name = "fiscus-collaboration"): DraftStore {
   let opened: Promise<IDBDatabase> | undefined;
   const open = () => opened ??= new Promise((resolve, reject) => {
-    const req = indexedDB.open("fiscus-collaboration", 1);
+    const req = indexedDB.open(name, 1);
     req.onupgradeneeded = () => req.result.createObjectStore("drafts", { keyPath: "id" });
     req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error);
   });
