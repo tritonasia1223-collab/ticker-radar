@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "CHANGE-20261230-meeting-automatic-stt",
+  "title": "녹음 시간·업로드 자동 전사·기존 일괄 처리와 대용량 다운로드 검증",
+  "baseRef": "2afc862",
+  "requirement": "최신 사용자 6항목을 구현·검증한다. 시간은HH:MM:SS, 기존5파일재업로드없이duration/hash반영, 신규녹음은검사후전체화자시간전사자동대기열, 기존일괄전사/파일별실패재시도, 전체TXT/MD/JSON과변경피드,5원본전체GET/Range해시검증. 실제STT는CLOVA자격증명연결후만실행하고없는결과를제작하지않는다. 키발급공식절차/시간당·8h49·100h비용을구분한다.",
+  "acceptanceCriteria": [
+    "목록은15개요약만요청하고각파일용량옆HH:MM:SS를PC/모바일에표시한다.",
+    "새업로드검증이후자동전사요청이기기에의존하지않고유지되며키미설정상태를명시한다.",
+    "기존전사/교정본은보존하고같은원본유료중복제출을막는다.",
+    "CLOVAenko/화자/밀리초/전문/부스팅,장문전체파일요청과실패재시도를지원한다.",
+    "현재5파일전체바이트/SHA256과처음·중간·끝Range15건을실제검사한다.",
+    "음성서비스키가없을때실제전사URL/완료/정확도를통과했다고보고하지않는다."
+  ],
+  "requiredChecks": [
+    "npm.cmd run check",
+    "npm.cmd test",
+    "npm.cmd run build",
+    "node script/test-archive-native.mjs",
+    "node script/test-meeting-native.mjs",
+    "격리 실제DB+mock provider자동흐름",
+    "PC/390px브라우저시간표시"
+  ],
+  "requiresEvaluationDatabase": true,
+  "notes": "이전배포의수정·휴지통·MCP·버전보존기능과미커밋다른작업을유지한다. 정식서비스키는사용자가GitHubActions비밀설정에직접등록한다."
+}

@@ -91,7 +91,7 @@ try {
   if (serve) {
     if(process.argv.includes('--ui-only'))worker=setInterval(()=>{if(workerBusy)return;workerBusy=true;void processNext('browser-fixture').finally(()=>{workerBusy=false;});},3000);
     console.log(`Browser fixture ready: http://127.0.0.1:${address.port}/#/meetings`);
-    await new Promise<void>(done => { process.once("SIGINT", done); process.once("SIGTERM", done); });
+    await new Promise<void>(done => { process.once("SIGINT", done); process.once("SIGTERM", done);process.stdin.on("data",data=>{if(String(data).trim()==="stop")done();}); });
   }
 } finally {
   if(worker)clearInterval(worker);while(workerBusy)await new Promise(ok=>setTimeout(ok,100));await vite?.close();

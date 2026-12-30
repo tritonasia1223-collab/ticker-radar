@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { meetingPageNumber, visibleMeetingPages, MAX_RECORDING_BYTES } from "../shared/meetings";
+import { meetingPageNumber, visibleMeetingPages, MAX_RECORDING_BYTES, recordingDuration } from "../shared/meetings";
 import { meetingUploadSchema, inferRecordingDraft } from "../shared/meeting-upload";
 
 describe("meeting archive input boundaries", () => {
@@ -25,3 +25,5 @@ describe("meeting archive input boundaries", () => {
     expect(visibleMeetingPages(1, 1)).toEqual([1]);
   });
 });
+
+describe('recording duration formatting',()=>{it('uses HH:MM:SS without wrapping hours after a day',()=>{expect(recordingDuration(9019000)).toBe('02:30:19');expect(recordingDuration(90061000)).toBe('25:01:01');expect(recordingDuration(0)).toBe('00:00:00');});it('does not invent durations for unverified originals',()=>{expect(recordingDuration(null)).toBe('시간 확인 중');expect(recordingDuration(NaN)).toBe('시간 확인 중');});});

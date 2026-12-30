@@ -6,7 +6,7 @@ export type TranscriptPage = {
 export type PublicRecording = {
   recording_id: string; part_no: number; original_name: string|null; content_type: string|null; byte_size: number|null;
   audio_status: "available"|"missing"; audio_url: string|null; download_url: string|null;
-  duration_ms: number|null; sha256: string|null; transcription_status: string;
+  duration_ms: number|null; sha256: string|null; transcription_status: string; transcription_blocked_reason?:string|null; transcription_job_id?:string|null;
   transcript_version: number | null; transcript_url: string | null; review_status: string | null;
 };
 export type PublicMeeting = {

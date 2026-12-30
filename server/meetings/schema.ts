@@ -1,3 +1,4 @@
+import {DEFAULT_SPEECH_WORDS} from './automatic.js';
 import type postgres from 'postgres';
 export async function initializeMeetingWorkflow(sql:postgres.TransactionSql){
   await sql.unsafe(`CREATE TABLE IF NOT EXISTS meeting_meetings(id uuid PRIMARY KEY,title text NOT NULL,meeting_date date,topics jsonb NOT NULL DEFAULT '[]',period text NOT NULL DEFAULT '',research_enabled boolean NOT NULL DEFAULT true,related_sources jsonb NOT NULL DEFAULT '[]',recording_order jsonb NOT NULL DEFAULT '[]',version bigint NOT NULL DEFAULT 0,created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),uploaded_at timestamptz NOT NULL DEFAULT clock_timestamp(),deleted_at timestamptz,purged_at timestamptz,merged_into uuid REFERENCES meeting_meetings(id));
@@ -25,6 +26,8 @@ export async function initializeMeetingWorkflow(sql:postgres.TransactionSql){
   ALTER TABLE meeting_recordings ADD COLUMN IF NOT EXISTS expected_sha256 text,ADD COLUMN IF NOT EXISTS restore_original_name text;
   CREATE INDEX IF NOT EXISTS meeting_jobs_recording ON meeting_jobs(recording_id,type,created_at DESC);
   CREATE TABLE IF NOT EXISTS meeting_import_parts(id uuid NOT NULL,recording_id uuid NOT NULL,part_no integer NOT NULL,payload jsonb NOT NULL,byte_size integer NOT NULL,created_at timestamptz NOT NULL DEFAULT clock_timestamp(),PRIMARY KEY(id,part_no));ALTER TABLE meeting_import_parts ENABLE ROW LEVEL SECURITY`);
+  await sql.unsafe(`CREATE TABLE IF NOT EXISTS meeting_automation_settings(id integer PRIMARY KEY CHECK(id=1),doc jsonb NOT NULL,version integer NOT NULL DEFAULT 1,updated_at timestamptz NOT NULL DEFAULT clock_timestamp());ALTER TABLE meeting_automation_settings ENABLE ROW LEVEL SECURITY`);
+  await sql.unsafe(`INSERT INTO meeting_automation_settings(id,doc) VALUES(1,$1) ON CONFLICT(id) DO NOTHING`,[sql.json({enabled:true,provider:'clova',boostWords:DEFAULT_SPEECH_WORDS})]);
   await sql.unsafe(`CREATE OR REPLACE FUNCTION meeting_legacy_recording_group() RETURNS trigger LANGUAGE plpgsql AS $owned$
   BEGIN
     PERFORM pg_advisory_xact_lock(hashtextextended('meeting:'||coalesce(NEW.meeting_id,NEW.id)::text,0));

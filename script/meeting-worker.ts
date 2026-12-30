@@ -3,6 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {resolve} from 'node:path';
 import {config,parse} from 'dotenv';
 import {withMeetings} from '../server/meetings/storage.js';
+import {sweepAutomaticSpeech,speechProviderConfigured} from '../server/meetings/automatic.js';
 import {processNext,cleanupWorker} from '../server/meetings/processor.js';
 import {ffmpeg,ffprobe} from '../server/meetings/media.js';
 config({path:process.env.DOTENV_CONFIG_PATH||'.env'});
@@ -14,6 +15,6 @@ let wake:(()=>void)|undefined;process.stdin.on('data',data=>{if(String(data).tri
 const tools=await Promise.all([access(ffmpeg()).then(()=>true,()=>false),access(ffprobe()).then(()=>true,()=>false)]);
 const capabilities={media:tools.every(Boolean),transcription:{openai:!!process.env.OPENAI_API_KEY,clova:!!(process.env.CLOVA_SPEECH_SECRET&&process.env.CLOVA_SPEECH_INVOKE_URL)},analysis:!!(process.env.OPENAI_API_KEY||process.env.ANTHROPIC_API_KEY),mode:process.env.GITHUB_ACTIONS?'scheduled':'continuous'};
 const health=()=>withMeetings(repo=>repo.sql.unsafe(`INSERT INTO meeting_worker_health(id,last_seen,capabilities) VALUES($1,clock_timestamp(),$2) ON CONFLICT(id) DO UPDATE SET last_seen=excluded.last_seen,capabilities=excluded.capabilities`,[process.env.GITHUB_ACTIONS?'github-actions':owner,repo.sql.json(capabilities)]));
-await health();const heartbeat=setInterval(()=>{void health().catch(()=>{});},30000);let cleaned=0;
-try{while(!stopping&&(!drain||Date.now()<deadline)){const result=await processNext(owner);if(result)console.log(JSON.stringify(result));if(Date.now()-cleaned>60000){await cleanupWorker();cleaned=Date.now();}if(once||drain&&!result)break;if(!result)await new Promise<void>(ok=>{const timer=setTimeout(()=>{wake=undefined;ok();},5000);wake=()=>{clearTimeout(timer);wake=undefined;ok();};});}}
+await health();await withMeetings(repo=>sweepAutomaticSpeech(repo.sql,speechProviderConfigured()));const heartbeat=setInterval(()=>{void health().catch(()=>{});},30000);let cleaned=0,swept=Date.now();
+try{while(!stopping&&(!drain||Date.now()<deadline)){if(Date.now()-swept>30000){await withMeetings(repo=>sweepAutomaticSpeech(repo.sql,speechProviderConfigured()));swept=Date.now();}const result=await processNext(owner);if(result)console.log(JSON.stringify(result));if(Date.now()-cleaned>60000){await cleanupWorker();cleaned=Date.now();}if(once)break;if(drain&&!result){const [pending]=await withMeetings(repo=>repo.sql.unsafe(`SELECT EXISTS(SELECT 1 FROM meeting_jobs WHERE state IN('queued','waiting') AND next_run<=now()+interval '30 seconds') AS soon`));if(!pending.soon)break;}if(!result)await new Promise<void>(ok=>{const timer=setTimeout(()=>{wake=undefined;ok();},5000);wake=()=>{clearTimeout(timer);wake=undefined;ok();};});}}
 finally{clearInterval(heartbeat);if(!process.env.GITHUB_ACTIONS)await withMeetings(repo=>repo.sql.unsafe(`DELETE FROM meeting_worker_health WHERE id=$1`,[owner]));}

@@ -44,3 +44,11 @@
 전용 초기화 `script/db-push-meetings.ts`는 `meeting_transcript_versions`, `meeting_transcript_segments`를 추가하고 RLS를 활성화한다. 기존 연구 데이터에는 DDL·UPDATE를 하지 않는다. 이전 앱으로 복귀할 때는 앱 버전을 되돌리고 추가 테이블·Blob 객체를 보존한다. 공유 DB 전체 schema push나 자동 DROP은 하지 않는다. 원본 공개를 중단해야 하면 해당 UUID의 API 노출과 객체를 함께 정리하고 이미 내려받은 사본의 회수는 별도로 취급한다.
 
 원본 ZIP·서명 백업·휴지통 및 작업자 운영은 [회의 기록 운영](MEETINGS.md)을 참고한다. 의도적인 차이와 실제 음성 미검증 항목은 [명세 대조](MEETINGS-SPEC-CROSSCHECK.md)에 구분했다.
+
+## 자동 전사 상태
+
+공개 회의의 recordings에는 검증된 `duration_ms`, `sha256`, 현재 `transcription_status`, `transcript_version`, `transcript_url`을 제공한다. 음성 서비스 연결 대기는 `transcription_status: "queued"`, `transcription_blocked_reason: "provider_not_configured"`로 구분한다. 실제 결과가 없으면 version/URL은 null이다. 원본 변경 없이 신규 전사·교정·활성 버전 변경은 상위 회의와 /changes에 반영한다.
+
+전사 전문은 `/recordings/{recording_id}/transcript?format=txt`, `format=md`, `format=json&download=true`로 받는다. 기본 JSON 페이지는 반드시 버전을 고정하고 next_url을 끝까지 순회한다. 연구 인용에는 version과 segment_id가 고정된 source_url을 사용한다.
+
+원본 audio URL은 해당 파일 범위의 Blob 읽기 URL로 직접 한 번 리다이렉트한다. 음성을 서버리스 함수에 통과시키지 않으며, 불필요한 중간 API 조회를 제거했다. 기존 5파일의 전체 수신·SHA-256과 앞/중간/끝 Range는 실제 검사했으며, ChatGPT의 음성 분석 제한은 이 HTTP 검사와 구별한다.

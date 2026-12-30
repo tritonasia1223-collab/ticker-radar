@@ -23,7 +23,8 @@
     "node script/test-archive-native.mjs",
     "npx.cmd tsx script/test-meetings-db.ts",
     "node script/test-meeting-native.mjs",
-    "npx.cmd tsx script/test-meeting-media.ts"
+    "npx.cmd tsx script/test-meeting-media.ts",
+    "npx.cmd tsx script/test-meeting-manifest.ts"
   ],
   "requiresEvaluationDatabase": true,
   "notes": "연구소 자동 게시는 구현하지 않는다. 데이터 보관 위치 차이·공개 업로드·15개 목록·직접 파일 URL 차이는 최종 명세 대조에 기록한다."

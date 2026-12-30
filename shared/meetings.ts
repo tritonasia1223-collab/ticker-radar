@@ -34,3 +34,5 @@ export function recordingSize(bytes: number) {
 export function titleFromRecording(name: string) {
   return name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").trim().slice(0, 200);
 }
+
+export function recordingDuration(ms:number|null|undefined){if(ms==null||!Number.isFinite(ms)||ms<0)return '시간 확인 중';const seconds=Math.floor(ms/1000);return [Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(value=>String(value).padStart(2,'0')).join(':');}
