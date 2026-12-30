@@ -8,7 +8,7 @@ import {spawn} from 'node:child_process';
 import {Readable,Transform} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
 import {createHash} from 'node:crypto';
-import {get,put,del,head,list} from '@vercel/blob';
+import {get,put,del,head,list,BlobNotFoundError} from '@vercel/blob';
 import {MAX_RECORDING_BYTES} from '../../shared/meetings.js';
 const require=createRequire(import.meta.url);
 export const ffmpeg=()=>process.env.FFMPEG_PATH||require('ffmpeg-static');
@@ -22,8 +22,8 @@ export async function saveObject(path:string,file:string,type:string,mode:'blob'
   if(mode==='blob'){const saved=await put(path,createReadStream(file),{access:'private',addRandomSuffix:false,allowOverwrite:true,contentType:type,multipart:true});return saved.pathname;}
   const target=localObject(path);await mkdir(dirname(target),{recursive:true});await pipeline(createReadStream(file),createWriteStream(target,{flags:'w'}));return path;
 }
-export async function deleteObject(path:string,mode:string){if(!/^(meetings|meeting-raw|meeting-downloads)\/[a-f0-9-]{36}\//i.test(path))throw new Error('UNOWNED_OBJECT_PATH');if(mode==='local')await rm(localObject(path),{force:true});else await del(path);}
-export async function objectExists(path:string,mode:string){if(mode==='local')return stat(localObject(path)).then(()=>true,()=>false);try{await head(path);return true;}catch(error:any){if(error.name==='BlobNotFoundError')return false;throw error;}}
+export async function deleteObject(path:string,mode:string){if(!/^(meetings|meeting-raw|meeting-downloads)\/[a-f0-9-]{36}\//i.test(path))throw new Error('UNOWNED_OBJECT_PATH');if(mode==='local')await rm(localObject(path),{force:true});else try{await del(path);}catch(error){if(!(error instanceof BlobNotFoundError))throw error;}}
+export async function objectExists(path:string,mode:string){if(mode==='local')return stat(localObject(path)).then(()=>true,()=>false);try{await head(path);return true;}catch(error:any){if(error instanceof BlobNotFoundError||error.name==='BlobNotFoundError')return false;throw error;}}
 export async function workerDirectory(jobId:string){if(!/^[a-f0-9-]{36}$/.test(jobId))throw new Error('INVALID_JOB_ID');const directory=await mkdtemp(join(tmpdir(),'fiscus-job-'+jobId+'-'));return {path:directory,async close(){const target=resolve(directory),root=resolve(tmpdir())+sep;if(!target.startsWith(root+'fiscus-job-'+jobId+'-'))throw new Error('UNOWNED_TEMP_PATH');await rm(target,{recursive:true,force:true});}};}
 export function runMedia(command:string,args:string[],timeout=10*60_000):Promise<string>{return new Promise((ok,fail)=>{const child=spawn(command,args,{shell:false,windowsHide:true,stdio:['ignore','pipe','pipe']});let output='';const append=(chunk:Buffer)=>{output=(output+chunk.toString()).slice(-256000);};child.stdout.on('data',append);child.stderr.on('data',append);child.once('error',()=>fail(new Error('MEDIA_TOOL_UNAVAILABLE')));const timer=setTimeout(()=>child.kill(),timeout);child.once('close',code=>{clearTimeout(timer);code===0?ok(output):fail(new Error('INVALID_AUDIO_OR_MEDIA_TIMEOUT'));});});}
 export async function materialize(item:{objectPath:string;mode:string;byteSize:number},file:string){let bytes=0;const hash=createHash('sha256');await pipeline(await objectStream(item),new Transform({transform(chunk,_encoding,next){bytes+=chunk.length;if(bytes>Math.min(MAX_RECORDING_BYTES,item.byteSize))return next(new Error('ORIGINAL_SIZE_MISMATCH'));hash.update(chunk);next(null,chunk);}}),createWriteStream(file,{flags:'wx'}));if(bytes!==item.byteSize)throw new Error('ORIGINAL_SIZE_MISMATCH');return {sha256:hash.digest('hex'),bytes};}
