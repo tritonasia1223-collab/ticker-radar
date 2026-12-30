@@ -56,3 +56,11 @@ npx.cmd tsx script/test-meetings-db.ts --serve
 사용자가 2026-12-29 운영 배포를 요청했다. 최신 운영 커밋 `ab4dc39`에서 `agent/CHANGE-20261229-meeting-release` 작업트리를 만들어 이 기능만 이식했다. 운영 코드의 타입 검사·앱/서버 빌드·98개 파일의 테스트 740건이 통과했다. 공식 Blob SDK의 런타임 요구사항과 로컬 검증 환경에 맞춰 Node.js 24.x를 명시했다.
 
 운영 DB의 `meeting_recordings` 테이블과 인덱스, RLS를 전용 초기화 스크립트로 준비했다. 기존 연구 테이블과 자료는 수정하지 않았다. 현재 Vercel CLI와 연결 브라우저는 모두 로그아웃 상태여서 Blob 저장소 생성·프로젝트 연결은 미완료다. 이 상태에서는 목록·상세 화면은 동작하며 업로드 버튼은 저장소 연결 전까지 비활성 상태를 표시한다. 저장소 연결 후 운영에서 실제 파일 왕복 검증이 필요하다.
+
+운영 커밋 `1ae3663`을 master에 반영했고 Vercel 배포 `HdRqzpNSs9Xv3vbC5sdtdC4jaGM7`의 성공 상태를 확인했다. `https://ticker-radar-five.vercel.app/api/meetings?page=1`은 HTTP 200, pageSize 15, total 0으로 응답한다. 운영 앱 번들에 목록·상세 라우트가 포함된 것도 확인했다. `uploadEnabled:false`로, 파일 저장소 연결 및 실제 업로드 검증은 아직 완료하지 않았다. Vercel CLI 공식 기기 인증 로그인을 시작했으며 사용자 계정 인증 완료 후 저장소 연결을 계속한다.
+
+## 2026-12-30 저장소 연결과 호환성 보완
+
+사용자 인증을 완료하고 기존 ticker-radar 프로젝트에 전용 비공개 Blob 저장소 `fiscus-meetings`를 연결했다. 운영·미리보기·개발 환경에 서버 전용 연결 변수를 적용했으며 비밀값은 Git과 문서에 기록하지 않는다. 설정 적용 배포 `FxvQKeJx4kXxEHby6UHi443masjt`가 성공했고 운영 목록 API가 `uploadEnabled:true`로 응답했다. 실제 브라우저에서 1,644바이트 및 6,291,500바이트의 무음 WAV 두 개를 로그인 없이 업로드했다.
+
+한글 파일명은 Blob SDK 3.0.1의 atob JSON 디코더에서 UTF-8 바이트를 Latin-1으로 해석해 읽기 링크의 경로 비교가 실패했다. `script/patch-blob-utf8.mjs`는 해당 JSON 문자열 디코더만 UTF-8로 보완한다. 개별 파일 범위 검사·서명 구현·검증·저장소 접근 범위는 변경하지 않는다. SDK 버전을 3.0.1로 고정하며 설치 후 ESM/CJS 두 디코더를 확인하고, 구조·버전이 달라지면 설치를 중단해 재검토를 요구한다. 잘못된 UTF-8은 거부한다. 한글·일본어·악센트·이모지·ASCII 경로 및 잘못된 바이트의 회귀 검증을 추가했다. 보완 후 동일한 개별 파일 범위의 읽기 URL로 HTTP 206 및 원본 44바이트 구간 응답을 확인했다. 저장소 전체 범위 위임은 사용하지 않는다.

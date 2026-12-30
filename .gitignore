@@ -27,3 +27,4 @@ script/cap-history/
 
 # 카드 데이터 내보내기(Claude Project 업로드용, 커밋 금지)
 script/cap-export/
+.vercel/
