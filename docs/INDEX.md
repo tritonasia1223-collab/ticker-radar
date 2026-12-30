@@ -5,6 +5,7 @@
 | 현재 안내 | 내용 |
 |---|---|
 | [회의 기록](MEETINGS.md) | 공개 녹음 업로드, 최신순 15개 목록, 상세 재생·다운로드와 저장소 연결 |
+| [AI 자료 읽기 API](ARCHIVE-API.md) | 인증 없는 회의·전사문·경제 연구 수집, 전체 내보내기와 실제 ChatGPT 검증 범위 |
 | [프로젝트 README](../README.md) | 기능 상태, 실행·검증·운영 원칙 |
 | [표준 저장 아키텍처](STORAGE-ARCHITECTURE.md) | DB 확정본·기기 초안·충돌 방지·페이지별 동기화; 신규 편집 기능의 기본 규약 |
 | [Warm-prism 디자인 시스템](../client/src/lib/warm-prism/SKILL.md) | 보관 중인 독립 모듈; 현재 사이트에는 미적용 (11/19 롤백) |

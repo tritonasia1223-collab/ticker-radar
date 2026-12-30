@@ -8,6 +8,8 @@ import { join, resolve, sep } from "node:path";
 import postgres from "postgres";
 import express from "express";
 import { registerMeetingRoutes } from "../server/meetings/routes.js";
+import { registerArchiveRoutes } from "../server/archive/routes.js";
+import { checkArchive } from "./verify-archive-http.js";
 import { withMeetings } from "../server/meetings/storage.js";
 import type { MeetingDetail, MeetingPage, UploadTicket } from "../shared/meetings.js";
 
@@ -20,7 +22,7 @@ process.env.MEETINGS_TEST_SCHEMA = schema;
 process.env.MEETINGS_LOCAL_DIR = directory;
 process.env.NODE_ENV = "test";
 delete process.env.BLOB_READ_WRITE_TOKEN;
-const app = express(); app.use(express.json()); registerMeetingRoutes(app);
+const app = express(); app.use(express.json({limit:"2mb"})); registerArchiveRoutes(app); registerMeetingRoutes(app);
 let server: ReturnType<typeof app.listen> | undefined;
 let vite: { close: () => Promise<void> } | undefined;
 let created = false;
@@ -32,14 +34,15 @@ try {
   recording.write("RIFF", 0); recording.writeUInt32LE(recording.length - 8, 4); recording.write("WAVEfmt ", 8);
   recording.writeUInt32LE(16, 16); recording.writeUInt16LE(1, 20); recording.writeUInt16LE(1, 22);
   recording.writeUInt32LE(8000, 24); recording.writeUInt32LE(16000, 28); recording.writeUInt16LE(2, 32); recording.writeUInt16LE(16, 34); recording.write("data", 36); recording.writeUInt32LE(1600, 40);
-  await withMeetings(async repo => { for (let i = 0; i < 31; i++) {
+  const archiveOnly = process.argv.includes("--archive-only") || process.argv.includes("--serve-only");
+  await withMeetings(async repo => { for (let i = 0; i < (archiveOnly ? 3 : 31); i++) {
     const id = randomUUID();
     const item = await repo.prepare({ id, title: `검증용 회의 ${String(i + 1).padStart(2, "0")}`, meetingDate: "2026-12-29", originalName: `meeting-${i + 1}.wav`, byteSize: recording.length }, "local");
     await repo.finish(id);
     await mkdir(join(directory, "meetings", id), { recursive: true });
     await writeFile(join(directory, item.objectPath), recording);
   } });
-  const serve = process.argv.includes("--serve");
+  const serve = process.argv.includes("--serve") || process.argv.includes("--serve-only");
   if (serve) {
     const { createServer } = await import("vite");
     const instance = await createServer({ configFile: resolve("vite.config.ts"), server: { middlewareMode: true }, appType: "spa" });
@@ -50,6 +53,11 @@ try {
   server = await new Promise<ReturnType<typeof app.listen>>(ok => { const handle = app.listen(serve ? 5188 : 0, "127.0.0.1", () => ok(handle)); });
   const address = server.address(); assert.ok(address && typeof address === "object");
   const base = `http://127.0.0.1:${address.port}/api/meetings`;
+  process.env.ARCHIVE_PUBLIC_ORIGIN = `http://127.0.0.1:${address.port}`;
+  if (archiveOnly) {
+    const first = await fetch(base).then(res=>res.json()) as MeetingPage;
+    await checkArchive(process.env.ARCHIVE_PUBLIC_ORIGIN,first.items[0].id);
+  } else {
   const getPage = (page: number) => fetch(`${base}?page=${page}`).then(res => res.json()) as Promise<MeetingPage>;
   const first = await getPage(1), second = await getPage(2), last = await getPage(3);
   assert.equal(first.total, 31); assert.equal(first.items.length, 15); assert.equal(second.items.length, 15); assert.equal(last.items.length, 1);
@@ -80,6 +88,8 @@ try {
   assert.equal((await fetch(`${base}/${randomUUID()}`)).status, 404);
   assert.equal((await post("/uploads", { ...input, id: randomUUID(), originalName: "unsafe.html" })).status, 400);
   console.log("PASS: isolated Postgres + anonymous upload + durable file + idempotent completion + latest order + 15-item pagination + range/download");
+  await checkArchive(process.env.ARCHIVE_PUBLIC_ORIGIN,id);
+  }
   if (serve) {
     console.log(`Browser fixture ready: http://127.0.0.1:${address.port}/#/meetings`);
     await new Promise<void>(done => { process.once("SIGINT", done); process.once("SIGTERM", done); });

@@ -77,6 +77,7 @@ function AppRouter() {
         <Route path="/liquidity-read" component={LiquidityRead} />
         <Route path="/meetings" component={Meetings} />
         <Route path="/meetings/page/:page" component={Meetings} />
+        <Route path="/meetings/:id/transcript/:version/:segment" component={MeetingDetail} />
         <Route path="/meetings/:id/from/:page" component={MeetingDetail} />
         <Route path="/meetings/:id" component={MeetingDetail} />
         <Route path="/world" component={World} />

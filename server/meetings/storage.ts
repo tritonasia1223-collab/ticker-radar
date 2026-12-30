@@ -15,7 +15,7 @@ function decode(row: Record<string, any>): StoredMeeting {
   return { ...row, uploadedAt: row.uploadedAt ? new Date(row.uploadedAt).toISOString() : "" } as StoredMeeting;
 }
 export class MeetingRepository {
-  constructor(private sql: postgres.TransactionSql) {}
+  constructor(readonly sql: postgres.TransactionSql) {}
   async initialize() {
     await this.sql.unsafe(`CREATE TABLE IF NOT EXISTS meeting_recordings (
       id UUID PRIMARY KEY, title TEXT NOT NULL, meeting_date DATE, original_name TEXT NOT NULL,
@@ -28,6 +28,19 @@ export class MeetingRepository {
     await this.sql.unsafe(`CREATE INDEX IF NOT EXISTS meeting_recordings_latest ON meeting_recordings (uploaded_at DESC, id DESC) WHERE state='ready'`);
     // No direct anonymous PostgREST access; this app's server is the only metadata writer.
     await this.sql.unsafe(`ALTER TABLE meeting_recordings ENABLE ROW LEVEL SECURITY`);
+    await this.sql.unsafe(`CREATE TABLE IF NOT EXISTS meeting_transcript_versions (
+      id UUID PRIMARY KEY, recording_id UUID NOT NULL REFERENCES meeting_recordings(id) ON DELETE CASCADE,
+      version INTEGER NOT NULL CHECK(version > 0), source TEXT NOT NULL DEFAULT 'external',
+      body TEXT NOT NULL, content_hash TEXT NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp(),
+      UNIQUE(recording_id,version), UNIQUE(recording_id,content_hash)
+    )`);
+    await this.sql.unsafe(`CREATE TABLE IF NOT EXISTS meeting_transcript_segments (
+      transcript_id UUID NOT NULL REFERENCES meeting_transcript_versions(id) ON DELETE CASCADE,
+      segment_id TEXT NOT NULL, seq INTEGER NOT NULL, speaker TEXT, start_ms BIGINT, end_ms BIGINT, text TEXT NOT NULL,
+      PRIMARY KEY(transcript_id,seq), UNIQUE(transcript_id,segment_id)
+    )`);
+    await this.sql.unsafe(`ALTER TABLE meeting_transcript_versions ENABLE ROW LEVEL SECURITY`);
+    await this.sql.unsafe(`ALTER TABLE meeting_transcript_segments ENABLE ROW LEVEL SECURITY`);
   }
   async get(id: string) {
     const rows = await this.sql.unsafe(`SELECT ${columns} FROM meeting_recordings WHERE id=$1`, [id]);

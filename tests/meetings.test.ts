@@ -1,8 +1,16 @@
 import { describe, it, expect } from "vitest";
 import { meetingPageNumber, visibleMeetingPages, MAX_RECORDING_BYTES } from "../shared/meetings";
-import { meetingUploadSchema } from "../shared/meeting-upload";
+import { meetingUploadSchema, inferRecordingDraft } from "../shared/meeting-upload";
 
 describe("meeting archive input boundaries", () => {
+  it("suggests unambiguous filename dates without inventing titles or merging parts", () => {
+    expect(inferRecordingDraft("260702_미국경제 2000~2008-1.m4a")).toMatchObject({ date: "2026-07-02", title: "미국경제 2000~2008-1", inferredDate: true });
+    expect(inferRecordingDraft("2026-12-29_유로달러.mp3")).toMatchObject({ date: "2026-12-29", title: "유로달러" });
+    expect(inferRecordingDraft("260824_171533.m4a")).toMatchObject({ date: "2026-08-24", title: "260824 171533" });
+    expect(inferRecordingDraft("0430_회의.m4a")).toMatchObject({ date: "", needsDateReview: true });
+    expect(inferRecordingDraft("260230_잘못된 날짜.wav")).toMatchObject({ date: "", needsDateReview: true });
+    expect(inferRecordingDraft("날짜 없는 회의.wav")).toMatchObject({ date: "", title: "날짜 없는 회의" });
+  });
   it("rejects corrupt dates and files that cannot be archived", () => {
     const base = { id: crypto.randomUUID(), title: "회의", meetingDate: "2026-12-29", originalName: "회의.M4A", byteSize: 42 };
     expect(meetingUploadSchema.safeParse(base).success).toBe(true);
