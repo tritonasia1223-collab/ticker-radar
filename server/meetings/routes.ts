@@ -54,8 +54,10 @@ const route = (work: (req: Request, res: Response) => Promise<unknown>) => async
 export function registerMeetingRoutes(app: Express) {
   registerMeetingWorkflowRoutes(app);
   app.get("/api/meetings", route(async (req, res) => {
+    const started=performance.now();
     if(req.query.trash==='true')await requireAdmin(req);
     const page = await withMeetings(repo => meetingList(repo.sql,meetingPageNumber(req.query.page),req.query));
+    res.set('Server-Timing',`meeting-list;dur=${(performance.now()-started).toFixed(1)}`);
     res.json({ ...page, uploadEnabled: !!meetingStorageMode() });
   }));
   // Open contribution is intentional: the user explicitly authorized every site visitor to upload.

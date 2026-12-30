@@ -16,8 +16,20 @@ const scope=`m.merged_into IS NULL AND m.purged_at IS NULL AND (($9::boolean AND
  OR $6 IN('queued','running','failed') AND EXISTS(SELECT 1 FROM meeting_jobs j JOIN meeting_recordings r ON r.id=j.recording_id LEFT JOIN meeting_jobs child ON child.id::text=j.outputs->>'childJobId' WHERE r.meeting_id=m.id AND j.type IN('transcribe','reuse_transcript','auto_transcribe') AND (($6='queued' AND coalesce(child.state,j.state) IN('queued','waiting','awaiting_configuration','waiting_validation','paused') AND NOT(coalesce(child.state,j.state)='waiting' AND EXISTS(SELECT 1 FROM meeting_job_parts p WHERE p.job_id=coalesce(child.id,j.id) AND (p.request_token IS NOT NULL OR p.state IN('running','callback','succeeded'))))) OR ($6='failed' AND coalesce(child.state,j.state) IN('failed','needs_attention')) OR ($6='running' AND (coalesce(child.state,j.state)='running' OR coalesce(child.state,j.state)='waiting' AND EXISTS(SELECT 1 FROM meeting_job_parts p WHERE p.job_id=coalesce(child.id,j.id) AND (p.request_token IS NOT NULL OR p.state IN('running','callback','succeeded')))))) AND j.id=(SELECT id FROM meeting_jobs latest WHERE latest.type IN('transcribe','reuse_transcript','auto_transcribe') AND latest.recording_id=r.id ORDER BY latest.created_at DESC LIMIT 1)))
  AND ($7='all' OR EXISTS(SELECT 1 FROM meeting_recordings r JOIN meeting_transcript_versions v ON v.recording_id=r.id AND v.version=r.active_transcript_version WHERE r.meeting_id=m.id AND v.review_status=$7))`;
 export async function meetingList(sql:postgres.TransactionSql,requested:number,input:any={}){
-  const {params}=filterQuery(input),[count]=await sql.unsafe(`SELECT count(*)::int AS total FROM meeting_meetings m WHERE ${scope}`,params),total=Number(count.total),totalPages=Math.max(1,Math.ceil(total/15)),page=Math.min(requested,totalPages);
-  const rows=await sql.unsafe(`SELECT m.id,m.title,m.meeting_date::text AS "meetingDate",m.uploaded_at AS "uploadedAt",m.version::float8 AS version,m.topics,m.research_enabled AS "researchEnabled",m.deleted_at AS "deletedAt",
+  const {params}=filterQuery(input);
+  // Count and select the bounded page in one round trip. Only matching IDs and
+  // upload times are materialized; file summaries are built after LIMIT 15.
+  const [result]=await sql.unsafe(`WITH filtered AS MATERIALIZED (
+    SELECT m.id,m.uploaded_at FROM meeting_meetings m WHERE ${scope}
+  ), totals AS (SELECT count(*)::int AS total FROM filtered), bounds AS (
+    SELECT total,greatest(1,ceil(total::numeric/15)::int) AS total_pages FROM totals
+  ), pagination AS (
+    SELECT total,total_pages,least($10::int,total_pages) AS page FROM bounds
+  ), selected AS (
+    SELECT id FROM filtered ORDER BY uploaded_at DESC,id DESC LIMIT 15 OFFSET ((SELECT page FROM pagination)-1)*15
+  ) SELECT pagination.total,pagination.total_pages AS "totalPages",pagination.page,
+    coalesce((SELECT jsonb_agg(item ORDER BY item."uploadedAt" DESC,item.id DESC) FROM (
+    SELECT m.id,m.title,m.meeting_date::text AS "meetingDate",m.uploaded_at AS "uploadedAt",m.version::float8 AS version,m.topics,m.research_enabled AS "researchEnabled",m.deleted_at AS "deletedAt",
     (SELECT count(*)::int FROM meeting_recordings r WHERE r.meeting_id=m.id AND r.state='ready' AND r.deleted_at IS NULL) AS "fileCount",
     coalesce((SELECT sum(CASE WHEN r.audio_status='available' THEN coalesce(a.byte_size,r.byte_size) ELSE 0 END)::float8 FROM meeting_recordings r LEFT JOIN meeting_assets a ON a.id=r.asset_id WHERE r.meeting_id=m.id AND r.state='ready' AND r.deleted_at IS NULL),0) AS "byteSize",
     (SELECT sum(a.duration_ms)::float8 FROM meeting_recordings r JOIN meeting_assets a ON a.id=r.asset_id WHERE r.meeting_id=m.id AND r.deleted_at IS NULL) AS "durationMs",
@@ -27,8 +39,9 @@ export async function meetingList(sql:postgres.TransactionSql,requested:number,i
     (SELECT j.state FROM meeting_jobs j WHERE j.meeting_id=m.id AND j.type IN('transcribe','reuse_transcript','auto_transcribe') ORDER BY j.created_at DESC LIMIT 1) AS "transcriptionJobState",
     coalesce((SELECT jsonb_agg(jsonb_build_object('id',r.id,'partNo',r.part_no,'originalName',r.original_name,'audioStatus',r.audio_status,'byteSize',CASE WHEN r.audio_status='available' THEN coalesce(a.byte_size,r.byte_size) ELSE 0 END,'durationMs',a.duration_ms,'activeVersion',r.active_transcript_version,'speechJob',${speechJobSql('r')}) ORDER BY r.part_no,r.id) FROM meeting_recordings r LEFT JOIN meeting_assets a ON a.id=r.asset_id WHERE r.meeting_id=m.id AND r.state='ready' AND r.deleted_at IS NULL),'[]'::jsonb) AS recordings,
     CASE WHEN $2='' THEN NULL ELSE (SELECT jsonb_build_object('recordingId',r.id,'version',v.version,'segmentId',s.segment_id,'seq',s.seq,'startMs',s.start_ms,'text',substring(s.text from greatest(1,strpos(lower(s.text),lower($2))-80) for 240),'partNo',r.part_no) FROM meeting_recordings r JOIN meeting_transcript_versions v ON v.recording_id=r.id AND v.version=r.active_transcript_version JOIN meeting_transcript_segments s ON s.transcript_id=v.id WHERE r.meeting_id=m.id AND s.text ILIKE $1 ORDER BY r.part_no,s.seq LIMIT 1) END AS match
-    FROM meeting_meetings m WHERE ${scope} ORDER BY m.uploaded_at DESC,m.id DESC LIMIT 15 OFFSET $10`,[...params,(page-1)*15]);
-  return {items:rows.map(r=>({...r,recordings:r.recordings.map(({speechJob,...item}:any)=>({...item,transcriptionStatus:recordingSpeechState(item.activeVersion,speechJob),transcriptionBlockedReason:speechJob?.blockedReason??null,transcriptionJobId:speechJob?.id??null})),uploadedAt:iso(r.uploadedAt),deletedAt:iso(r.deletedAt)})),total,totalPages,page,pageSize:15};
+    FROM selected JOIN meeting_meetings m ON m.id=selected.id
+    ) item),'[]'::jsonb) AS items FROM pagination`,[...params,requested]);
+  return {items:result.items.map((r:any)=>({...r,recordings:r.recordings.map(({speechJob,...item}:any)=>({...item,transcriptionStatus:recordingSpeechState(item.activeVersion,speechJob),transcriptionBlockedReason:speechJob?.blockedReason??null,transcriptionJobId:speechJob?.id??null})),uploadedAt:iso(r.uploadedAt),deletedAt:iso(r.deletedAt)})),total:Number(result.total),totalPages:Number(result.totalPages),page:Number(result.page),pageSize:15};
 }
 export function publicMeeting(view:any){
   const root=archiveOrigin(),records=view.recordings.filter((r:any)=>r.stored!==false).map((r:any)=>{const id=r.id,available=r.audioStatus==='available'&&['stored','duplicate'].includes(r.uploadStatus),audio=root+'/api/v1/recordings/'+id+'/audio',version=r.activeVersion;

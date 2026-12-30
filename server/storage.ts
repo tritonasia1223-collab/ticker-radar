@@ -23,6 +23,8 @@ let _db: ReturnType<typeof drizzle> | null = null;
 let _client: ReturnType<typeof postgres> | null = null;
 type DatabaseContext = { client: ReturnType<typeof postgres> | null; database: ReturnType<typeof drizzle> | null };
 const requestDatabase = new AsyncLocalStorage<DatabaseContext>();
+/** Borrow only within the active invocation; its owner closes it after the response. */
+export function requestDatabaseClient() { return requestDatabase.getStore()?.client ?? null; }
 let serverlessEntry = false;
 export function configureServerlessDatabase() { serverlessEntry = true; }
 export function databasePoolMode() {

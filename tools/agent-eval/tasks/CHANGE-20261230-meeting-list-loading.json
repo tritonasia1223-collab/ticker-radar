@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "CHANGE-20261230-meeting-list-loading",
+  "title": "회의 목록 초기 진입·새로고침 지연 개선",
+  "baseRef": "4e884f7",
+  "requirement": "목록 15개 요약만 조회하는 범위를 보존하며 중복 DB 연결과 왕복을 제거하고, 탭 복귀·새로고침에서는 최근 공개 목록을 먼저 표시한 뒤 서버에서 갱신한다. 녹음·전사 전문·분석을 선조회하거나 비공개 관리 자료를 저장하지 않는다.",
+  "acceptanceCriteria": [
+    "운영 API의 응답 크기·요청·초기 지연을 수정 전후 실제 측정한다.",
+    "회의 DB 작업은 같은 요청 안의 확인된 연결을 재사용하되 다른 요청의 소켓은 재사용하지 않는다.",
+    "페이지 건수·검색·필터·최신순·빈 목록·범위 밖 페이지 보정을 유지한다.",
+    "공개 요약 캐시만 제한된 기간·크기로 보존하고 항상 서버 확인을 진행한다.",
+    "휴지통·관리 자료는 캐시 보존 대상에서 제외하고 권한 소실 시 숨긴다."
+  ],
+  "requiredChecks": ["npm.cmd run check", "npm.cmd test", "npm.cmd run build", "node script/test-meeting-native.mjs", "npx tsx script/test-meeting-request-db.ts", "npx tsx script/test-meeting-list-query.ts", "운영 브라우저 탭 복귀·새로고침·요청 검증"],
+  "requiresEvaluationDatabase": true
+}

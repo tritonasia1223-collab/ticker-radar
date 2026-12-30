@@ -4,6 +4,7 @@ import { MEETINGS_PAGE_SIZE, recordingType, type MeetingUpload, type MeetingDeta
 import { meetingUploadSchema } from "../../shared/meeting-upload.js";
 import {initializeMeetingWorkflow} from './schema.js';
 import {changeMeeting,lockMeeting} from './workflow.js';
+import {requestDatabaseClient} from '../storage.js';
 
 export class MeetingError extends Error {
   publicCode?:string;
@@ -93,7 +94,8 @@ export async function withMeetings<T>(work: (repo: MeetingRepository) => Promise
   if (!process.env.DATABASE_URL) throw new MeetingError(503, "회의 기록 저장소가 아직 연결되지 않았습니다.");
   const url = new URL(process.env.DATABASE_URL);
   if (process.env.VERCEL && /\.pooler\.supabase\.com$/.test(url.hostname) && url.port === "5432") url.port = "6543";
-  const client = postgres(url.toString(), { prepare: false, max: 1, idle_timeout: 5, connect_timeout: 10 });
+  const borrowed = requestDatabaseClient();
+  const client = borrowed ?? postgres(url.toString(), { prepare: false, max: 1, idle_timeout: 5, connect_timeout: 10 });
   try {
     for (let attempt = 0; ; attempt++) {
       try {
@@ -110,7 +112,7 @@ export async function withMeetings<T>(work: (repo: MeetingRepository) => Promise
         if (error.code !== "40001" || attempt >= 2) throw error;
       }
     }
-  } finally { await client.end({ timeout: 5 }); }
+  } finally { if (!borrowed) await client.end({ timeout: 5 }); }
 }
 export function meetingSummary(meeting: StoredMeeting): MeetingDetail {
   return {id:meeting.id,title:meeting.title,meetingDate:meeting.meetingDate,originalName:meeting.originalName,byteSize:meeting.byteSize,uploadedAt:meeting.uploadedAt,contentType:meeting.contentType};
