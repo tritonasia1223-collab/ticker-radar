@@ -1,12 +1,12 @@
 import type { ChapterParagraph } from './credit/chapter-reading.js';
-import october21 from './editorials/2026-10-21.json';
-import october28 from './editorials/2026-10-28.json';
-import november4 from './editorials/2026-11-04.json';
-import november11 from './editorials/2026-11-11.json';
-import november18 from './editorials/2026-11-18.json';
-import november25 from './editorials/2026-11-25.json';
-import december2 from './editorials/2026-12-02.json';
-import december9 from './editorials/2026-12-09.json';
+import october21 from './editorials/2026-10-21.json' with { type: 'json' };
+import october28 from './editorials/2026-10-28.json' with { type: 'json' };
+import november4 from './editorials/2026-11-04.json' with { type: 'json' };
+import november11 from './editorials/2026-11-11.json' with { type: 'json' };
+import november18 from './editorials/2026-11-18.json' with { type: 'json' };
+import november25 from './editorials/2026-11-25.json' with { type: 'json' };
+import december2 from './editorials/2026-12-02.json' with { type: 'json' };
+import december9 from './editorials/2026-12-09.json' with { type: 'json' };
 import { octoberWeekTwoEditorial, octoberWeekTwoNote } from './october-week-two-editorial.js';
 
 interface EditorialBlock { id: string; paragraphs: string[]; emphasis?: string[]; note?: string }
