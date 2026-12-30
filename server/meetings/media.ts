@@ -1,6 +1,6 @@
 // Worker-only module. Never import this module from the Vercel request graph.
 import {createReadStream,createWriteStream} from 'node:fs';
-import {mkdir,stat,rm,mkdtemp,writeFile} from 'node:fs/promises';
+import {mkdir,stat,rm,mkdtemp,writeFile,readFile} from 'node:fs/promises';
 import {resolve,join,sep,dirname} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createRequire} from 'node:module';
@@ -28,7 +28,29 @@ export async function workerDirectory(jobId:string){if(!/^[a-f0-9-]{36}$/.test(j
 export function runMedia(command:string,args:string[],timeout=10*60_000):Promise<string>{return new Promise((ok,fail)=>{const child=spawn(command,args,{shell:false,windowsHide:true,stdio:['ignore','pipe','pipe']});let output='';const append=(chunk:Buffer)=>{output=(output+chunk.toString()).slice(-256000);};child.stdout.on('data',append);child.stderr.on('data',append);child.once('error',()=>fail(new Error('MEDIA_TOOL_UNAVAILABLE')));const timer=setTimeout(()=>child.kill(),timeout);child.once('close',code=>{clearTimeout(timer);code===0?ok(output):fail(new Error('INVALID_AUDIO_OR_MEDIA_TIMEOUT'));});});}
 export async function materialize(item:{objectPath:string;mode:string;byteSize:number},file:string){let bytes=0;const hash=createHash('sha256');await pipeline(await objectStream(item),new Transform({transform(chunk,_encoding,next){bytes+=chunk.length;if(bytes>Math.min(MAX_RECORDING_BYTES,item.byteSize))return next(new Error('ORIGINAL_SIZE_MISMATCH'));hash.update(chunk);next(null,chunk);}}),createWriteStream(file,{flags:'wx'}));if(bytes!==item.byteSize)throw new Error('ORIGINAL_SIZE_MISMATCH');return {sha256:hash.digest('hex'),bytes};}
 export async function probeAudio(file:string,originalName:string){const raw=await runMedia(ffprobe(),['-v','error','-select_streams','a:0','-show_entries','format=format_name,duration:stream=codec_name,duration','-of','json',file]),result=JSON.parse(raw),stream=result.streams?.[0],seconds=Number(result.format?.duration??stream?.duration);if(!stream?.codec_name||!Number.isFinite(seconds)||seconds<=0)throw new Error('AUDIO_TRACK_MISSING');const format=String(result.format?.format_name??''),extension=originalName.split('.').pop()?.toLowerCase(),allowed:Record<string,string[]>={mp3:['mp3'],m4a:['mov','mp4','m4a'],mp4:['mov','mp4'],aac:['aac'],wav:['wav'],flac:['flac'],ogg:['ogg'],oga:['ogg'],webm:['matroska','webm']};if(!extension||!allowed[extension]?.some(x=>format.split(',').includes(x)))throw new Error('AUDIO_CONTAINER_MISMATCH');return {durationMs:Math.round(seconds*1000),format,codec:String(stream.codec_name)};}
-export async function splitAudio(file:string,durationMs:number,directory:string){const parts:{partNo:number;offsetMs:number;durationMs:number;file:string}[]=[];let start=0;
+export type AudioSourcePart={partNo:number;offsetMs:number;durationMs:number;sha256:string;byteSize:number};
+export function validateAudioSourcePlan(plan:readonly AudioSourcePart[],durationMs:number){
+ if(!Number.isSafeInteger(durationMs)||durationMs<=0||!Array.isArray(plan)||!plan.length||plan.length>20000)throw Error('INVALID_COMPARISON_AUDIO_PLAN');
+ let cursor=0;const validated:AudioSourcePart[]=[];
+ for(const [index,part] of plan.entries()){
+  if(!part||part.partNo!==index+1||!Number.isSafeInteger(part.offsetMs)||part.offsetMs!==cursor||!Number.isSafeInteger(part.durationMs)||part.durationMs<=0||part.durationMs>15*60000||part.offsetMs+part.durationMs>durationMs||!Number.isSafeInteger(part.byteSize)||part.byteSize<=0||part.byteSize>24*1024*1024||typeof part.sha256!=='string'||!/^[a-f0-9]{64}$/.test(part.sha256))throw Error('INVALID_COMPARISON_AUDIO_PLAN');
+  validated.push({partNo:part.partNo,offsetMs:part.offsetMs,durationMs:part.durationMs,sha256:part.sha256,byteSize:part.byteSize});cursor+=part.durationMs;
+ }
+ if(cursor!==durationMs)throw Error('INVALID_COMPARISON_AUDIO_COVERAGE');
+ return validated;
+}
+export async function splitAudio(file:string,durationMs:number,directory:string,sourcePlan?:readonly AudioSourcePart[]){const parts:{partNo:number;offsetMs:number;durationMs:number;file:string}[]=[];let start=0;
+  if(sourcePlan!==undefined){
+    // Comparison is on the exact Gemini inputs. Reuse its boundaries and the
+    // identical encoder arguments, without running silence detection again.
+    for(const p of validateAudioSourcePlan(sourcePlan,durationMs)){
+      const target=join(directory,'part-'+String(p.partNo).padStart(4,'0')+'.flac');await runMedia(ffmpeg(),['-hide_banner','-nostdin','-threads','1','-ss',String(p.offsetMs/1000),'-i',file,'-t',String(p.durationMs/1000),'-map','0:a:0','-ac','1','-ar','16000','-c:a','flac','-y',target]);
+      if((await stat(target)).size!==p.byteSize)throw Error('COMPARISON_PART_SIZE_MISMATCH');
+      if(createHash('sha256').update(await readFile(target)).digest('hex')!==p.sha256)throw Error('COMPARISON_PART_HASH_MISMATCH');
+      parts.push({partNo:p.partNo,offsetMs:p.offsetMs,durationMs:p.durationMs,file:target});
+    }
+    return parts;
+  }
   while(start<durationMs){let end=Math.min(durationMs,start+590000);if(end<durationMs){const scanStart=Math.max(start,end-10000),scan=await runMedia(ffmpeg(),['-hide_banner','-nostdin','-threads','1','-ss',String(scanStart/1000),'-i',file,'-t','20','-af','silencedetect=noise=-35dB:d=0.35','-f','null','-']);const silences=[...scan.matchAll(/silence_end:\s*([\d.]+)/g)].map(m=>scanStart+Math.round(Number(m[1])*1000)).filter(x=>x>start+300000&&x<durationMs);if(silences.length)end=silences.sort((a,b)=>Math.abs(a-end)-Math.abs(b-end))[0];}
     const partNo=parts.length+1,target=join(directory,'part-'+String(partNo).padStart(4,'0')+'.flac');await runMedia(ffmpeg(),['-hide_banner','-nostdin','-threads','1','-ss',String(start/1000),'-i',file,'-t',String((end-start)/1000),'-map','0:a:0','-ac','1','-ar','16000','-c:a','flac','-y',target]);if((await stat(target)).size>24*1024*1024)throw new Error('TRANSCRIPTION_PART_TOO_LARGE');parts.push({partNo,offsetMs:start,durationMs:end-start,file:target});start=end;}
   return parts;
