@@ -69,7 +69,7 @@ export function registerArchiveRoutes(app: Express) {
     const sourced = (segments: import("../../shared/archive.js").TranscriptSegment[], v:number) => segments.map(segment => ({...segment,source_url:`${archiveOrigin()}/#/meetings/${item.meetingId}/recordings/${id}/transcript/${v}/${encodeURIComponent(segment.segment_id)}`}));
     if (format === "json" && req.query.download === "true") {
       const full = await withMeetings(repo => fullTranscript(repo.sql,id,requested));
-      res.attachment(`meeting-${id}-v${full.version}.json`);await streamText(res,JSON.stringify({meeting_id:item.meetingId,recording_id:id,version:full.version,source:full.source,review_status:full.review_status,segments:sourced(full.segments,full.version),next_cursor:null,next_url:null}),'application/json'); return;
+      res.attachment(`meeting-${id}-v${full.version}.json`);await streamText(res,JSON.stringify({meeting_id:item.meetingId,recording_id:id,version:full.version,source:full.source,review_status:full.review_status,body:full.body,segments:sourced(full.segments,full.version),next_cursor:null,next_url:null}),'application/json'); return;
     }
     if (format !== "json") {
       const full = await withMeetings(repo => fullTranscript(repo.sql,id,requested));

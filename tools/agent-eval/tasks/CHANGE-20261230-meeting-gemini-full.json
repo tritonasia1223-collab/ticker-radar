@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "CHANGE-20261230-meeting-gemini-full",
+  "title": "기존 회의 5건 Gemini 전체 전사와 품질 검토용 보존",
+  "baseRef": "ca27ac6",
+  "requirement": "사용자가 승인한 기존 녹음 5건을 기존 GEMINI_TOKEN으로 전체 전사하고 원본·전문·화자·원본 기준 시각을 보존한다. 결과를 먼저 검토하도록 공개 API와 상세에 제공한다. 앞으로 업로드할 파일의 Gemini 자동 전사는 사용자 품질 확인 뒤의 별도 단계로 남긴다.",
+  "acceptanceCriteria": [
+    "원래 5개 ID·원본 해시·길이가 보존된다.",
+    "모든 조각이 15분 화자 제한 안에 있고 시각은 원본 기준으로 연속된다.",
+    "텍스트·구간은 요약하지 않고 원응답과 대응하며 서로 다른 조각의 화자를 같은 사람으로 단정하지 않는다.",
+    "이미 접수되거나 성공한 조각을 유료 재제출하지 않으며 불확실 상태는 확인이 필요하다.",
+    "Gemini 키 없는 예약 작업자는 요청을 가져가지 않는다.",
+    "자동 전사 정책·향후 업로드 Gemini 자동 연결은 변경하지 않는다.",
+    "전체 TXT/MD/JSON·버전·변경 피드·검색·시각 이동을 확인한다."
+  ],
+  "requiredChecks": ["npm.cmd run check", "npm.cmd test", "npm.cmd run build", "node script/test-meeting-native.mjs", "npx tsx script/test-meeting-gemini-claim.ts", "5개 실제 전체 처리 및 공개 전사 API 검증"],
+  "requiresEvaluationDatabase": true
+}

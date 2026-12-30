@@ -3,11 +3,14 @@ import {createHmac} from 'node:crypto';
 import {z} from 'zod';
 import type {Segment} from '../../shared/meeting-workflow.js';
 import {plainTranscriptSegments} from '../../shared/transcript-upload.js';
-export class ProviderUncertain extends Error{}
-export class ProviderRetry extends Error{}
+import {ProviderUncertain,ProviderRetry} from './provider-errors.js';
+import {submitGemini,geminiTranscript} from './gemini.js';
+export {ProviderUncertain,ProviderRetry} from './provider-errors.js';
 export function callbackSignature(jobId:string,part:number){if(!process.env.MEETINGS_ADMIN_SECRET)throw new Error('ADMIN_SECRET_NOT_CONFIGURED');return createHmac('sha256',process.env.MEETINGS_ADMIN_SECRET).update(jobId+':'+part).digest('hex');}
 const invokeUrl=()=>{const raw=process.env.CLOVA_SPEECH_INVOKE_URL??'';const url=new URL(raw);if(url.protocol!=='https:'||!/(^|\.)clovaspeech-gw\.ncloud\.com$/.test(url.hostname)||url.search||url.hash)throw new Error('INVALID_CLOVA_INVOKE_URL');return raw.replace(/\/$/,'');};
-export async function submitTranscription(provider:string,file:string,jobId:string,part:number,origin:string,boostWords:string[]=[]){
+export async function submitTranscription(provider:string,file:string,jobId:string,part:number,origin:string,boostWords:string[]=[],onReceived?:(raw:any,meta?:{fileName:string})=>Promise<void>,onUploaded?:(meta:{fileName:string})=>Promise<void>){
+  if(provider==='gemini')return submitGemini(file,boostWords,onReceived,onUploaded);
+  if(!['clova','openai'].includes(provider))throw Error('UNSUPPORTED_TRANSCRIPTION_PROVIDER');
   const media=await readFile(file),form=new FormData();let url:string,headers:Record<string,string>;
   if(provider==='clova'){url=invokeUrl()+'/recognizer/upload';headers={'X-CLOVASPEECH-API-KEY':process.env.CLOVA_SPEECH_SECRET!};form.set('media',new Blob([media]),'audio.flac');form.set('params',JSON.stringify({language:'enko',completion:'async',callback:`${origin}/api/meetings/stt/callback/${jobId}/${part}?sig=${callbackSignature(jobId,part)}`,diarization:{enable:true},sed:{enable:false},wordAlignment:true,fullText:true,boostings:[{words:(boostWords.length?boostWords:['유로달러','MBS','금리','스테이블코인','브레턴우즈']).join(','),weight:2}]}));}
   else{url='https://api.openai.com/v1/audio/transcriptions';headers={Authorization:'Bearer '+process.env.OPENAI_API_KEY};form.set('file',new Blob([media]),'audio.flac');form.set('model',process.env.MEETING_TRANSCRIBE_MODEL||'gpt-transcribe');form.set('languages',JSON.stringify(['ko','en']));form.set('keywords',JSON.stringify(['유로달러','MBS','금리','브레턴우즈']));}
@@ -24,6 +27,7 @@ export async function submitClovaRecording(recordingId:string,jobId:string,part:
 }
 export async function pollClova(token:string){const response=await fetch(invokeUrl()+'/recognizer/'+encodeURIComponent(token),{headers:{'X-CLOVASPEECH-API-KEY':process.env.CLOVA_SPEECH_SECRET!},signal:AbortSignal.timeout(30000)});if(!response.ok)throw new ProviderRetry('PROVIDER_POLL_UNAVAILABLE');return response.json();}
 export function normalizeTranscription(raw:any,provider:string,offset:number,partNo:number,multipart:boolean):Segment[]{
+  if(provider==='gemini')return geminiTranscript(raw,offset,partNo,multipart).segments;
   if(provider==='clova'){
     if(!Array.isArray(raw.segments))throw new Error('INVALID_TRANSCRIPT_RESULT');
     return raw.segments.filter((s:any)=>typeof s.text==='string'&&s.text.trim()).map((s:any,index:number)=>{const start=Number(s.start),end=Number(s.end),speaker=s.diarization?.label??null;if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start)throw new Error('INVALID_PROVIDER_ALIGNMENT');return {segment_id:`part${partNo}_seg${index+1}`,seq:index+1,speaker:speaker===null?null:`${multipart?'조각 '+partNo+' · ':''}화자 ${speaker}`,start_ms:Math.round(start)+offset,end_ms:Math.round(end)+offset,text:s.text};});
@@ -32,6 +36,7 @@ export function normalizeTranscription(raw:any,provider:string,offset:number,par
   // Current OpenAI plain transcription has no verified diarization/alignment.
   return plainTranscriptSegments(raw.text).map((s,i)=>({...s,segment_id:`part${partNo}_seg${i+1}`}));
 }
+export function transcriptionBody(raw:any,provider:string){return provider==='gemini'?geminiTranscript(raw).body:typeof raw.text==='string'?raw.text:null;}
 const citation=z.object({recordingId:z.string().uuid(),version:z.number().int().positive(),segmentId:z.string().max(100),quote:z.string().min(1).max(240)}).strict();
 export const analysisSchema=z.object({summary:z.string().max(4000),candidates:z.array(z.object({kind:z.enum(['research','methodology','question','counterargument','hypothesis_change']),claim:z.string().max(2000),sources:z.array(citation).min(1).max(10)}).strict()).max(30)}).strict();
 export async function analyzeText(sources:{recordingId:string;version:number;segment:Segment}[]){

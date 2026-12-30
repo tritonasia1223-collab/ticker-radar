@@ -51,4 +51,6 @@
 
 전사 전문은 `/recordings/{recording_id}/transcript?format=txt`, `format=md`, `format=json&download=true`로 받는다. 기본 JSON 페이지는 반드시 버전을 고정하고 next_url을 끝까지 순회한다. 연구 인용에는 version과 segment_id가 고정된 source_url을 사용한다.
 
+전체 JSON 다운로드에는 `body`로 원문 전체와 `segments`로 구간 정보를 함께 제공한다. `body`는 같은 버전 TXT와 정확히 일치한다. 기계 전사는 검수 전 상태를 유지하고 조각별 화자 번호를 실제 인물의 통합 식별자로 해석하지 않는다. 기존 5건의 Gemini 처리 범위와 품질 검토는 [별도 운영 설명](MEETING-GEMINI-FULL.md)을 따른다.
+
 원본 audio URL은 해당 파일 범위의 Blob 읽기 URL로 직접 한 번 리다이렉트한다. 음성을 서버리스 함수에 통과시키지 않으며, 불필요한 중간 API 조회를 제거했다. 기존 5파일의 전체 수신·SHA-256과 앞/중간/끝 Range는 실제 검사했으며, ChatGPT의 음성 분석 제한은 이 HTTP 검사와 구별한다.
