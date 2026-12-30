@@ -65,17 +65,23 @@ export function geminiTranscript(raw:any,offset=0,partNo=1,multipart=false){
  if(raw?.status!=='completed')throw Error('GEMINI_TRANSCRIPTION_NOT_COMPLETED');
  const contents=(raw.steps??[]).filter((s:any)=>s.type==='model_output').flatMap((s:any)=>s.content??[]).filter((c:any)=>c.type==='text');
  if(!contents.length)throw Error('GEMINI_TEXT_CONTENT_MISSING');
- const segments:Segment[]=[],bodies:string[]=[];let lastTime=-1;
+ const segments:Segment[]=[],bodies:string[]=[],alignmentWarnings:{kind:'word_start_regression';partNo:number;wordIndex:number;previousStartMs:number;startMs:number;deltaMs:number}[]=[];let wordIndex=0;
  for(const content of contents){
   if(typeof content.text!=='string'||content.text.includes('\0'))throw Error('INVALID_GEMINI_TEXT');
   const body=content.text,bytes=Buffer.from(body,'utf8'),words=(content.annotations??[]).filter((w:any)=>w.type==='word_info');bodies.push(body);
   if(!body.trim()){if(words.length)throw Error('INVALID_GEMINI_WORDS');continue;}
   if(!words.length)throw Error('GEMINI_ALIGNMENT_MISSING');
-  const groups:{speaker:string|null;start:number|null;end:number|null;from:number;to:number}[]=[];let cursor=0,group:typeof groups[number]|undefined;
+  const groups:{speaker:string|null;start:number|null;end:number|null;from:number;to:number}[]=[];let cursor=0,group:typeof groups[number]|undefined,previousStart:number|null=null;
   for(const word of words){
    if(typeof word.text!=='string'||!word.text)throw Error('INVALID_GEMINI_WORD');
    const start=offsetMs(word.start_offset),end=offsetMs(word.end_offset);
-   if(end<start||start<lastTime)throw Error('INVALID_GEMINI_ALIGNMENT');lastTime=start;
+   if(end<start)throw Error('INVALID_GEMINI_ALIGNMENT');
+   // Annotation order follows the transcript, not necessarily chronological
+   // order: overlapping speakers and provider alignment errors can move back.
+   // Preserve that evidence exactly instead of sorting text or changing times.
+   wordIndex++;const regresses=previousStart!==null&&start<previousStart;
+   if(regresses)alignmentWarnings.push({kind:'word_start_regression',partNo,wordIndex,previousStartMs:previousStart!,startMs:start,deltaMs:previousStart!-start});
+   previousStart=start;
    const from=word.start_index??bytes.indexOf(Buffer.from(word.text),cursor),to=word.end_index??(from+Buffer.byteLength(word.text));
    if(!Number.isInteger(from)||!Number.isInteger(to)||from<cursor||to<=from||to>bytes.length||bytes.subarray(from,to).toString('utf8')!==word.text)throw Error('INVALID_GEMINI_WORD_INDEX');
    const speaker=word.speaker==null?null:String(word.speaker);if(speaker!==null&&(!speaker||speaker.length>90))throw Error('INVALID_GEMINI_SPEAKER');
@@ -83,7 +89,7 @@ export function geminiTranscript(raw:any,offset=0,partNo=1,multipart=false){
    // speaker or a timestamp for that text (punctuation/labels may be untimed).
    const unaligned=bytes.subarray(cursor,from).toString('utf8').trim().length>0;
    if(unaligned){groups.push({speaker:null,start:null,end:null,from:cursor,to:from});group=undefined;}
-   if(!group||group.speaker!==speaker||to-group.from>8000||start-group.start!>30000&&start-group.end!>600){group={speaker,start,end,from:unaligned?from:cursor,to};groups.push(group);}else{group.end=Math.max(group.end!,end);group.to=to;}
+   if(!group||regresses||group.speaker!==speaker||to-group.from>8000||start-group.start!>30000&&start-group.end!>600){group={speaker,start,end,from:unaligned?from:cursor,to};groups.push(group);}else{group.end=Math.max(group.end!,end);group.to=to;}
    cursor=to;
   }
   if(bytes.subarray(cursor).toString('utf8').trim())groups.push({speaker:null,start:null,end:null,from:cursor,to:bytes.length});else groups.at(-1)!.to=bytes.length;
@@ -91,5 +97,5 @@ export function geminiTranscript(raw:any,offset=0,partNo=1,multipart=false){
   if(contentSegments.some(s=>s.text.length>12000))throw Error('GEMINI_SEGMENT_TOO_LARGE');
   if(contentSegments.map(s=>s.text).join('')!==body)throw Error('GEMINI_TEXT_NOT_PRESERVED');segments.push(...contentSegments);
  }
- return {body:bodies.join('\n'),segments,model:GEMINI_TRANSCRIPTION_MODEL,usage:raw.usage??null};
+ return {body:bodies.join('\n'),segments,model:GEMINI_TRANSCRIPTION_MODEL,usage:raw.usage??null,alignmentWarnings};
 }

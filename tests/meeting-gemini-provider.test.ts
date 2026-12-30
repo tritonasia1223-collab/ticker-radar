@@ -34,6 +34,17 @@ describe('Gemini lossless transcription',()=>{
   const tokens=Array.from({length:2500},()=>({text:'words',speaker:'spk:0',start:0,end:1})),text=tokens.map(w=>w.text).join(' ');
   const parsed=geminiTranscript(raw(text,tokens),0,1,true);expect(parsed.segments.length).toBeGreaterThan(1);expect(parsed.segments.every(s=>s.text.length<=12000)).toBe(true);expect(parsed.segments.map(s=>s.text).join('')).toBe(text);
  });
+ it('keeps nonchronological provider timestamps and original text order, with quality warnings',()=>{
+  // Actual full-recording annotations included a 10.24s cross-speaker jump,
+  // then two smaller same-speaker jumps. Do not infer corrected timestamps.
+  const text='같고 어. 어. 어. 수준이었거든요. 그래서';
+  const words=[{text:'같고',speaker:'spk:1',start:233.9,end:234.1},{text:'어.',speaker:'spk:0',start:223.66,end:223.7},{text:'어.',speaker:'spk:0',start:255.1,end:255.12},{text:'어.',speaker:'spk:0',start:253.66,end:253.7},{text:'수준이었거든요.',speaker:'spk:1',start:298.56,end:299.64},{text:'그래서',speaker:'spk:1',start:298,end:298.15}];
+  const parsed=geminiTranscript(raw(text,words),1800000,4,true);
+  expect(parsed.body).toBe(text);expect(parsed.segments.map(s=>s.text).join('')).toBe(text);
+  expect(parsed.alignmentWarnings.map(w=>[w.wordIndex,w.previousStartMs,w.startMs,w.deltaMs])).toEqual([[2,233900,223660,10240],[4,255100,253660,1440],[6,298560,298000,560]]);
+  expect(parsed.segments.map(s=>[s.start_ms,s.end_ms])).toEqual([[2033900,2034100],[2023660,2023700],[2055100,2055120],[2053660,2053700],[2098560,2099640],[2098000,2098150]]);
+  expect(transcriptDocumentSchema.safeParse({body:parsed.body,segments:parsed.segments}).success).toBe(true);
+ });
 });
 describe('Gemini submission safety',()=>{
  const file=join(tmpdir(),'fiscus-gemini-unit-'+randomUUID()+'.flac');

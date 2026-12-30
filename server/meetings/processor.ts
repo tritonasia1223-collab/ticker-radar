@@ -12,7 +12,7 @@ import {claimJob} from './jobs.js';
 import {fail,lockMeeting,changeMeeting,readMeeting} from './workflow.js';
 import {workerDirectory,materialize,probeAudio,splitAudio,saveObject,deleteObject,objectStream,objectExists,deleteOwnedPrefix} from './media.js';
 import {submitTranscription,submitClovaRecording,pollClova,normalizeTranscription,transcriptionBody,analyzeText,ProviderRetry,ProviderUncertain} from './providers.js';
-import {GEMINI_TRANSCRIPTION_MODEL,pollGemini,deleteGeminiFile} from './gemini.js';
+import {GEMINI_TRANSCRIPTION_MODEL,pollGemini,deleteGeminiFile,geminiTranscript} from './gemini.js';
 import {storeTranscript,fullTranscript} from '../archive/transcripts.js';
 import {exportBackup,restoreBackup} from './backup.js';
 import {archiveOrigin} from '../archive/http.js';
@@ -69,12 +69,13 @@ async function transcribe(job:any,directory:string){
   // Record the durable raw object link before parsing. A failed normalization is
   // retried from this response and must never trigger another paid ASR request.
   if(job.inputs.provider==='gemini'&&!part.submission?.rawPath){part.submission={...part.submission,rawPath};await withMeetings(repo=>repo.sql.unsafe(`UPDATE meeting_job_parts SET submission=$3 WHERE job_id=$1 AND part_no=$2`,[job.id,part.part_no,repo.sql.json(part.submission)]));}
-  const segments=normalizeTranscription(raw,job.inputs.provider,Number(part.offset_ms),part.part_no,parts.length>1),body=transcriptionBody(raw,job.inputs.provider)??segments.map(s=>s.text).join('\n\n');
+  const gemini=job.inputs.provider==='gemini'?geminiTranscript(raw,Number(part.offset_ms),Number(part.part_no),parts.length>1):null;
+  const segments=gemini?.segments??normalizeTranscription(raw,job.inputs.provider,Number(part.offset_ms),part.part_no,parts.length>1),body=gemini?.body??transcriptionBody(raw,job.inputs.provider)??segments.map(s=>s.text).join('\n\n');
   if(job.inputs.provider==='gemini'&&segments.some(s=>s.start_ms!==null&&(s.start_ms<Number(part.offset_ms)||s.end_ms!>Number(part.offset_ms)+Number(part.duration_ms))))throw Error('GEMINI_ALIGNMENT_OUTSIDE_PART');
   if(!segments.length&&!(job.inputs.provider==='gemini'&&!body.trim()))throw new Error('EMPTY_TRANSCRIPT_RESULT');
   // Also cleans an upload left behind if the process died after durable receipt.
   let geminiCleanupPending=false;if(job.inputs.provider==='gemini'&&part.submission?.geminiFile){try{await deleteGeminiFile(part.submission.geminiFile);}catch{geminiCleanupPending=true;console.error('[meetings] Gemini upload cleanup pending');}}
-  await assertActive(job);await withMeetings(repo=>repo.sql.unsafe(`UPDATE meeting_job_parts SET state='succeeded',result=$3,submission=$4 WHERE job_id=$1 AND part_no=$2`,[job.id,part.part_no,repo.sql.json({segments,body}),repo.sql.json({...part.submission,rawPath,model:raw.model??raw.version??null,usage:raw.usage??null,...(job.inputs.provider==='gemini'?{geminiCleanupPending}:{})})]));if(part.submission?.chunk)await deleteObject(part.submission.chunk.objectPath,part.submission.chunk.mode);
+  await assertActive(job);await withMeetings(repo=>repo.sql.unsafe(`UPDATE meeting_job_parts SET state='succeeded',result=$3,submission=$4 WHERE job_id=$1 AND part_no=$2`,[job.id,part.part_no,repo.sql.json({segments,body}),repo.sql.json({...part.submission,rawPath,model:raw.model??raw.version??null,usage:raw.usage??null,...(gemini?{geminiCleanupPending,alignmentWarnings:gemini.alignmentWarnings}:{})})]));if(part.submission?.chunk)await deleteObject(part.submission.chunk.objectPath,part.submission.chunk.mode);
   return {done:false,progress:Math.round((parts.filter(p=>p.state==='succeeded').length+1)/parts.length*95)};
 }
 async function analyze(job:any,directory:string){const sources:{recordingId:string;version:number;segment:Segment}[]=[];for(const input of job.inputs.versions){const full=await withMeetings(repo=>fullTranscript(repo.sql,input.recordingId,input.version));sources.push(...full.segments.map(segment=>({...input,segment})));}
