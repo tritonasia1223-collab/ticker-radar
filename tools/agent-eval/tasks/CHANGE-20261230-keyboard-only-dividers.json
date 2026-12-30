@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "CHANGE-20261230-keyboard-only-dividers",
+  "title": "Use only in-text keyboard dividers",
+  "baseRef": "1ae3663",
+  "requirement": "User requested removal of divider insertion buttons, retaining only --- Enter inside the same text editor. User additionally requested conversion of existing standalone divider blocks in the current Eurodollar insight to in-text lines, merging adjacent text when a divider connects them.",
+  "acceptanceCriteria": [
+    "Block add, caret insert and explicit in-text divider buttons are absent.",
+    "--- Enter creates a divider inside the existing text block.",
+    "Legacy divider rendering remains compatible with other saved cards.",
+    "Requested card conversion preserves original prose/marks, chart/table data and order, and uses latest-before comparison save."
+  ],
+  "requiredChecks": ["npm.cmd run check", "npm.cmd test", "npm.cmd run build", "Synthetic browser verification of --- Enter and legacy divider rendering"],
+  "requiresEvaluationDatabase": false,
+  "notes": "No save engine or schema change. Existing content conversion is separately backed up and recorded via the collaboration content API."
+}

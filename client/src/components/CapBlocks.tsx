@@ -2,7 +2,7 @@
 // 배치한다. 블록 사이/끝에 삽입, 각 블록 ↑↓ 재배치·삭제, 이미지 붙여넣기(Ctrl+V) 지원.
 // 사건 인사이트와 메타카드가 공유(allow 로 허용 블록 타입만 노출).
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, ArrowDown, X, Plus, Type as TypeIcon, Table as TableIcon, ImagePlus, LineChart as ChartIcon, Code2, Minus } from "lucide-react";
+import { ArrowUp, ArrowDown, X, Plus, Type as TypeIcon, Table as TableIcon, ImagePlus, LineChart as ChartIcon, Code2 } from "lucide-react";
 import { CapRichEditor, type CapRichEditorHandle } from "@/components/CapRichEditor";
 import { CapRichText } from "@/components/CapRichText";
 import { PanelChart } from "@/components/CapChartPanel";
@@ -179,7 +179,6 @@ export function BlockStack({
     return { type: "chart", chart: { series: key, from: Math.max(firstYearOf(series, key), ey - 5), to: Math.min(lastYearOf(series, key), ey + 5) } };
   };
   const newHtml = (): CapBlock => ({ type: "html", html: { src: "", height: 560 } });
-  const newDivider = (): CapBlock => ({ type: "divider" });
 
   // 파일 선택 → 축소 후 pendingPos 에 이미지 블록(여러 장) 삽입.
   const openFilePicker = (pos: number) => { pendingPosRef.current = pos; fileRef.current?.click(); };
@@ -259,7 +258,6 @@ export function BlockStack({
         {allow.image ? <button type="button" onClick={() => openFilePicker(pos)} className={btn} data-testid={`block-add-image-${pos}`}><ImagePlus className="h-3.5 w-3.5" /> 이미지</button> : null}
         {allow.chart ? <button type="button" onClick={() => insertAt(pos, newChart())} className={btn} data-testid={`block-add-chart-${pos}`}><ChartIcon className="h-3.5 w-3.5" /> 그래프</button> : null}
         {allow.html ? <button type="button" onClick={() => insertAt(pos, newHtml())} className={btn} data-testid={`block-add-html-${pos}`}><Code2 className="h-3.5 w-3.5" /> 미니앱</button> : null}
-        {allow.divider ? <button type="button" onClick={() => insertAt(pos, newDivider())} className={btn} data-testid={`block-add-divider-${pos}`}><Minus className="h-3.5 w-3.5" /> 구분선</button> : null}
       </>
     );
     if (main) return <div className="flex flex-wrap items-center justify-center gap-1 pt-0.5">{buttons}{allow.image ? <span className="ml-1 text-[10px] text-muted-foreground/60">또는 Ctrl+V 붙여넣기</span> : null}</div>;
@@ -278,16 +276,6 @@ export function BlockStack({
   const renderBlock = (b: CapBlock, i: number) => {
     if (b.type === "text") {
       return editing ? (
-        <div className="space-y-1">
-          {allow.divider && <div className="flex justify-end">
-            <button type="button" onMouseDown={(e) => e.preventDefault()}
-              onClick={() => editorRefs.current.get(i)?.insertDivider()}
-              className="flex items-center gap-1 rounded border border-border/60 px-2 py-1 text-[11px] text-muted-foreground transition-colors hover:border-primary/60 hover:text-primary"
-              title="커서 위치에 구분선 삽입 (빈 줄에서 --- 입력 후 Enter도 가능)"
-              data-testid={`text-insert-divider-${i}`}>
-              <Minus className="h-3.5 w-3.5" /> 구분선 삽입
-            </button>
-          </div>}
         <CapRichEditor
           ref={(h) => { editorRefs.current.set(i, h); }}
           className={insightTextLayout}
@@ -296,7 +284,6 @@ export function BlockStack({
           allowDivider={allow.divider}
           rows={5} align="left" placeholder="인사이트를 적어보세요. (Tab: 5칸 들여쓰기 · Shift+Tab: 내어쓰기 · '---' 후 Enter: 구분선)"
         />
-        </div>
       ) : b.text.trim() ? (
         <CapRichText text={b.text} className={`block border-transparent ${insightTextLayout}`} onJump={onJump} />
       ) : null;
@@ -407,7 +394,7 @@ export function BlockStack({
             {/* 커서 위치 삽입 툴바 — 포커스한 텍스트 블록 아래. mousedown preventDefault 로 캐럿 유지.
                 마지막 블록에선 바로 밑 하단 고정바와 표/이미지/그래프가 중복돼 지저분하므로 숨긴다
                 (중간 블록은 안 겹치니 유지 — 글 중간 커서 삽입 기능 보존). */}
-            {b.type === "text" && activeText === i && i !== last && (allow.table || allow.image || allow.chart || allow.divider) ? (
+            {b.type === "text" && activeText === i && i !== last && (allow.table || allow.image || allow.chart) ? (
               <div className="flex flex-wrap items-center gap-1 pt-0.5" onMouseDown={(e) => e.preventDefault()}>
                 <span className="text-[10px] text-muted-foreground/60">커서 위치에 삽입:</span>
                 {allow.table ? <button type="button" onClick={() => splitInsert(i, newTable())}
@@ -419,9 +406,6 @@ export function BlockStack({
                 {allow.chart ? <button type="button" onClick={() => splitInsert(i, newChart())}
                   className="flex items-center gap-0.5 rounded border border-border/60 px-1.5 py-0.5 text-[10.5px] text-muted-foreground transition-colors hover:border-primary/60 hover:text-primary"
                   data-testid={`block-caret-chart-${i}`}><ChartIcon className="h-3 w-3" /> 그래프</button> : null}
-                {allow.divider ? <button type="button" onClick={() => splitInsert(i, newDivider())}
-                  className="flex items-center gap-0.5 rounded border border-border/60 px-1.5 py-0.5 text-[10.5px] text-muted-foreground transition-colors hover:border-primary/60 hover:text-primary"
-                  data-testid={`block-caret-divider-${i}`}><Minus className="h-3 w-3" /> 구분선</button> : null}
               </div>
             ) : null}
           </div>
