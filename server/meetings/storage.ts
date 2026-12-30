@@ -105,7 +105,19 @@ export async function withMeetings<T>(work: (repo: MeetingRepository) => Promise
             if (!/^meeting_test_[a-z0-9_]+$/.test(schema)) throw new Error("Invalid isolated meeting schema");
             await sql.unsafe(`SET LOCAL search_path TO "${schema}"`);
           }
-          return work(new MeetingRepository(sql));
+          // Drizzle installs identity JSON serializers on its client because it
+          // pre-encodes its own values. Raw postgres.js sql.json() still expects
+          // JSON.stringify, so adapt only this repository's borrowed transaction.
+          // Never change the shared client's serializers: Drizzle may use it too.
+          const transaction=borrowed?new Proxy(sql,{get(target,key,receiver){
+            if(key==='json')return (value:Parameters<typeof sql.json>[0])=>{
+              const encoded=JSON.stringify(value);
+              if(encoded===undefined)throw new TypeError('Undefined is not a JSON value');
+              return target.json(encoded);
+            };
+            return Reflect.get(target,key,receiver);
+          }}):sql;
+          return work(new MeetingRepository(transaction));
         }) as T;
       } catch (error: any) {
         // Only repeat a rolled-back metadata transaction. Request IDs remain immutable.
