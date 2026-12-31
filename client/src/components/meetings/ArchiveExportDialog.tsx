@@ -59,7 +59,8 @@ export default function ArchiveExportDialog({onClose,meetingIds=[]}:{onClose:()=
               const versionsUrl=`/api/v1/recordings/${recording.recording_id}/transcripts`,versions=await archiveJson<any[]>(versionsUrl,abort.signal);
               await add(`meetings/${meeting.meeting_id}/recordings/${recording.recording_id}/versions.json`,strToU8(JSON.stringify(versions,null,2)),versionsUrl);
               for(const historical of versions.filter(v=>v.version!==recording.transcript_version)){
-                const url=`/api/v1/recordings/${recording.recording_id}/transcript?version=${historical.version}&format=json`,full=await archiveJson<any>(url,abort.signal);
+                const url=`/api/v1/recordings/${recording.recording_id}/transcript?version=${historical.version}&format=json&download=true`,full=await archiveJson<any>(url,abort.signal);
+                if(full.next_cursor!==null||!Array.isArray(full.segments)||typeof full.body!=='string')throw new Error('이전 전사 버전을 끝까지 받지 못했습니다.');
                 await add(`meetings/${meeting.meeting_id}/recordings/${recording.recording_id}/v${historical.version}.json`,strToU8(JSON.stringify(full,null,2)),url);
               }
               for(const v of versions){let qualityUrl:string|null=`/api/v1/recordings/${recording.recording_id}/quality?version=${v.version}`,quality:any=null,issues:any[]=[];while(qualityUrl){const part:any=await archiveJson(qualityUrl,abort.signal);quality??=part;issues.push(...part.quality_issues);qualityUrl=part.next_url;}await add(`meetings/${meeting.meeting_id}/recordings/${recording.recording_id}/v${v.version}-quality.json`,strToU8(JSON.stringify({...quality,quality_issues:issues,next_cursor:null,next_url:null},null,2)),`/api/v1/recordings/${recording.recording_id}/quality?version=${v.version}`);}
