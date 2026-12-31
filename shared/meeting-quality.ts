@@ -1,6 +1,6 @@
 import type {Segment} from './meeting-workflow.js';
 export type TimeRange={start_ms:number;end_ms:number};
-export type QualityFinding=TimeRange&{type:'missing_speech'|'speech_in_silence'|'sparse_transcript'|'timestamp'|'semantic'|'boundary_conflict';details:Record<string,any>;previous_segment_id?:string;next_segment_id?:string};
+export type QualityFinding=TimeRange&{type:'missing_speech'|'speech_in_silence'|'sparse_transcript'|'timestamp'|'semantic'|'boundary_conflict'|'citation_validation';details:Record<string,any>;previous_segment_id?:string;next_segment_id?:string};
 export const QUALITY_ALGORITHM='silero-6-coverage-v1';
 export const qualityLabels:Record<string,string>={not_checked:'미검사',queued:'품질 검사 대기',checking:'품질 검사 중',passed:'검증 통과',missing_speech:'누락 의심',needs_review:'검토 필요',failed:'품질 검사 실패'};
 export function unionRanges(ranges:TimeRange[],padding=0,duration=Infinity){
@@ -40,7 +40,7 @@ export function acousticFindings(speechInput:TimeRange[],segments:Segment[],dura
 export function summarizeQuality(issues:{type:string;status?:string}[],completed:boolean){
  const unresolved=issues.filter(i=>!['resolved','normal'].includes(i.status??'unresolved'));
  const count=(type:string)=>unresolved.filter(i=>i.type===type).length;
- return {completed,missing_speech_count:count('missing_speech'),semantic_warning_count:count('semantic'),timestamp_warning_count:count('timestamp')+count('boundary_conflict'),other_warning_count:unresolved.filter(i=>['sparse_transcript','speech_in_silence'].includes(i.type)).length,unresolved_issue_count:unresolved.length,status:!completed?'checking':count('missing_speech')?'missing_speech':unresolved.length?'needs_review':'passed'};
+ return {completed,missing_speech_count:count('missing_speech'),semantic_warning_count:count('semantic'),timestamp_warning_count:count('timestamp')+count('boundary_conflict'),citation_validation_warning_count:count('citation_validation'),other_warning_count:unresolved.filter(i=>['sparse_transcript','speech_in_silence','citation_validation'].includes(i.type)).length,unresolved_issue_count:unresolved.length,status:!completed?'checking':count('missing_speech')?'missing_speech':unresolved.length?'needs_review':'passed'};
 }
 export function repairWindow(segments:Segment[],requested:TimeRange,durationMs:number,contextMs=15000){
  let start=Math.max(0,requested.start_ms-contextMs),end=Math.min(durationMs,requested.end_ms+contextMs);
