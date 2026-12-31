@@ -18,8 +18,9 @@
     "npm.cmd test",
     "npm.cmd run build",
     "npx.cmd tsx script/test-meeting-quality-db.ts",
-    "node script/test-meeting-native.mjs"
+    "node script/test-meeting-native.mjs",
+    "npx.cmd tsx script/test-meeting-quality-backup.ts"
   ],
   "requiresEvaluationDatabase": true,
-  "notes": "P0 A~D 유료 검증 $1 이내, P1 기존 5개 전사문 의미 검사 $2.50 이내 사용자 승인. 원본·v1 유지, 수정 제안은 비활성 버전. VAD·문맥 경고는 확정 오류가 아니다. P2 화자 전체 연결은 보류. 자동 전사는 품질 검증 중 임시 대기."
+  "notes": "P0 $1·P1 $2.50 사용자 승인. 기존5개 전체 VAD/의미 검사 완료. 실제 이번 P0 6회 $0.044045, P1 23회 $0.3365115(토큰 단가 추정). 원본·v1·출처 유지. 새 제안 비활성/승인 대기. 새 업로드 Gemini 자동 전사 정책 v4 enabled=true 재개. 반복 유료 의미 검사는 별도 파일당 누적 예산 선택 대기(현재 disabled). P2 화자 전체 연결 보류."
 }
