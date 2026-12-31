@@ -12,6 +12,7 @@ import { researchCatalog, researchRaw, researchDocument, researchMarkdown, resea
 import {publicMeetingPage,publicMeetingDetail,changePage} from '../meetings/catalog.js';
 import {adminSession,rateLimit} from '../meetings/admin.js';
 import {streamText,sendRecordingFile} from '../meetings/files.js';
+import {qualityMetadata} from '../meetings/quality.js';
 
 const uuid = (value: unknown) => z.string().uuid().parse(value);
 const version = (value: unknown) => value == null ? null : z.coerce.number().int().positive().parse(value);
@@ -69,7 +70,7 @@ export function registerArchiveRoutes(app: Express) {
     const sourced = (segments: import("../../shared/archive.js").TranscriptSegment[], v:number) => segments.map(segment => ({...segment,source_url:`${archiveOrigin()}/#/meetings/${item.meetingId}/recordings/${id}/transcript/${v}/${encodeURIComponent(segment.segment_id)}`}));
     if (format === "json" && req.query.download === "true") {
       const full = await withMeetings(repo => fullTranscript(repo.sql,id,requested));
-      res.attachment(`meeting-${id}-v${full.version}.json`);await streamText(res,JSON.stringify({meeting_id:item.meetingId,recording_id:id,version:full.version,source:full.source,review_status:full.review_status,body:full.body,segments:sourced(full.segments,full.version),next_cursor:null,next_url:null}),'application/json'); return;
+      const quality=await withMeetings(repo=>qualityMetadata(repo.sql,id,full.version));res.attachment(`meeting-${id}-v${full.version}.json`);await streamText(res,JSON.stringify({meeting_id:item.meetingId,recording_id:id,version:full.version,source:full.source,review_status:full.review_status,...quality,body:full.body,segments:sourced(full.segments,full.version),next_cursor:null,next_url:null}),'application/json'); return;
     }
     if (format !== "json") {
       const full = await withMeetings(repo => fullTranscript(repo.sql,id,requested));
@@ -79,8 +80,8 @@ export function registerArchiveRoutes(app: Express) {
     const limit = pageLimit(req.query.limit,100,500);
     const q=z.string().max(200).parse(req.query.q??''),at=req.query.at_ms==null?null:z.coerce.number().int().nonnegative().parse(req.query.at_ms);
     const segmentId=req.query.segment_id==null?null:z.string().regex(/^[A-Za-z0-9_-]{1,100}$/).parse(req.query.segment_id);const result = await withMeetings(repo => readTranscript(repo.sql,id,requested,offset(req.query.cursor),limit,q,at,segmentId));
-    const { next,...data } = result;
-    await streamText(res,JSON.stringify({ meeting_id:item.meetingId,recording_id:id,...data,segments:sourced(data.segments,result.version),next_cursor:next == null ? null : String(next),next_url:next == null ? null : nextUrl(`/recordings/${id}/transcript`,{version:String(result.version),cursor:String(next),limit:String(limit),...(q?{q}:{})}) }),'application/json');
+    const { next,...data } = result,quality=await withMeetings(repo=>qualityMetadata(repo.sql,id,result.version));
+    await streamText(res,JSON.stringify({ meeting_id:item.meetingId,recording_id:id,...data,...quality,segments:sourced(data.segments,result.version),next_cursor:next == null ? null : String(next),next_url:next == null ? null : nextUrl(`/recordings/${id}/transcript`,{version:String(result.version),cursor:String(next),limit:String(limit),...(q?{q}:{})}) }),'application/json');
   }));
   app.post("/api/meetings/:id/transcripts", archiveRoute(async (req,res) => {
     const id = uuid(req.params.id);

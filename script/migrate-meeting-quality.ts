@@ -1,0 +1,30 @@
+import 'dotenv/config';
+import {config} from 'dotenv';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFile,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {withMeetings} from '../server/meetings/storage.js';
+import {initializeQuality,queueQuality,finishQuality} from '../server/meetings/quality.js';
+import {fullTranscript} from '../server/archive/transcripts.js';
+import {saveObject} from '../server/meetings/media.js';
+import {QUALITY_ALGORITHM,acousticFindings} from '../shared/meeting-quality.js';
+import {VAD_MODEL_SHA256} from '../server/meetings/vad.js';
+config({path:'.env.local'});
+if(!process.argv.includes('--confirmed'))throw Error('Schema/import operation requires --confirmed');
+const before=await withMeetings(repo=>repo.sql.unsafe('SELECT id,version,content_hash FROM meeting_transcript_versions ORDER BY id'));
+await withMeetings(repo=>initializeQuality(repo.sql));
+const manifest=JSON.parse(await readFile('output/meeting-gemini-batch.json','utf8')),results=[];
+for(const item of manifest.items){
+ const directory=join('output/meeting-quality-audit',item.recordingId),vad=JSON.parse(await readFile(join(directory,'vad.json'),'utf8')),report=JSON.parse(await readFile(join(directory,'acoustic-report.json'),'utf8'));
+ assert.equal(vad.sourceSha256,item.sha256);assert.equal(vad.configuration.modelSha256,VAD_MODEL_SHA256);
+ const queued=await withMeetings(async repo=>{const record=await repo.get(item.recordingId);assert.ok(record);assert.equal(record.sha256,item.sha256);const full=await fullTranscript(repo.sql,record.id,1),local=JSON.parse(await readFile(join(directory,'transcript-v1.json'),'utf8'));assert.equal(full.body,local.body);
+  await repo.sql.unsafe(`INSERT INTO meeting_vad_cache(asset_id,algorithm,source_sha256,result) VALUES($1,$2,$3,$4) ON CONFLICT(asset_id,algorithm) DO NOTHING`,[record.assetId,QUALITY_ALGORITHM,record.sha256,repo.sql.json(vad)]);
+  const queued=await queueQuality(repo.sql,record.id,1);await repo.sql.unsafe("UPDATE meeting_jobs SET state='paused' WHERE id=$1 AND state='queued'",[queued.job.id]);return {...queued,record,full};
+ });
+ const path=`meeting-raw/${queued.job.id}/quality-evidence.json`;await saveObject(path,join(directory,'acoustic-report.json'),'application/json',queued.record.mode);
+ const summary=await withMeetings(async repo=>{const findings=acousticFindings(vad.speech,queued.full.segments,queued.record.durationMs!);const summary=await finishQuality(repo.sql,{recordingId:item.recordingId,version:1,runId:queued.runId,findings,evidence:{vad_configuration:vad.configuration,decoded_duration_ms:vad.decodedDurationMs,source_sha256:item.sha256,transcript_sha256:createHash('sha256').update(queued.full.body).digest('hex'),raw_path:path,semantic_checked:false,origin:'local_full_original_vad_audit',speech_ms:vad.speechMs}});await repo.sql.unsafe("UPDATE meeting_jobs SET state='succeeded',progress=100,error_code=NULL,outputs=$2,updated_at=clock_timestamp() WHERE id=$1",[queued.job.id,repo.sql.json({qualityRunId:queued.runId,summary})]);return summary;});
+ results.push({recordingId:item.recordingId,runId:queued.runId,summary});console.log(JSON.stringify(results.at(-1)));
+}
+const after=await withMeetings(repo=>repo.sql.unsafe('SELECT id,version,content_hash FROM meeting_transcript_versions ORDER BY id'));assert.deepEqual(after,before,'Schema/quality import modified existing transcript versions');
+await writeFile('output/meeting-quality-migration.json',JSON.stringify({at:new Date().toISOString(),existingVersionsPreserved:true,results,paidRequests:0},null,2));

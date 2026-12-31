@@ -4,6 +4,7 @@ import type {Segment} from '../../shared/meeting-workflow.js';
 import {ProviderRetry,ProviderUncertain} from './provider-errors.js';
 
 export const GEMINI_TRANSCRIPTION_MODEL='gemini-transcribe-1';
+export const GEMINI_MAX_OUTPUT_TOKENS=8192;
 const API='https://generativelanguage.googleapis.com/v1beta';
 export const geminiKey=()=>process.env.GEMINI_TOKEN||process.env.GEMINI_API_KEY||'';
 const keyHeaders=()=>{const key=geminiKey();if(!key||/SENSITIVE|REDACTED|PLACEHOLDER/i.test(key))throw Error('GEMINI_KEY_NOT_CONFIGURED');return {'x-goog-api-key':key};};
@@ -43,7 +44,7 @@ export async function submitGemini(file:string,boostWords:string[]=[],onReceived
   }
   if(saved.state!=='ACTIVE')throw new ProviderRetry('GEMINI_FILE_NOT_READY');
   const uri=new URL(saved.uri);if(uri.protocol!=='https:'||uri.hostname!=='generativelanguage.googleapis.com'||!uri.pathname.endsWith('/'+remote))throw Error('INVALID_GEMINI_FILE_URI');
-  const request={model:GEMINI_TRANSCRIPTION_MODEL,input:[{type:'audio',uri:uri.toString(),mime_type:'audio/flac'}],generation_config:{transcription_config:{language_codes:['ko-KR','en-US'],custom_vocabulary:[...new Set(boostWords.filter(w=>typeof w==='string'&&w.trim()).map(w=>w.trim()))].slice(0,1000),mode:{type:'verbatim',diarization_mode:'speaker',timestamp_granularities:['word']}}}};
+  const request={model:GEMINI_TRANSCRIPTION_MODEL,input:[{type:'audio',uri:uri.toString(),mime_type:'audio/flac'}],generation_config:{max_output_tokens:GEMINI_MAX_OUTPUT_TOKENS,transcription_config:{language_codes:['ko-KR','en-US'],custom_vocabulary:[...new Set(boostWords.filter(w=>typeof w==='string'&&w.trim()).map(w=>w.trim()))].slice(0,1000),mode:{type:'verbatim',diarization_mode:'speaker',timestamp_granularities:['word']}}}};
   // Retain the upload identity before any billable submission. A timeout may
   // mean the provider is still reading it, so the worker must be able to find it.
   if(onUploaded){try{await onUploaded({fileName:remote});}catch{throw new ProviderRetry('GEMINI_UPLOAD_CHECKPOINT_UNAVAILABLE');}}
@@ -52,7 +53,7 @@ export async function submitGemini(file:string,boostWords:string[]=[],onReceived
   if(response.status>=400&&response.status<500)paidSubmitted=false;
   await requireOk(response,'GEMINI_TRANSCRIPTION',true);
   let raw:any;try{raw=await response.json();}catch{throw new ProviderUncertain('GEMINI_RESULT_UNREADABLE');}
-  terminalResult=['completed','failed','cancelled','canceled'].includes(raw.status);
+  terminalResult=['completed','failed','cancelled','canceled','incomplete'].includes(raw.status);
   // The worker persists this response before parsing or deleting the remote file.
   if(onReceived){try{await onReceived(raw,{fileName:remote});}catch{throw new ProviderUncertain('GEMINI_RESULT_PERSISTENCE_UNCERTAIN');}}return raw;
  }finally{
@@ -61,6 +62,21 @@ export async function submitGemini(file:string,boostWords:string[]=[],onReceived
 }
 
 function offsetMs(value:unknown){if(typeof value!=='string'||!/^\d+(?:\.\d+)?s$/.test(value))throw Error('INVALID_GEMINI_ALIGNMENT');const ms=Math.round(Number(value.slice(0,-1))*1000);if(!Number.isSafeInteger(ms)||ms<0)throw Error('INVALID_GEMINI_ALIGNMENT');return ms;}
+export function geminiWords(raw:any,offset:number,partNo:number,prefix=''){
+ // Run the lossless parser first: malformed byte indices must never silently
+ // discard text. Word-level ownership is used only by the new overlap protocol.
+ geminiTranscript(raw,offset,partNo,true);
+ const segments:Segment[]=[];
+ for(const content of (raw.steps??[]).filter((s:any)=>s.type==='model_output').flatMap((s:any)=>s.content??[]).filter((c:any)=>c.type==='text')){
+  const bytes=Buffer.from(content.text,'utf8');let cursor=0;
+  for(const word of (content.annotations??[]).filter((w:any)=>w.type==='word_info')){
+   const from=word.start_index??bytes.indexOf(Buffer.from(word.text),cursor),to=word.end_index??from+Buffer.byteLength(word.text),start=offsetMs(word.start_offset),end=offsetMs(word.end_offset);
+   const gap=bytes.subarray(cursor,from).toString('utf8');if(gap.trim())segments.push({segment_id:`${prefix}part${partNo}_unaligned${segments.length+1}`,seq:segments.length+1,speaker:null,start_ms:null,end_ms:null,text:gap});
+   segments.push({segment_id:`${prefix}part${partNo}_word${segments.length+1}`,seq:segments.length+1,speaker:word.speaker==null?null:`조각 ${partNo} · 화자 ${word.speaker}`,start_ms:end>start?offset+start:null,end_ms:end>start?offset+end:null,text:bytes.subarray(gap.trim()?from:cursor,to).toString('utf8')});cursor=to;
+  }
+  if(cursor<bytes.length&&segments.length){const tail=bytes.subarray(cursor).toString('utf8');if(tail.trim())segments.push({segment_id:`${prefix}part${partNo}_unaligned${segments.length+1}`,seq:segments.length+1,speaker:null,start_ms:null,end_ms:null,text:tail});else segments.at(-1)!.text+=tail;}
+ }return segments;
+}
 export function geminiTranscript(raw:any,offset=0,partNo=1,multipart=false){
  if(raw?.status!=='completed')throw Error('GEMINI_TRANSCRIPTION_NOT_COMPLETED');
  const contents=(raw.steps??[]).filter((s:any)=>s.type==='model_output').flatMap((s:any)=>s.content??[]).filter((c:any)=>c.type==='text');

@@ -19,6 +19,8 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --no-audit --no-fund
+        env:
+          ONNXRUNTIME_NODE_INSTALL: skip
       - run: npx tsx script/meeting-worker.ts --drain
         env:
           DATABASE_URL: ${{ secrets.MEETING_DATABASE_URL }}

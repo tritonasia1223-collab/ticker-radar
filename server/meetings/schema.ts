@@ -1,4 +1,5 @@
 import {DEFAULT_SPEECH_WORDS} from './automatic.js';
+import {initializeQuality} from './quality.js';
 import type postgres from 'postgres';
 export async function initializeMeetingWorkflow(sql:postgres.TransactionSql){
   await sql.unsafe(`CREATE TABLE IF NOT EXISTS meeting_meetings(id uuid PRIMARY KEY,title text NOT NULL,meeting_date date,topics jsonb NOT NULL DEFAULT '[]',period text NOT NULL DEFAULT '',research_enabled boolean NOT NULL DEFAULT true,related_sources jsonb NOT NULL DEFAULT '[]',recording_order jsonb NOT NULL DEFAULT '[]',version bigint NOT NULL DEFAULT 0,created_at timestamptz NOT NULL DEFAULT now(),updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),uploaded_at timestamptz NOT NULL DEFAULT clock_timestamp(),deleted_at timestamptz,purged_at timestamptz,merged_into uuid REFERENCES meeting_meetings(id));
@@ -44,4 +45,5 @@ export async function initializeMeetingWorkflow(sql:postgres.TransactionSql){
   DROP TRIGGER IF EXISTS meeting_legacy_group ON meeting_recordings;
   CREATE TRIGGER meeting_legacy_group BEFORE INSERT OR UPDATE ON meeting_recordings FOR EACH ROW EXECUTE FUNCTION meeting_legacy_recording_group()`);
   for(const table of ['meeting_meetings','meeting_assets','meeting_changes','meeting_operations','meeting_history','meeting_snapshots','meeting_admin_sessions','meeting_rate_limits','meeting_worker_health','meeting_jobs','meeting_job_parts','meeting_analysis'])await sql.unsafe(`ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY`);
+  await initializeQuality(sql);
 }

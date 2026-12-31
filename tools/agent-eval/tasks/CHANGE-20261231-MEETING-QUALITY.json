@@ -1,0 +1,19 @@
+{
+  "schemaVersion":1,
+  "id":"CHANGE-20261231-MEETING-QUALITY",
+  "title":"회의 전사 음성 누락·의미 왜곡 검출과 원문 보존 부분 복원",
+  "baseRef":"master",
+  "requirement":"사용자의 추가 개발 요청을 따른다. 우선 P0: 겹침 분할, 실제 VAD와 전사 시각 대조, 제한된 부분 재전사와 기존 버전 보존을 기존 5개 원본으로 검증한다. 이후 P1: 경제 용어/의미 경고, 검토·비교 UI, 품질 API와 변경/내보내기를 구현한다. P2 자동 화자 통합은 추후 항목이며 불확실한 화자는 합치지 않는다. 기존 다운로드·외부 AI 접근·원본·v1 출처 ID를 보존한다.",
+  "acceptanceCriteria":[
+    "A/B/C 사용자가 확인한 실제 음성 누락을 VAD로 검출하고 전체 재전사 없이 해당 원음 구간을 부분 복원한다.",
+    "실제 침묵은 시간 공백만으로 음성 누락으로 판정하지 않는다.",
+    "원본 SHA/길이와 v1 본문·발언 ID·버전 고정 URL이 유지된다.",
+    "부분 재전사·미완료 재시도는 원응답·사용량·고정된 비용/횟수 상한을 보존한다.",
+    "부분 제안 승인에서 다른 구간의 사용자 교정은 보존하고 같은 구간 충돌은 표시한다.",
+    "자동 품질 통과와 사람의 검수 완료가 분리되고 의미 경고만으로 원문을 수정하지 않는다.",
+    "품질 UI/메타데이터/변경 조회/내보내기가 버전별 결과를 제공하며 목록은 15개 요약만 읽는다."
+  ],
+  "requiredChecks":["npm.cmd run check","npm.cmd test","npm.cmd run build","npx.cmd tsx script/test-meeting-quality-db.ts","node script/test-meeting-native.mjs"],
+  "requiresEvaluationDatabase":true,
+  "notes":"사용자가 제출한 회의 전사 정확도·무결성 추가 개발 요청에 따른다. 사용자가 P0 A~D 유료 부분 검증 총 $1 이내를 명시 승인했다. P1의 추가 유료 검증은 비용 산정 후 별도 확인한다. 새로운 자동 전사 정책은 v3 enabled=false로 임시 대기시켰고 원본 업로드는 유지한다."
+}

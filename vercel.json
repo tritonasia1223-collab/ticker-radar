@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "ONNXRUNTIME_NODE_INSTALL=skip npm ci --no-audit --no-fund",
   "buildCommand": "node script/build-companion-corpus.mjs && vite build",
   "outputDirectory": "dist/public",
   "framework": null,

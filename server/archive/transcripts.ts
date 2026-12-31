@@ -4,7 +4,7 @@ import {transcriptUploadSchema,plainTranscriptSegments,type TranscriptUpload} fr
 import {transcriptDocumentSchema,type Segment} from '../../shared/meeting-workflow.js';
 import {equal} from '../../shared/cap-collaboration.js';
 import {fail,lockMeeting,changeMeeting,readMeeting} from '../meetings/workflow.js';
-export async function transcriptVersions(sql:postgres.TransactionSql,id:string){return sql.unsafe(`SELECT v.version,v.created_at AS "createdAt",v.source,v.reason,v.review_status AS "reviewStatus",v.provider,v.model,(r.active_transcript_version=v.version) AS active FROM meeting_transcript_versions v JOIN meeting_recordings r ON r.id=v.recording_id WHERE v.recording_id=$1 ORDER BY v.version DESC`,[id]);}
+export async function transcriptVersions(sql:postgres.TransactionSql,id:string){return sql.unsafe(`SELECT v.version,v.created_at AS "createdAt",v.source,v.reason,v.review_status AS "reviewStatus",v.provider,v.model,v.quality_status AS "qualityStatus",q.summary AS "qualitySummary",(r.active_transcript_version=v.version) AS active FROM meeting_transcript_versions v JOIN meeting_recordings r ON r.id=v.recording_id LEFT JOIN meeting_quality_runs q ON q.id=v.quality_run_id WHERE v.recording_id=$1 ORDER BY v.version DESC`,[id]);}
 export async function storeTranscript(sql:postgres.TransactionSql,id:string,input:{id:string;baseVersion:number;body:string;segments:Segment[];source:'external'|'auto'|'corrected';reason?:string;provider?:string;model?:string;rawPath?:string;activate?:boolean;plain?:boolean}){
   const [existing]=await sql.unsafe(`SELECT meeting_id FROM meeting_recordings WHERE id=$1 AND state='ready' AND deleted_at IS NULL`,[id]);const meetingId=existing?.meeting_id;
   if(!meetingId)throw fail(404,'RECORDING_NOT_FOUND','회의 자료를 찾을 수 없습니다.');

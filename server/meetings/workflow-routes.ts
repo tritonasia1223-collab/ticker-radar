@@ -1,3 +1,4 @@
+import {registerQualityRoutes} from './quality-routes.js';
 import type {Express} from 'express';
 import {randomUUID,createHmac,timingSafeEqual} from 'node:crypto';
 import {z} from 'zod';
@@ -20,6 +21,7 @@ const uuid=(v:unknown)=>z.string().uuid().parse(v);
 const requestSchema=z.object({id:z.string().uuid()});
 const external=z.object({id:z.string().uuid(),baseVersion:z.number().int().nonnegative(),text:z.string().max(8*1024*1024).optional(),document:transcriptDocumentSchema.optional(),reason:z.string().max(1000).default('외부 전사문 가져오기')}).refine(v=>!!v.text?.trim()||!!v.document,'비어 있지 않은 전사문을 입력하세요.');
 export function registerMeetingWorkflowRoutes(app:Express){
+  registerQualityRoutes(app);
   app.get('/api/meetings/admin',archiveRoute(async(req,res)=>{res.json({admin:await adminSession(req),configured:!!process.env.MEETINGS_ADMIN_SECRET});}));
   app.post('/api/meetings/admin/session',archiveRoute(openAdmin));
   app.delete('/api/meetings/admin/session',archiveRoute(closeAdmin));

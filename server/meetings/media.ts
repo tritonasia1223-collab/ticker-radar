@@ -39,7 +39,8 @@ export function validateAudioSourcePlan(plan:readonly AudioSourcePart[],duration
  if(cursor!==durationMs)throw Error('INVALID_COMPARISON_AUDIO_COVERAGE');
  return validated;
 }
-export async function splitAudio(file:string,durationMs:number,directory:string,sourcePlan?:readonly AudioSourcePart[],targetMs=590000){const parts:{partNo:number;offsetMs:number;durationMs:number;file:string}[]=[];let start=0;
+export async function splitAudio(file:string,durationMs:number,directory:string,sourcePlan?:readonly AudioSourcePart[],targetMs=590000,overlapMs=0){const parts:{partNo:number;offsetMs:number;durationMs:number;file:string;coreStartMs?:number;coreEndMs?:number}[]=[];let start=0;
+  if(!Number.isInteger(overlapMs)||overlapMs<0||overlapMs>20000)throw Error('INVALID_AUDIO_OVERLAP');
   if(sourcePlan!==undefined){
     // Comparison is on the exact Gemini inputs. Reuse its boundaries and the
     // identical encoder arguments, without running silence detection again.
@@ -53,7 +54,7 @@ export async function splitAudio(file:string,durationMs:number,directory:string,
   }
   if(!Number.isSafeInteger(targetMs)||targetMs<60000||targetMs>590000)throw Error('INVALID_AUDIO_CHUNK_DURATION');
   while(start<durationMs){let end=Math.min(durationMs,start+targetMs);if(end<durationMs){const scanStart=Math.max(start,end-10000),scan=await runMedia(ffmpeg(),['-hide_banner','-nostdin','-threads','1','-ss',String(scanStart/1000),'-i',file,'-t','20','-af','silencedetect=noise=-35dB:d=0.35','-f','null','-']);const silences=[...scan.matchAll(/silence_end:\s*([\d.]+)/g)].map(m=>scanStart+Math.round(Number(m[1])*1000)).filter(x=>x>start+Math.min(300000,targetMs/2)&&x<=end+10000&&x<durationMs);if(silences.length)end=silences.sort((a,b)=>Math.abs(a-end)-Math.abs(b-end))[0];}
-    const partNo=parts.length+1,target=join(directory,'part-'+String(partNo).padStart(4,'0')+'.flac');await runMedia(ffmpeg(),['-hide_banner','-nostdin','-threads','1','-ss',String(start/1000),'-i',file,'-t',String((end-start)/1000),'-map','0:a:0','-ac','1','-ar','16000','-c:a','flac','-y',target]);if((await stat(target)).size>24*1024*1024)throw new Error('TRANSCRIPTION_PART_TOO_LARGE');parts.push({partNo,offsetMs:start,durationMs:end-start,file:target});start=end;}
+    const audioStart=Math.max(0,start-overlapMs),audioEnd=Math.min(durationMs,end+overlapMs),partNo=parts.length+1,target=join(directory,'part-'+String(partNo).padStart(4,'0')+'.flac');await runMedia(ffmpeg(),['-hide_banner','-nostdin','-threads','1','-ss',String(audioStart/1000),'-i',file,'-t',String((audioEnd-audioStart)/1000),'-map','0:a:0','-ac','1','-ar','16000','-c:a','flac','-y',target]);if((await stat(target)).size>24*1024*1024)throw new Error('TRANSCRIPTION_PART_TOO_LARGE');parts.push({partNo,offsetMs:audioStart,durationMs:audioEnd-audioStart,file:target,...(overlapMs?{coreStartMs:start,coreEndMs:end}:{})});start=end;}
   return parts;
 }
 
