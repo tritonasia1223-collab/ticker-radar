@@ -23,7 +23,7 @@ export async function storeTranscript(sql:postgres.TransactionSql,id:string,inpu
   await sql.unsafe(`INSERT INTO meeting_transcript_segments(transcript_id,segment_id,seq,speaker,start_ms,end_ms,text) SELECT $1::uuid,s.segment_id,s.seq,s.speaker,s.start_ms,s.end_ms,s.text FROM jsonb_to_recordset($2::jsonb) AS s(segment_id text,seq int,speaker text,start_ms bigint,end_ms bigint,text text)`,[input.id,sql.json(document.segments)]);
   const activate=!recording.active_transcript_version||input.activate===true;
   if(activate)await sql.unsafe(`UPDATE meeting_recordings SET active_transcript_version=$2 WHERE id=$1`,[id,version]);
-  await changeMeeting(sql,meetingId,input.source==='corrected'?'전사문 교정':'전사 버전 추가');return {version,duplicate:false,active:activate};
+  await changeMeeting(sql,meetingId,input.source==='corrected'?'전사문 교정':'전사 버전 추가');const [audio]=await sql.unsafe("SELECT asset_id FROM meeting_recordings WHERE id=$1 AND audio_status='available'",[id]);if(audio?.asset_id){const {queueQuality}=await import('../meetings/quality.js');await queueQuality(sql,id,version);}return {version,duplicate:false,active:activate};
 }
 export async function saveTranscript(sql:postgres.TransactionSql,id:string,input:TranscriptUpload,activate=true){const data=transcriptUploadSchema.parse(input);return storeTranscript(sql,id,{...data,body:data.text,segments:plainTranscriptSegments(data.text),source:'external',plain:true,activate});}
 export async function fullTranscript(sql:postgres.TransactionSql,id:string,version:number|null){

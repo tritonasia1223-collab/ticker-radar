@@ -1,4 +1,5 @@
 import {DEFAULT_SPEECH_WORDS} from './automatic.js';
+import {initializeSemantic} from './semantic.js';
 import {initializeQuality} from './quality.js';
 import type postgres from 'postgres';
 export async function initializeMeetingWorkflow(sql:postgres.TransactionSql){
@@ -45,5 +46,5 @@ export async function initializeMeetingWorkflow(sql:postgres.TransactionSql){
   DROP TRIGGER IF EXISTS meeting_legacy_group ON meeting_recordings;
   CREATE TRIGGER meeting_legacy_group BEFORE INSERT OR UPDATE ON meeting_recordings FOR EACH ROW EXECUTE FUNCTION meeting_legacy_recording_group()`);
   for(const table of ['meeting_meetings','meeting_assets','meeting_changes','meeting_operations','meeting_history','meeting_snapshots','meeting_admin_sessions','meeting_rate_limits','meeting_worker_health','meeting_jobs','meeting_job_parts','meeting_analysis'])await sql.unsafe(`ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY`);
-  await initializeQuality(sql);
+  await initializeQuality(sql);await initializeSemantic(sql);
 }

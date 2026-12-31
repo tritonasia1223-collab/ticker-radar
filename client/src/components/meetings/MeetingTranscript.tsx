@@ -1,3 +1,4 @@
+import MeetingQuality from './MeetingQuality';
 import {useEffect,useRef,useState} from 'react';
 import {useQuery} from '@tanstack/react-query';
 import {Button} from '@/components/ui/button';
@@ -9,7 +10,7 @@ import {parseMeetingTranscript} from '@/lib/meeting-import';
 import {meetingJournal} from '@/lib/meeting-journal';
 import {transcriptTime,type TranscriptPage,type TranscriptSegment} from '@shared/archive';
 import {segmentSchema} from '@shared/meeting-workflow';
-type Version={version:number;source:string;provider?:string|null;model?:string|null;reviewStatus:string;reason:string;active:boolean};
+type Version={version:number;source:string;provider?:string|null;model?:string|null;reviewStatus:string;qualityStatus?:string;qualitySummary?:any;reason:string;active:boolean};
 type Correction={requestId:string;baseVersion:number;before:TranscriptSegment;after:TranscriptSegment;reason:string};
 const cleanSegment=({segment_id,seq,speaker,start_ms,end_ms,text}:TranscriptSegment)=>({segment_id,seq,speaker,start_ms,end_ms,text});
 const sourceLabel=(s:string)=>s==='auto'?'자동 전사':s==='corrected'?'교정':'외부 제공';
@@ -40,6 +41,7 @@ export default function MeetingTranscript({id,meetingId,partNo,title,date,initia
   <div className="flex flex-wrap items-center gap-2"><Button size="sm" variant="outline" onClick={()=>{setError('');setImportOpen(true);}}>전사문 가져오기</Button>{version>0&&<label className="ml-auto inline-flex min-w-0 max-w-full flex-wrap items-center gap-1 text-xs">전사 버전 <select aria-label="전사 버전" className="min-w-0 max-w-full rounded border bg-background p-2" value={version} onChange={e=>{setSelected(+e.target.value);setOffset(0);setAt(null);setTargetSegment(undefined);}}>{versions.data?.map(v=><option key={v.version} value={v.version}>v{v.version} · {versionLabel(v)}{v.active?' · 사용 중':''}{v.reviewStatus==='reviewed'?' · 검수 완료':''}</option>)}</select></label>}</div>
   {notice&&<p role="status" className="text-xs text-muted-foreground">{notice}</p>}{draftError&&<p role="alert" className="text-sm text-destructive">{draftError}</p>}{error&&!importOpen&&!correction&&<p role="alert" className="text-sm text-destructive">{error}</p>}
   {versions.isPending?<p role="status">전사문 확인 중…</p>:versions.isError?<p role="alert">{versions.error.message}</p>:!version?<p className="text-sm text-muted-foreground">등록된 전사문이 없습니다. TXT 또는 전체 구간 JSON을 가져오거나 아래 작업에서 자동 전사를 요청할 수 있습니다.</p>:<>
+   <MeetingQuality key={id+':'+version} id={id} version={version} activeVersion={versions.data?.find(v=>v.active)?.version??0} admin={admin} status={info?.qualityStatus} summary={info?.qualitySummary} onSeek={onSeek} onVersion={v=>void refreshed(v)} onChanged={()=>{void versions.refetch();onChanged();}} onEdit={segment=>{setQ('');setSearch('');setAt(null);setTargetSegment(segment);setNotice('해당 발언을 열었습니다. 교정 버튼으로 수정할 수 있습니다.');}}/>
    <div className="flex flex-wrap items-center gap-3 text-xs"><span>{info?versionLabel(info):sourceLabel('external')} · {info?.reviewStatus==='reviewed'?'검수 완료':'미검수'}{info?.reason?' · '+info.reason:''}</span>{['txt','md','json'].map(f=><a key={f} href={`/api/v1/recordings/${id}/transcript?version=${version}&format=${f}&download=true`} className="text-primary underline">전체 {f.toUpperCase()} 받기</a>)}</div>
    {admin&&<div className="flex flex-wrap gap-2">{!info?.active&&<Button size="sm" variant="outline" disabled={busy} onClick={()=>void action('activate',{version})}>이 버전 사용</Button>}<Button size="sm" variant="outline" disabled={busy} onClick={()=>void action('review',{version,reviewed:info?.reviewStatus!=='reviewed'})}>{info?.reviewStatus==='reviewed'?'검수 해제':'검수 완료로 표시'}</Button></div>}
    <div className="flex flex-wrap items-center gap-3"><input aria-label="전사문 검색" placeholder="전사문 전체에서 검색" className="min-w-0 flex-1 rounded border bg-background p-2 text-sm" value={q} onChange={e=>setQ(e.target.value)}/><label className="text-xs"><input type="checkbox" checked={follow} disabled={!onSeek||!!search} onChange={e=>setFollow(e.target.checked)}/> 재생 구간 따라가기</label></div>

@@ -7,7 +7,7 @@ export type PublicRecording = {
   recording_id: string; part_no: number; original_name: string|null; content_type: string|null; byte_size: number|null;
   audio_status: "available"|"missing"; audio_url: string|null; download_url: string|null;
   duration_ms: number|null; sha256: string|null; transcription_status: string; transcription_blocked_reason?:string|null; transcription_job_id?:string|null;
-  transcript_version: number | null; transcript_url: string | null; review_status: string | null;
+  quality_status?:string;quality_check?:any;quality_url?:string|null;transcript_versions_url?:string;transcript_version: number | null; transcript_url: string | null; review_status: string | null;
 };
 export type PublicMeeting = {
   meeting_id: string; title: string; held_on: string | null; uploaded_at: string;

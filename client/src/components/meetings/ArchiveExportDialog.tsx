@@ -56,6 +56,13 @@ export default function ArchiveExportDialog({onClose,meetingIds=[]}:{onClose:()=
             addMarkdown(`# ${meeting.title}\n\n회의일: ${meeting.held_on??"미상"}\n회의 정보: ${meeting.api_url}\n상세: ${meeting.detail_url}`);
             for(const recording of meeting.recordings) {
               if(!recording.transcript_url){collection.missing_transcripts.push(recording.recording_id);addMarkdown(`전사문 없음 · ${recording.audio_url?'원본 '+recording.audio_url:'원본 없음'}`);continue;}
+              const versionsUrl=`/api/v1/recordings/${recording.recording_id}/transcripts`,versions=await archiveJson<any[]>(versionsUrl,abort.signal);
+              await add(`meetings/${meeting.meeting_id}/recordings/${recording.recording_id}/versions.json`,strToU8(JSON.stringify(versions,null,2)),versionsUrl);
+              for(const historical of versions.filter(v=>v.version!==recording.transcript_version)){
+                const url=`/api/v1/recordings/${recording.recording_id}/transcript?version=${historical.version}&format=json`,full=await archiveJson<any>(url,abort.signal);
+                await add(`meetings/${meeting.meeting_id}/recordings/${recording.recording_id}/v${historical.version}.json`,strToU8(JSON.stringify(full,null,2)),url);
+              }
+              for(const v of versions){let qualityUrl:string|null=`/api/v1/recordings/${recording.recording_id}/quality?version=${v.version}`,quality:any=null,issues:any[]=[];while(qualityUrl){const part:any=await archiveJson(qualityUrl,abort.signal);quality??=part;issues.push(...part.quality_issues);qualityUrl=part.next_url;}await add(`meetings/${meeting.meeting_id}/recordings/${recording.recording_id}/v${v.version}-quality.json`,strToU8(JSON.stringify({...quality,quality_issues:issues,next_cursor:null,next_url:null},null,2)),`/api/v1/recordings/${recording.recording_id}/quality?version=${v.version}`);}
               const segments:TranscriptPage["segments"]=[];let transcriptUrl:string|null=recording.transcript_url, pinned:TranscriptPage|null=null;
               while(transcriptUrl){const part:TranscriptPage=await archiveJson(transcriptUrl,abort.signal);if(pinned&&pinned.version!==part.version)throw new Error("전사 버전이 바뀌어 수집을 중단했습니다.");pinned=part;segments.push(...part.segments);transcriptUrl=part.next_url;}
               if(!pinned)throw new Error("전사문을 끝까지 받지 못했습니다.");
@@ -65,7 +72,7 @@ export default function ArchiveExportDialog({onClose,meetingIds=[]}:{onClose:()=
               await add(folder+".txt",strToU8(raw),recording.transcript_url+"&format=txt");
               await add(folder+".md",strToU8(md),recording.transcript_url+"&format=md");
               await add(folder+".json",strToU8(JSON.stringify({...pinned,segments,next_cursor:null,next_url:null},null,2)),recording.transcript_url);
-              addMarkdown(md);
+              addMarkdown(md+`\n품질 검사: ${recording.quality_url??'미검사'} · 자동 검증과 사람의 검수는 별개입니다. 전체 품질 내역과 이전 버전은 ZIP의 quality.json 및 versions.json을 확인하세요.`);
             }
           }
           next=page.next_url;

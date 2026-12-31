@@ -20,6 +20,7 @@ export function subtractRanges(source:TimeRange[],covered:TimeRange[]){
 }
 export function acousticFindings(speechInput:TimeRange[],segments:Segment[],durationMs:number):QualityFinding[]{
  const speech=unionRanges(speechInput,0,durationMs),timed=segments.filter(s=>s.start_ms!==null&&s.end_ms!==null).map(s=>({...s,start_ms:s.start_ms!,end_ms:s.end_ms!}));
+ if(!timed.length&&segments.length)return [{type:'timestamp',start_ms:0,end_ms:durationMs,details:{claim:'transcript_has_no_audio_alignment',audio_coverage_unknown:true}}];
  const covered=unionRanges(timed,350,durationMs),missing=subtractRanges(speech,covered),groups:(TimeRange&{speech_ms:number})[]=[];
  for(const r of missing){const prior=groups.at(-1);if(prior&&!covered.some(c=>c.start_ms<r.start_ms&&c.end_ms>prior.end_ms)){prior.end_ms=r.end_ms;prior.speech_ms+=r.end_ms-r.start_ms;}else groups.push({...r,speech_ms:r.end_ms-r.start_ms});}
  const findings:QualityFinding[]=groups.filter(r=>r.speech_ms>=2000&&r.end_ms-r.start_ms>=2500).map(r=>{
