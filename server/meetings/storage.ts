@@ -6,10 +6,8 @@ import {initializeMeetingWorkflow} from './schema.js';
 import {changeMeeting,lockMeeting} from './workflow.js';
 import {requestDatabaseClient} from '../storage.js';
 
-export class MeetingError extends Error {
-  publicCode?:string;
-  constructor(public status: number, message: string) { super(message); }
-}
+import {MeetingError} from './errors.js';
+export {MeetingError} from './errors.js';
 export type StoredMeeting = MeetingDetail & {
   objectPath: string; mode: "blob" | "local"; state: "pending" | "ready";
   meetingId:string;partNo:number;audioStatus:string;uploadStatus:string;assetId:string|null;durationMs:number|null;sha256:string|null;activeVersion:number|null;

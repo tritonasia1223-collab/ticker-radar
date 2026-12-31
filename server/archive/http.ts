@@ -1,6 +1,6 @@
 import type { Request, Response, NextFunction } from "express";
 import { z } from "zod";
-import { MeetingError } from "../meetings/storage.js";
+import { MeetingError } from "../meetings/errors.js";
 
 export class ArchiveError extends MeetingError {
   constructor(status: number, public code: string, message: string) { super(status, message); }
