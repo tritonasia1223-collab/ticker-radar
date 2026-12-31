@@ -14,6 +14,14 @@ describe('frozen comparison audio inputs',()=>{
   plan=[];for(const part of parts)plan.push({partNo:part.partNo,offsetMs:part.offsetMs,durationMs:part.durationMs,byteSize:(await stat(part.file)).size,sha256:createHash('sha256').update(await readFile(part.file)).digest('hex')});
  },30000);
  afterAll(async()=>{if(temporary)await temporary.close();});
+ it('uses shorter automatic Gemini chunks while preserving the full timeline',async()=>{
+  const directory=join(temporary.path,'automatic-gemini');await mkdir(directory);
+  const parts=await splitAudio(file,610000,directory,undefined,295000);
+  expect(parts).toHaveLength(3);let end=0;
+  for(const part of parts){expect(part.offsetMs).toBe(end);expect(part.durationMs).toBeGreaterThan(0);expect(part.durationMs).toBeLessThanOrEqual(305000);end+=part.durationMs;}
+  expect(end).toBe(610000);
+  await expect(splitAudio(file,610000,directory,undefined,0)).rejects.toThrow('INVALID_AUDIO_CHUNK_DURATION');
+ },30000);
  it('reproduces both original Gemini FLAC chunks byte-for-byte without choosing new boundaries',async()=>{
   const directory=join(temporary.path,'openai');await mkdir(directory);
   const reproduced=await splitAudio(file,610000,directory,plan);

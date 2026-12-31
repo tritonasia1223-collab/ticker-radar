@@ -6,9 +6,12 @@ import {enqueue,jobView} from './jobs.js';
 import {changeMeeting,fail,lockMeeting} from './workflow.js';
 
 export const DEFAULT_SPEECH_WORDS=['유로달러','브레턴우즈','스테이블코인','금리','MBS','ABS','CDS','FOMC','QE','QT','LIBOR','SOFR','GDP','CPI','PCE','연방준비제도'];
-export const speechPolicySchema=z.object({enabled:z.boolean(),provider:z.literal('clova'),boostWords:z.array(z.string().trim().min(2).max(100)).max(100)}).strict();
+export const speechPolicySchema=z.object({enabled:z.boolean(),provider:z.enum(['clova','gemini']),boostWords:z.array(z.string().trim().min(2).max(100)).max(100)}).strict();
 export type SpeechPolicy=z.infer<typeof speechPolicySchema>;
-export const speechProviderConfigured=()=>!!(process.env.CLOVA_SPEECH_SECRET&&process.env.CLOVA_SPEECH_INVOKE_URL);
+export const speechProviderConfigured=(provider:string='clova')=>provider==='gemini'?!!(process.env.GEMINI_TOKEN||process.env.GEMINI_API_KEY)&&!/SENSITIVE|REDACTED|PLACEHOLDER/i.test(process.env.GEMINI_TOKEN||process.env.GEMINI_API_KEY||''):!!(process.env.CLOVA_SPEECH_SECRET&&process.env.CLOVA_SPEECH_INVOKE_URL);
+export type SpeechReadiness=boolean|{clova:boolean;gemini:boolean};
+export const speechReadiness=()=>({clova:speechProviderConfigured('clova'),gemini:speechProviderConfigured('gemini')});
+const ready=(configured:SpeechReadiness,provider:string)=>typeof configured==='boolean'?configured:configured[provider as 'clova'|'gemini']===true;
 export async function speechPolicy(sql:postgres.TransactionSql){const [row]=await sql.unsafe(`SELECT version,doc FROM meeting_automation_settings WHERE id=1`);return {version:Number(row.version),...speechPolicySchema.parse(row.doc),language:'enko' as const};}
 export async function saveSpeechPolicy(sql:postgres.TransactionSql,input:SpeechPolicy&{version:number}){await sql.unsafe(`SELECT pg_advisory_xact_lock(hashtextextended('meeting-automation-settings',0))`);const prior=await speechPolicy(sql);if(prior.version!==input.version)throw fail(409,'SETTINGS_CHANGED','자동 전사 설정이 바뀌었습니다. 다시 확인하세요.');const doc=speechPolicySchema.parse({enabled:input.enabled,provider:input.provider,boostWords:input.boostWords});const [row]=await sql.unsafe(`UPDATE meeting_automation_settings SET doc=$1,version=version+1,updated_at=clock_timestamp() WHERE id=1 RETURNING version`,[sql.json(doc)]);return {version:Number(row.version),...doc,language:'enko' as const};}
 
@@ -25,7 +28,7 @@ export async function requestAutomaticSpeech(sql:postgres.TransactionSql,recordi
  let [prior]=await sql.unsafe(`SELECT * FROM meeting_jobs WHERE dedup_key=$1`,[key]);
  if(prior)return {recordingId,status:prior.state,job:jobView(prior)};
  const job=await enqueue(sql,{requestId:randomUUID(),type:'auto_transcribe',recordingId,meetingId:recording.meeting_id,dedupKey:key,inputs});
- const configured=options.configured??speechProviderConfigured(),state=recording.state!=='ready'||!recording.asset_id?'waiting_validation':!configured?'awaiting_configuration':'queued',reason=state==='waiting_validation'?'original_not_verified':state==='awaiting_configuration'?'provider_not_configured':null;
+ const configured=options.configured??speechProviderConfigured(policy.provider),state=recording.state!=='ready'||!recording.asset_id?'waiting_validation':!configured?'awaiting_configuration':'queued',reason=state==='waiting_validation'?'original_not_verified':state==='awaiting_configuration'?'provider_not_configured':null;
  const [saved]=await sql.unsafe(`UPDATE meeting_jobs SET state=$2,outputs=$3 WHERE id=$1 RETURNING *`,[job.id,state,sql.json({blockedReason:reason})]);
  await changeMeeting(sql,recording.meeting_id,'자동 전사 요청 등록');
  return {recordingId,status:state,job:jobView(saved)};
@@ -44,14 +47,16 @@ export async function batchSpeech(sql:postgres.TransactionSql,input:{id:string;r
 
 // Called by the worker, not the browser. Missing credentials never consume a
 // provider call and blocked requests remain durable without busy polling.
-export async function sweepAutomaticSpeech(sql:postgres.TransactionSql,configured:boolean){
+export async function sweepAutomaticSpeech(sql:postgres.TransactionSql,readiness:SpeechReadiness){
+ const configured=ready(readiness,(await speechPolicy(sql)).provider);
  const policy=await speechPolicy(sql);
  if(policy.enabled){const rows=await sql.unsafe(`SELECT r.id FROM meeting_recordings r JOIN meeting_meetings m ON m.id=r.meeting_id WHERE r.state='ready' AND r.audio_status='available' AND r.asset_id IS NOT NULL AND r.active_transcript_version IS NULL AND r.deleted_at IS NULL AND m.deleted_at IS NULL AND m.purged_at IS NULL AND NOT m.purge_requested AND NOT EXISTS(SELECT 1 FROM meeting_jobs j WHERE j.recording_id=r.id AND j.type='auto_transcribe') ORDER BY r.meeting_id,r.id LIMIT 200`);for(const r of rows)await requestAutomaticSpeech(sql,r.id,{configured});}
- const [woken]=await sql.unsafe(`WITH candidates AS(SELECT j.id FROM meeting_jobs j JOIN meeting_recordings r ON r.id=j.recording_id JOIN meeting_meetings m ON m.id=r.meeting_id WHERE j.type='auto_transcribe' AND j.state IN('awaiting_configuration','waiting_validation','paused') AND r.state='ready' AND r.asset_id IS NOT NULL AND r.audio_status='available' AND r.deleted_at IS NULL AND m.deleted_at IS NULL AND m.purged_at IS NULL AND NOT m.purge_requested AND $1::boolean) UPDATE meeting_jobs SET state='queued',error_code=NULL,attempts=0,next_run=now(),outputs=outputs-'blockedReason',updated_at=clock_timestamp() WHERE id IN(SELECT id FROM candidates) RETURNING id`,[configured]);
+ const [woken]=await sql.unsafe(`WITH candidates AS(SELECT j.id FROM meeting_jobs j JOIN meeting_recordings r ON r.id=j.recording_id JOIN meeting_meetings m ON m.id=r.meeting_id WHERE j.type='auto_transcribe' AND j.state IN('awaiting_configuration','waiting_validation','paused') AND r.state='ready' AND r.asset_id IS NOT NULL AND r.audio_status='available' AND r.deleted_at IS NULL AND m.deleted_at IS NULL AND m.purged_at IS NULL AND NOT m.purge_requested AND ((j.inputs->>'provider'='gemini' AND $2::boolean) OR (j.inputs->>'provider'='clova' AND $1::boolean))) UPDATE meeting_jobs SET state='queued',error_code=NULL,attempts=0,next_run=now(),outputs=outputs-'blockedReason',updated_at=clock_timestamp() WHERE id IN(SELECT id FROM candidates) RETURNING id`,[ready(readiness,'clova'),ready(readiness,'gemini')]);
  return {providerConfigured:configured,enabled:policy.enabled,woke:!!woken};
 }
 
-export async function processAutomaticSpeech(sql:postgres.TransactionSql,job:any,configured:boolean){
+export async function processAutomaticSpeech(sql:postgres.TransactionSql,job:any,readiness:SpeechReadiness){
+ const configured=ready(readiness,job.inputs.provider);
  const policy=await speechPolicy(sql),[r]=await sql.unsafe(`SELECT r.*,m.deleted_at,m.purged_at,m.purge_requested FROM meeting_recordings r JOIN meeting_meetings m ON m.id=r.meeting_id WHERE r.id=$1`,[job.recording_id]);
  if(!r||r.deleted_at||r.purged_at||r.purge_requested)throw new Error('RECORDING_REMOVED');await lockMeeting(sql,r.meeting_id);await sql.unsafe(`SELECT id FROM meeting_recordings WHERE id=$1 FOR UPDATE`,[r.id]);
  if(!r.asset_id||r.state!=='ready')return {done:false,state:'waiting_validation',outputs:{...job.outputs,blockedReason:'original_not_verified'}};
@@ -60,7 +65,7 @@ export async function processAutomaticSpeech(sql:postgres.TransactionSql,job:any
  const key='speech:'+r.asset_id+':'+job.inputs.provider;await sql.unsafe(`SELECT pg_advisory_xact_lock(hashtextextended($1,0))`,[key]);
  let child:any;if(job.outputs.childJobId)[child]=await sql.unsafe(`SELECT * FROM meeting_jobs WHERE id=$1`,[job.outputs.childJobId]);
  if(!child&&!job.inputs.force)[child]=await sql.unsafe(`SELECT j.* FROM meeting_jobs j JOIN meeting_recordings source ON source.id=j.recording_id JOIN meeting_meetings m ON m.id=source.meeting_id WHERE j.type='transcribe' AND j.inputs->>'assetId'=$1 AND j.inputs->>'provider'=$2 AND m.deleted_at IS NULL AND m.purged_at IS NULL AND j.state NOT IN('revoked','canceled') ORDER BY j.created_at DESC LIMIT 1`,[r.asset_id,job.inputs.provider]);
- if(!child){await sql.unsafe(`UPDATE meeting_jobs SET dedup_key=dedup_key||':retired:'||id::text WHERE dedup_key=$1 AND state IN('revoked','canceled')`,[key]);const queued=await enqueue(sql,{requestId:randomUUID(),type:'transcribe',recordingId:r.id,meetingId:r.meeting_id,dedupKey:job.inputs.force?key+':'+job.id:key,inputs:{assetId:r.asset_id,provider:job.inputs.provider,boostWords:policy.boostWords,language:'enko',policyVersion:policy.version}});[child]=await sql.unsafe(`SELECT * FROM meeting_jobs WHERE id=$1`,[queued.id]);await changeMeeting(sql,r.meeting_id,'자동 전사 시작 대기');}
+ if(!child){await sql.unsafe(`UPDATE meeting_jobs SET dedup_key=dedup_key||':retired:'||id::text WHERE dedup_key=$1 AND state IN('revoked','canceled')`,[key]);const queued=await enqueue(sql,{requestId:randomUUID(),type:'transcribe',recordingId:r.id,meetingId:r.meeting_id,dedupKey:job.inputs.force?key+':'+job.id:key,inputs:{assetId:r.asset_id,provider:job.inputs.provider,boostWords:job.inputs.boostWords??policy.boostWords,language:'enko',policyVersion:policy.version,...(job.inputs.provider==='gemini'?{chunkDurationMs:295000}:{})}});[child]=await sql.unsafe(`SELECT * FROM meeting_jobs WHERE id=$1`,[queued.id]);await changeMeeting(sql,r.meeting_id,'자동 전사 시작 대기');}
  if(child.state==='succeeded'&&child.recording_id!==r.id){const reused=await enqueue(sql,{requestId:randomUUID(),type:'reuse_transcript',recordingId:r.id,meetingId:r.meeting_id,dedupKey:'reuse:'+child.id+':'+r.id,inputs:{sourceRecordingId:child.recording_id,sourceVersion:child.outputs.version,provider:job.inputs.provider,assetId:r.asset_id}});[child]=await sql.unsafe(`SELECT * FROM meeting_jobs WHERE id=$1`,[reused.id]);}
  const outputs={childJobId:child.id,childState:child.state,blockedReason:null};
  if(child.state==='succeeded')return {done:true,outputs:{...outputs,version:child.outputs.version,active:child.outputs.active}};

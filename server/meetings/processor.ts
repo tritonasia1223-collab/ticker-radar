@@ -7,7 +7,7 @@ import {once} from 'node:events';
 import {finished} from 'node:stream/promises';
 import {Zip,ZipPassThrough,strToU8} from 'fflate';
 import {withMeetings} from './storage.js';
-import {requestAutomaticSpeech,processAutomaticSpeech,speechProviderConfigured} from './automatic.js';
+import {requestAutomaticSpeech,processAutomaticSpeech,speechReadiness} from './automatic.js';
 import {claimJob} from './jobs.js';
 import {fail,lockMeeting,changeMeeting,readMeeting} from './workflow.js';
 import {workerDirectory,materialize,probeAudio,splitAudio,saveObject,deleteObject,objectStream,objectExists,deleteOwnedPrefix} from './media.js';
@@ -54,7 +54,7 @@ async function transcribe(job:any,directory:string){
     if(part?.state==='submitting')throw new ProviderUncertain('PROVIDER_SUBMISSION_UNCERTAIN');
     const r=await sourceRecord(job.recording_id);if(r.assetId!==job.inputs.assetId)throw new Error('ORIGINAL_CHANGED');let partFile:string|undefined;
     if(!part?.submission?.registeredAudio){
-    if(!parts.length||!job.outputs?.chunksReady){const file=join(directory,'original.audio');await materialize(r,file);const split=await splitAudio(file,r.durationMs!,directory,job.inputs.comparison?.parts);const mode=process.env.BLOB_READ_WRITE_TOKEN?'blob':'local';job.outputs={...job.outputs,chunkCount:split.length,chunksReady:false};await withMeetings(repo=>repo.sql.unsafe(`UPDATE meeting_jobs SET outputs=$2 WHERE id=$1`,[job.id,repo.sql.json(job.outputs)]));
+    if(!parts.length||!job.outputs?.chunksReady){const file=join(directory,'original.audio');await materialize(r,file);const split=await splitAudio(file,r.durationMs!,directory,job.inputs.comparison?.parts,job.inputs.chunkDurationMs??590000);const mode=process.env.BLOB_READ_WRITE_TOKEN?'blob':'local';job.outputs={...job.outputs,chunkCount:split.length,chunksReady:false};await withMeetings(repo=>repo.sql.unsafe(`UPDATE meeting_jobs SET outputs=$2 WHERE id=$1`,[job.id,repo.sql.json(job.outputs)]));
       for(const p of split){await assertActive(job);const path=`meeting-raw/${job.id}/chunk-${p.partNo}.flac`,bytes=(await stat(p.file)).size,sha256=createHash('sha256').update(await readFile(p.file)).digest('hex');await saveObject(path,p.file,'audio/flac',mode);await withMeetings(repo=>repo.sql.unsafe(`INSERT INTO meeting_job_parts(job_id,part_no,offset_ms,duration_ms,submission) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING`,[job.id,p.partNo,p.offsetMs,p.durationMs,repo.sql.json({chunk:{objectPath:path,mode,byteSize:bytes,sha256}})]));}
       job.outputs.chunksReady=true;await withMeetings(repo=>repo.sql.unsafe(`UPDATE meeting_jobs SET outputs=$2 WHERE id=$1`,[job.id,repo.sql.json(job.outputs)]));parts=await withMeetings(repo=>repo.sql.unsafe(`SELECT * FROM meeting_job_parts WHERE job_id=$1 ORDER BY part_no`,[job.id]));part=parts.find(p=>p.state!=='succeeded');
     }
@@ -118,7 +118,7 @@ async function purge(job:any){
 export async function processNext(owner:string){const job=await withMeetings(repo=>claimJob(repo.sql,owner));if(!job)return null;const directory=await workerDirectory(job.id),heartbeat=setInterval(()=>{void withMeetings(repo=>repo.sql.unsafe(`UPDATE meeting_jobs SET lease_until=now()+interval '90 seconds' WHERE id=$1 AND owner=$2 AND state='running'`,[job.id,owner])).catch(()=>{});},20000);
   try{await assertActive(job);let result:any;
     if(job.type==='validate')result={done:true,outputs:await validate(job,directory.path)};
-    else if(job.type==='auto_transcribe')result=await withMeetings(repo=>processAutomaticSpeech(repo.sql,job,speechProviderConfigured()));
+    else if(job.type==='auto_transcribe')result=await withMeetings(repo=>processAutomaticSpeech(repo.sql,job,speechReadiness()));
     else if(job.type==='transcribe')result=await transcribe(job,directory.path);
     else if(job.type==='reuse_transcript'){const source=await withMeetings(repo=>fullTranscript(repo.sql,job.inputs.sourceRecordingId,job.inputs.sourceVersion));const [latest]=await withMeetings(repo=>repo.sql.unsafe(`SELECT coalesce(max(version),0)::int AS version FROM meeting_transcript_versions WHERE recording_id=$1`,[job.recording_id]));result={done:true,outputs:await withMeetings(repo=>storeTranscript(repo.sql,job.recording_id,{id:job.id,baseVersion:latest.version,body:source.body,segments:source.segments,source:'auto',provider:job.inputs.provider,reason:'동일 원본의 자동 전사 결과 재사용 · 검수 전',activate:false}))};}
     else if(job.type==='analyze')result=await analyze(job,directory.path);
