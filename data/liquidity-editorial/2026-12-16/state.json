@@ -1,8 +1,10 @@
 {
   "asOf": "2026-12-16",
   "status": "awaiting_feedback",
-  "revision": 1,
+  "revision": 2,
   "createdAt": "2026-12-28T00:36:58.430Z",
   "inputHash": "081d46dca8d4a66c4ce1e4dfebff6a9f139905a25f5350a4b6850a7f33b6f17d",
-  "draftedAt": "2027-01-01T02:13:12.680Z"
+  "draftedAt": "2027-01-01T02:13:12.680Z",
+  "correctedAt": "2027-01-01T02:20:28.380Z",
+  "correctionSource": "agent factual/time wording verification; not human feedback"
 }
