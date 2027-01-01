@@ -1,0 +1,368 @@
+{
+  "asOf": "2026-12-30",
+  "previousAsOf": "2026-12-23",
+  "handoffHash": "f14d7b82f3bb6e7829df802427902050cbd3a991893e541d48bbfd720717ba3b",
+  "sources": [
+    {
+      "id": "irs",
+      "url": "https://www.irs.gov/payments/underpayment-of-estimated-tax-by-corporations-penalty",
+      "title": "IRS 법인 추정세 분납 일정",
+      "claim": "달력연도 법인의 12월 분납 기한은 15일. 실제 세수 기여는 DTS로 별도 확인.",
+      "publishedAt": null,
+      "eventDate": "2026-12-15",
+      "accessedAt": "2027-01-01T02:12:58.993Z"
+    },
+    {
+      "id": "rmp",
+      "url": "https://www.newyorkfed.org/markets/domestic-market-operations/monetary-policy-implementation/treasury-securities/treasury-securities-operational-details",
+      "title": "NY Fed 국채 매입 운영 기간별 계획",
+      "claim": "12/14~1/14 RMP 계획 100억 달러와 재투자 124억 달러를 구분. 계획 전액이 특정 주간 집행됐다는 뜻은 아님.",
+      "publishedAt": null,
+      "eventDate": "2026-12-14",
+      "accessedAt": "2027-01-01T02:12:58.993Z"
+    },
+    {
+      "id": "rate",
+      "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a1.htm",
+      "title": "12월 9일 정책 시행문",
+      "claim": "12/10부터 IORB 4.15%, 할인창구 4.25% 시행. 정책 인상과 준비금 관리 매입의 목적은 다름.",
+      "publishedAt": "2026-12-09",
+      "eventDate": "2026-12-10",
+      "accessedAt": "2027-01-01T02:12:58.993Z"
+    },
+    {
+      "id": "cp",
+      "url": "https://www.federalreserve.gov/releases/cp/about.htm",
+      "title": "연준 CP 통계 작성 설명",
+      "claim": "거래자료 기반 통계이며 공표 시차·개별 날짜 관측 공백을 구분. 결측을 전일값으로 채우지 않음.",
+      "publishedAt": null,
+      "eventDate": null,
+      "accessedAt": "2027-01-01T02:12:58.993Z"
+    },
+    {
+      "id": "credit-background",
+      "url": "https://www.fidelity.com/news/article/us-markets/202612090900RTRSNEWSCOMBINED_L6N47J10V_1",
+      "title": "Reuters 12/9 취약 신용 차환 부담 보도",
+      "claim": "높은 조달비용과 CCC 차환 부담을 장기 배경으로 조사. 특정 주간 지수나 BDC 주가의 단일 원인으로 사용하지 않음.",
+      "publishedAt": "2026-12-09",
+      "eventDate": "2026-12-09",
+      "accessedAt": "2027-01-01T02:12:58.993Z"
+    },
+    {
+      "id": "minutes",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261209.htm",
+      "title": "12월 8~9일 FOMC 의사록",
+      "claim": "12/30 공개. 조달시장 금리, 취약 신용과 광범위 금융여건의 차이를 확인. 과거 주차의 당시 공개 자료로 사용하지 않음.",
+      "publishedAt": "2026-12-30",
+      "eventDate": "2026-12-09",
+      "accessedAt": "2027-01-01T02:12:58.993Z"
+    },
+    {
+      "id": "private-credit",
+      "url": "https://www.investing.com/news/stock-market-news/private-credit-roundup-as-2026-closes-redemptions-ease-and-loanstress-rises-5103825",
+      "title": "Reuters 12/24 사모신용 결산",
+      "claim": "환매 압력 완화와 차주 현금이자 유예·PIK 부담이 공존. 업계 표본과 앱의 3개 BDC를 구분.",
+      "publishedAt": "2026-12-24",
+      "eventDate": "2026-12-24",
+      "accessedAt": "2027-01-01T02:12:58.993Z"
+    },
+    {
+      "id": "h41",
+      "url": "https://www.federalreserve.gov/releases/h41/20261231/",
+      "title": "H.4.1 2026-12-31 발표, 2026-12-30 수요일 잔액",
+      "claim": "총자산·TGA·역레포·준비금과 수요일/주간 평균 창구 잔액 교차 확인. 발표일과 관측일 구분.",
+      "publishedAt": "2026-12-31",
+      "eventDate": "2026-12-30",
+      "accessedAt": "2027-01-01T02:12:58.993Z"
+    },
+    {
+      "id": "dts",
+      "url": "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/dts/deposits_withdrawals_operating_cash?filter=record_date:gte:2026-12-24,record_date:lte:2026-12-30",
+      "title": "재무부 일일 현금수지",
+      "claim": "해당 주간 국채 현금 순조달·법인세와 TGA 증감 비교. 국채 잔액 증감과 현금 조달은 다른 정의.",
+      "eventDate": "2026-12-30",
+      "publishedAt": null,
+      "accessedAt": "2027-01-01T02:12:58.993Z"
+    },
+    {
+      "id": "auctions",
+      "url": "https://www.treasurydirect.gov/auctions/announcements-data-results/",
+      "title": "재무부 입찰 결과",
+      "claim": "고정 입력의 4주 입찰일 표본과 배정 비중 비교. 결제 기준 발행과 구분.",
+      "eventDate": "2026-12-30",
+      "publishedAt": null,
+      "accessedAt": "2027-01-01T02:12:58.993Z"
+    },
+    {
+      "id": "h8",
+      "url": "https://www.federalreserve.gov/releases/h8/",
+      "title": "연준 H.8 은행 장부",
+      "claim": "관측일과 고정본 차이·사후수정을 분리. 기업대출·비은행대출·대형소형 예금과 대출 경로 확인.",
+      "eventDate": null,
+      "publishedAt": null,
+      "accessedAt": "2027-01-01T02:12:58.993Z"
+    },
+    {
+      "id": "m2",
+      "url": "https://www.federalreserve.gov/releases/h6/",
+      "title": "연준 H.6 월간 통화",
+      "claim": "월간 잔액과 주간 유동성 구분. 11월 통계를 12월 신규 주간 유입으로 해석하지 않음.",
+      "eventDate": "2026-11-01",
+      "publishedAt": null,
+      "accessedAt": "2027-01-01T02:12:58.993Z"
+    }
+  ],
+  "blocks": [
+    {
+      "id": "overview",
+      "decision": "write",
+      "reason": "주간 감소·반년 미회복과 조달 압박",
+      "paragraphs": [
+        "이번 주 순유동성은 약 523억 달러 줄었습니다. TGA가 약 527억 달러 늘어난 반면, 역레포 감소가 풀어준 현금은 약 78억 달러에 그쳤습니다. 준비금도 약 518억 달러 감소해 다시 3조 달러 아래로 내려왔습니다.",
+        "최근 4주와 13주 합계는 증가지만, 준비금은 반년 전보다 약 1,227억 달러 적습니다. SOFR-IORB도 플러스를 유지하고 할인창구 이용은 늘었습니다. 연말 현금 흐름의 등락 속에서, 총량 증가와 일부 조달 부담이 함께 남아 있습니다."
+      ],
+      "sourceIds": [
+        "dts",
+        "h41",
+        "minutes"
+      ],
+      "materialChange": true
+    },
+    {
+      "id": "amount",
+      "decision": "omit",
+      "reason": "동일 관측 또는 변화가 작아 별도 해설을 생략. 상세 비교는 comparison.md에 보존.",
+      "paragraphs": [],
+      "sourceIds": [],
+      "materialChange": false
+    },
+    {
+      "id": "source",
+      "decision": "write",
+      "reason": "13주 개선의 롤링 효과와 실제 감소",
+      "paragraphs": [
+        "이번 주에는 현금이 줄었는데도 13주 순유동성 증가 폭은 더 커졌습니다. 9월 말의 약 826억 달러 감소가 계산에서 빠지고, 그보다 작은 이번 주 감소가 들어왔기 때문입니다. 분기 합계 개선을 이번 주 새 자금 공급으로 오인하면 안 됩니다.",
+        "반년 비교에서는 순유동성이 오히려 약 653억 달러 적습니다. 연준의 준비금 관리용 매입 계획과 별개로, 재무부 현금 잔액과 역레포의 등락이 실제 가용 현금을 크게 움직이고 있습니다."
+      ],
+      "sourceIds": [
+        "dts",
+        "rmp"
+      ],
+      "materialChange": true
+    },
+    {
+      "id": "destination",
+      "decision": "write",
+      "reason": "한달 증가와 반년 감소 구분",
+      "paragraphs": [
+        "준비금은 2.95조 달러로 낮아졌습니다. 최근 4주에는 약 431억 달러 늘었지만 반년 전보다 약 1,227억 달러 적어, 비교 기간에 따라 방향이 다릅니다. 연말 회복을 여름 수준의 현금 여유가 완전히 돌아온 것으로 보기는 어렵습니다."
+      ],
+      "sourceIds": [
+        "h41"
+      ],
+      "materialChange": true
+    },
+    {
+      "id": "issuance",
+      "decision": "write",
+      "reason": "단기 순상환·중장기 순발행과 현금수지 차이",
+      "paragraphs": [
+        "이번 주 국채 잔액은 약 240억 달러 늘었습니다. 단기채는 약 178억 달러 줄었지만 중장기채 등의 증가가 이를 웃돌았습니다. 최근 4주 전체로는 국채 잔액이 소폭 감소해, 이번 한 주와 방향이 다릅니다.",
+        "현금수지 기준 국채 순조달은 약 147억 달러로 TGA 증가분보다 작습니다. 나머지는 세입·지출 등 다른 현금수지의 영향이므로, TGA 증가 전부를 국채 발행으로 설명할 수는 없습니다."
+      ],
+      "sourceIds": [
+        "dts"
+      ],
+      "materialChange": true
+    },
+    {
+      "id": "auctions",
+      "decision": "write",
+      "reason": "중기채 표본 교체, 장기채 동일 표본",
+      "paragraphs": [
+        "최근 4주 중기채 입찰에서는 간접입찰 몫이 줄고 딜러 몫이 늘었습니다. 다만 새 입찰이 들어오고 연준 재투자 배정도 달라진 구성 효과가 포함됩니다. 장기채는 새 입찰 없이 같은 표본을 비교한 결과여서, 비중이 그대로인 것을 새 수요 확인으로 보지는 않습니다."
+      ],
+      "sourceIds": [
+        "auctions"
+      ],
+      "materialChange": true
+    },
+    {
+      "id": "ownership",
+      "decision": "omit",
+      "reason": "화면 정적 보유 자료는 2분기말 기준. 새 분기 Z.1 공표와 혼동하지 않도록 이번 주 해설은 생략하고 자료 제한을 연구 기록에 남김.",
+      "paragraphs": [],
+      "sourceIds": [],
+      "materialChange": false
+    },
+    {
+      "id": "rateContext",
+      "decision": "write",
+      "reason": "12/30 공개 의사록을 이전 주차와 분리",
+      "paragraphs": [
+        "12월 30일 공개된 의사록에서도 높은 물가와 추가 긴축 가능성에 대한 경계가 확인됐습니다. 이번 주 새 금리 결정은 없으며 목표범위는 4.00~4.25%입니다. 준비금 관리용 자산 매입을 정책금리 완화와 같은 신호로 읽지는 않습니다."
+      ],
+      "sourceIds": [
+        "minutes",
+        "rate"
+      ],
+      "materialChange": true
+    },
+    {
+      "id": "spread",
+      "decision": "write",
+      "reason": "연말 플러스 스프레드와 12/31 관측 미포함",
+      "paragraphs": [
+        "SOFR-IORB는 12월 30일 +5bp로, 전주 +4bp보다 조금 높아졌습니다. 이번 주에는 +5~+7bp로 IORB 위에서 움직였습니다. 준비금 감소와 함께 연말 조달금리의 부담이 남은 모습입니다.",
+        "다만 이 자료는 30일까지입니다. 31일의 연말 결산일 거래 결과까지 들어간 것처럼 설명해서는 안 됩니다. 의사록도 국채 발행과 월말·휴일이 조달금리에 영향을 줄 수 있다고 설명했지만, 이번 주 상승분의 원인별 크기까지 확인된 것은 아닙니다."
+      ],
+      "sourceIds": [
+        "minutes",
+        "h41"
+      ],
+      "materialChange": true
+    },
+    {
+      "id": "nfci",
+      "decision": "omit",
+      "reason": "동일 관측 또는 변화가 작아 별도 해설을 생략. 상세 비교는 comparison.md에 보존.",
+      "paragraphs": [],
+      "sourceIds": [],
+      "materialChange": false
+    },
+    {
+      "id": "facilities",
+      "decision": "write",
+      "reason": "할인창구 증가와 주중 레포 이용",
+      "paragraphs": [
+        "할인창구 이용액은 약 103억 달러에서 131억 달러로 늘었습니다. 준비금이 줄어드는 가운데 일부 은행의 연준 차입이 늘어난 방향이며, 준비금의 약 0.44%입니다.",
+        "레포는 수요일 잔액과 주간 평균이 모두 0입니다. 지난주에는 수요일 잔액이 거의 없어도 주중 이용이 있었지만, 이번에는 그 이용까지 사라졌습니다. 레포와 달리 할인창구 수요가 늘었다는 차이가 남습니다."
+      ],
+      "sourceIds": [
+        "h41"
+      ],
+      "materialChange": true
+    },
+    {
+      "id": "h8_ci_loans",
+      "decision": "carry",
+      "reason": "12/23와 동일한 장부 관측. 한 주 무변화로 서술하지 않고 유지 안내.",
+      "paragraphs": [
+        "새 12월 23일 장부에서 기업대출은 약 3.07조 달러로 더 늘었습니다. 전주에 고정했던 자료는 12월 9일 관측이므로 이번 차이는 두 관측주에 걸친 것입니다. 새 관측에서도 기업대출 확대 흐름은 이어지지만, 대출 잔액을 신규 투자 수요와 바로 같게 보지는 않습니다."
+      ],
+      "sourceIds": [],
+      "materialChange": false,
+      "unchangedNote": true
+    },
+    {
+      "id": "h8_loans_to_nondepository",
+      "decision": "carry",
+      "reason": "12/23와 동일한 장부 관측. 한 주 무변화로 서술하지 않고 유지 안내.",
+      "paragraphs": [
+        "비은행 금융회사 대출은 새 12월 23일 장부에서 약 2.14조 달러로 낮아졌습니다. 기업 직접대출의 증가와 반대 방향입니다. 다만 1년 전보다 커진 비은행 연결 자체가 사라진 것은 아니며, 단기 감소와 장기 확대를 나누어 봅니다."
+      ],
+      "sourceIds": [],
+      "materialChange": false,
+      "unchangedNote": true
+    },
+    {
+      "id": "sloos_ci_standards",
+      "decision": "omit",
+      "reason": "동일 관측 또는 변화가 작아 별도 해설을 생략. 상세 비교는 comparison.md에 보존.",
+      "paragraphs": [],
+      "sourceIds": [],
+      "materialChange": false
+    },
+    {
+      "id": "sloos_ci_demand",
+      "decision": "omit",
+      "reason": "동일 관측 또는 변화가 작아 별도 해설을 생략. 상세 비교는 comparison.md에 보존.",
+      "paragraphs": [],
+      "sourceIds": [],
+      "materialChange": false
+    },
+    {
+      "id": "h8_large_vs_small_banks",
+      "decision": "carry",
+      "reason": "12/23와 동일한 장부 관측. 한 주 무변화로 서술하지 않고 유지 안내.",
+      "paragraphs": [
+        "새 장부에서는 대형·소형은행 예금이 모두 전주 고정본보다 늘었습니다. 다만 대형은행 쪽 증가가 더 크고, 반년·1년의 예금과 대출 증가 속도도 대형은행이 앞섭니다. 은행권 전체의 자금 이탈보다는 규모별 차이가 이어지는 모습입니다."
+      ],
+      "sourceIds": [],
+      "materialChange": false,
+      "unchangedNote": true
+    },
+    {
+      "id": "corporate_bond_issuance",
+      "decision": "carry",
+      "reason": "같은 11월 총발행/3분기 BDC 장부. 새 관측 없는 해설에 빨간 안내 유지.",
+      "paragraphs": [
+        "11월 전체 회사채 발행은 약 2,289억 달러로, 10월보다 약 61% 늘었습니다. 가을의 위축이 곧바로 회사채 발행시장 전체의 마비로 이어진 것은 아닙니다. 작년 11월보다도 약 22% 많습니다.",
+        "다만 이 수치는 등급을 합친 총발행액입니다. IG와 HY를 나눈 자료가 없어, CCC 기업의 차환 여건까지 함께 좋아졌다고 결론낼 수는 없습니다. 발행시장 전체가 열려 있는 것과 약한 차주가 접근할 수 있는지는 다른 문제입니다."
+      ],
+      "sourceIds": [],
+      "materialChange": false,
+      "unchangedNote": true
+    },
+    {
+      "id": "bond-dashboard",
+      "decision": "write",
+      "reason": "등급별 위험 프리미엄의 차이와 의사록 배경",
+      "paragraphs": [
+        "IG 위험 프리미엄은 거의 그대로인데 CCC는 12bp 더 벌어졌습니다. CCC 시장금리는 약 18.2%로 조금 높아졌습니다. 지난주의 개선이 약한 등급까지 계속 이어진 것은 아닙니다.",
+        "공개된 의사록도 낮은 신용등급의 부담과 상대적으로 견조한 우량기업 조달을 구분했습니다. 시장 전체의 자금 접근과 취약 차주의 차환 여건이 갈라진다는 큰 흐름은 유지됩니다."
+      ],
+      "sourceIds": [
+        "minutes",
+        "credit-background"
+      ],
+      "materialChange": true
+    },
+    {
+      "id": "leveraged_loans",
+      "decision": "omit",
+      "reason": "동일 관측 또는 변화가 작아 별도 해설을 생략. 상세 비교는 comparison.md에 보존.",
+      "paragraphs": [],
+      "sourceIds": [],
+      "materialChange": false
+    },
+    {
+      "id": "cp-dashboard",
+      "decision": "write",
+      "reason": "공통일 신용차 축소와 국채 대비 차 확대",
+      "paragraphs": [
+        "30일물 CP의 등급 간 금리차는 최신 공통일인 12월 29일 35bp로, 전주 44bp보다 좁아졌습니다. 반면 AA CP와 4주 국채의 차이는 12bp에서 18bp로 커졌습니다. 신용등급 간 차이와 국채 대비 조달비용이 같은 방향으로 움직인 것은 아닙니다.",
+        "AA 30일물은 24일과 30일에 관측이 없어 이번 주 공통 비교일은 28일과 29일뿐입니다. 30일의 A2/P2 금리와 29일의 AA 금리를 섞거나, 휴일인 25일을 거래 결측으로 세지 않았습니다."
+      ],
+      "sourceIds": [
+        "cp"
+      ],
+      "materialChange": true
+    },
+    {
+      "id": "bdc_price_to_nav",
+      "decision": "write",
+      "reason": "작은 주간 하락과 업계 환매·PIK 엇갈림",
+      "paragraphs": [
+        "BDC 세 회사가 이번 주 소폭 내려, 지난주의 반등이 이어지지는 못했습니다. P/NAV는 ARCC 약 0.93배, OBDC 0.73배, FSK 0.59배입니다. 작은 주간 등락보다 OBDC·FSK의 큰 장부 할인과 같은 분기 NAV라는 점이 더 중요합니다.",
+        "업계에서는 환매 압력이 완화돼도 현금이자를 뒤로 미루는 차주가 늘었다는 조사도 나왔습니다. 자금 유출 압력이 줄어드는 것과 차주의 현금 상환 능력 개선은 다른 문제입니다. 다만 이 업계 표본을 세 회사의 새 분기 실적으로 옮겨 쓰지는 않습니다."
+      ],
+      "sourceIds": [
+        "private-credit"
+      ],
+      "materialChange": true
+    },
+    {
+      "id": "bdc_credit_quality",
+      "decision": "carry",
+      "reason": "같은 11월 총발행/3분기 BDC 장부. 새 관측 없는 해설에 빨간 안내 유지.",
+      "paragraphs": [
+        "장부에서는 회사별 차이가 남아 있습니다. FSK의 원가 기준 부실 비중은 2분기 7.1%에서 3분기 6.4%로 낮아졌지만, 총투자수익 중 PIK 비중은 약 14.5%에서 15.6%로 높아졌습니다. 부실 비중 감소만으로 현금 회수가 정상화됐다고 볼 수는 없습니다.",
+        "OBDC는 부실 비중이 거의 그대로인 가운데 PIK 수익 비중이 낮아졌습니다. 시장 가격이 반등하더라도 현금 회수와 장부의 개선은 분기 자료로 따로 확인해야 합니다."
+      ],
+      "sourceIds": [],
+      "materialChange": false,
+      "unchangedNote": true
+    }
+  ]
+}

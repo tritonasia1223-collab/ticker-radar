@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "liquidity-20270101",
+  "title": "12월 16·23·30일 주간 해설 발행",
+  "baseRef": "ab907b9",
+  "requirement": "기존 미완료 주차와 이번 주 해설을 수집 완료 확인, 전주·장기 비교, 외부 조사, 원본 보존, 미리보기 검증 후 운영 반영한다.",
+  "acceptanceCriteria": [
+    "12월 16일 기존 prepared 입력과 모든 과거 revision을 보존한다.",
+    "12월 23·30일 입력은 ready 확인 뒤 별도로 고정한다.",
+    "모든 지표의 관측·결측·수정치·롤링 및 장기 비교를 기록한다.",
+    "같은 관측을 유지한 해설에는 작은 빨간 안내가 표시된다.",
+    "다른 작업 변경을 포함하지 않고 Production 및 실제 운영 자산을 확인한다."
+  ],
+  "requiredChecks": [
+    "npm.cmd run check",
+    "npm.cmd test",
+    "npm.cmd run build",
+    "node --test tools/liquidity-editorial/workflow.test.mjs tools/liquidity-editorial/recover-collection.test.mjs",
+    "브라우저 주차 이동 및 해설·유지 안내 확인"
+  ],
+  "requiresEvaluationDatabase": false,
+  "notes": "해설·표시 연결·검증·기록만 변경. 저장·협업·DB 변경 없음. 발행은 문안 승인이나 인간 피드백이 아님."
+}
